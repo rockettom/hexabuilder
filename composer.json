@@ -1,0 +1,9 @@
+{
+  "name": "hexabuilder/hexabuilder",
+  "description": "A fast, container-based page builder for WordPress.",
+  "type": "wordpress-plugin",
+  "license": "GPL-2.0-or-later",
+  "require": { "php": ">=8.2" },
+  "autoload": { "psr-4": { "HexaBuilder\\": "src/" } },
+  "scripts": { "test": "php tests/run.php" }
+}
