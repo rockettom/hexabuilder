@@ -1,0 +1,3 @@
+.hxb-ilist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.6em}
+.hxb-ilist li{display:flex;align-items:flex-start;gap:.6em;margin:0}
+.hxb-ilist__icon{flex:none;margin-top:.15em;color:var(--hxb-color-primary,#2563eb)}

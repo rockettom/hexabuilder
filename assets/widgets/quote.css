@@ -1,0 +1,7 @@
+.hxb-quote{margin:0;padding:.2em 0 .2em 1.2em;border-left:4px solid var(--hxb-color-primary,#2563eb)}
+.hxb-quote.hxb-align-center{border-left:0;padding:0;text-align:center}
+.hxb-quote__text{margin:0;font-size:1.2em;line-height:1.6;font-style:italic}
+.hxb-quote__text p{margin:0 0 .6em}
+.hxb-quote__text>:last-child{margin-bottom:0}
+.hxb-quote__author{margin-top:.6em;opacity:.7;font-size:.95em}
+.hxb-quote__author::before{content:"— "}
