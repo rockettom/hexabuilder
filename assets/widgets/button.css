@@ -1,0 +1,11 @@
+.hxb-btn{display:inline-block;width:fit-content;max-width:100%;text-decoration:none;cursor:pointer}
+.hxb-btn:not(.hxb-btn--theme){padding:.7em 1.4em;border:2px solid transparent;border-radius:6px;font-weight:600;line-height:1.2;transition:filter .15s}
+.hxb-btn:not(.hxb-btn--theme):hover{filter:brightness(.92)}
+.hxb-btn--s:not(.hxb-btn--theme){font-size:.875rem}
+.hxb-btn--m:not(.hxb-btn--theme){font-size:1rem}
+.hxb-btn--l:not(.hxb-btn--theme){font-size:1.125rem;padding:.85em 1.8em}
+.hxb-btn--primary{background:var(--hxb-color-primary,#2563eb);color:#fff}
+.hxb-btn--secondary{background:var(--hxb-color-secondary,#0f172a);color:#fff}
+.hxb-btn--outline{background:transparent;border-color:currentColor;color:var(--hxb-color-primary,#2563eb)}
+.hxb-btn--theme.hxb-btn--s{font-size:.875em}
+.hxb-btn--theme.hxb-btn--l{font-size:1.125em}

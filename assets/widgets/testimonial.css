@@ -1,0 +1,9 @@
+.hxb-testi{margin:0;padding:1.4em;border-radius:12px;background:rgba(15,23,42,.04);min-width:0}
+.hxb-testi__stars{margin:0 0 .5em;color:#f59e0b;letter-spacing:.1em}
+.hxb-testi__stars .is-off{color:rgba(15,23,42,.2)}
+.hxb-testi__quote{margin:0}
+.hxb-testi__quote p{margin:0;font-size:1.05em;line-height:1.6}
+.hxb-testi__who{display:flex;align-items:center;gap:.8em;margin-top:1em}
+.hxb-testi__who>span{display:flex;flex-direction:column}
+.hxb-testi__photo{width:48px;height:48px;border-radius:50%;object-fit:cover}
+.hxb-testi__role{opacity:.65;font-size:.9em}
