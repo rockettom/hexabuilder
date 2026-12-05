@@ -1,0 +1,44 @@
+import { chromium } from 'playwright-core';
+const BASE='http://127.0.0.1:8099'; const ID=+(process.env.S6_ID||149); let fails=0; const ok=(n,c,d='')=>{console.log((c?'ok    ':'FAIL  ')+n+(c?'':' '+d)); if(!c) fails++;};
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']}); const ctx=await b.newContext({viewport:{width:1400,height:900}}); const page=await ctx.newPage();
+const errs=[]; page.on('pageerror',e=>errs.push(String(e)));
+// front end (logged out)
+const anon=await (await b.newContext({viewport:{width:1200,height:900}})).newPage(); const aerr=[]; anon.on('pageerror',e=>aerr.push(String(e)));
+await anon.goto(BASE+'/?page_id='+ID); await anon.waitForSelector('.hxb-tabs.is-js');
+ok('tabs: enhanced by JS', await anon.locator('.hxb-tabs.is-js').count()===1);
+ok('tabs: only first panel visible', (await anon.locator('.hxb-tabs__panel:visible').count())===1);
+await anon.locator('.hxb-tabs__tab').nth(1).click();
+ok('tabs: click shows second panel', await anon.locator('.hxb-tabs__panel:visible').innerText().then(t=>t.includes('Panel two')));
+await anon.locator('.hxb-tabs__tab').nth(1).focus(); await anon.keyboard.press('ArrowRight');
+ok('tabs: ArrowRight moves to third', await anon.locator('.hxb-tabs__tab[aria-selected="true"]').innerText()==='Third');
+await anon.keyboard.press('Home'); ok('tabs: Home goes to first', await anon.locator('.hxb-tabs__tab[aria-selected="true"]').innerText()==='First');
+ok('accordion: first open', await anon.locator('.hxb-acc__item').first().evaluate(e=>e.open));
+await anon.locator('.hxb-acc__title').nth(1).click(); ok('accordion: toggles second', await anon.locator('.hxb-acc__item').nth(1).evaluate(e=>e.open));
+ok('posts grid: 3 published posts, no draft', (await anon.locator('.hxb-posts__item').count())===3 && !(await anon.content()).includes('S6 Draft secret'));
+ok('pricing: featured badge', await anon.locator('.hxb-price.is-featured .hxb-price__badge').innerText()==='Popular');
+ok('front: no JS errors', aerr.length===0, aerr.join('|'));
+// editor
+await page.goto(BASE+'/wp-login.php'); await page.fill('#user_login','admin'); await page.fill('#user_pass','admin123'); await page.click('#wp-submit');
+await page.goto(BASE+'/wp-admin/admin.php?page=hexa-editor&post='+ID); await page.waitForSelector('.hxb-tab');
+await page.waitForTimeout(1500);
+const frame=page.frameLocator('iframe');
+ok('editor: accordion preview rendered (server)', await frame.locator('.hxb-acc__item').count()===2);
+ok('editor: posts grid preview rendered (dynamic)', await frame.locator('.hxb-posts__item').count()===3);
+await page.click('.hxb-tab:has-text("Layers")'); await page.locator('.hxb-row:has-text("Accordion")').first().click();
+ok('editor: repeater shows 2 items', await page.locator('.hxb-repeater__item').count()===2);
+await page.locator('.hxb-btn-add').click(); ok('editor: add item -> 3', await page.locator('.hxb-repeater__item').count()===3);
+await page.locator('.hxb-repeater__item').nth(2).locator('input').first().fill('Q three');
+await page.locator('.hxb-repeater__item').nth(2).locator('.hxb-rt__area').click(); await page.keyboard.type('Answer three');
+await page.locator('.hxb-repeater__item').nth(0).locator('button[aria-label="Move down"]').click();
+await page.waitForTimeout(900);
+ok('editor: preview updates with new item', await frame.locator('.hxb-acc__item').count()===3);
+await page.keyboard.press('Control+s'); await page.waitForTimeout(1500);
+await anon.goto(BASE+'/?page_id='+ID);
+const titles=await anon.locator('.hxb-acc__title').allInnerTexts();
+ok('saved: 3 items, order changed, new item live', titles.length===3 && titles[0]==='Q two' && titles[2]==='Q three', JSON.stringify(titles));
+// add a new widget from the panel
+await page.goto(BASE+'/wp-admin/admin.php?page=hexa-editor&post='+ID); await page.waitForSelector('.hxb-tab');
+await page.click('.hxb-tab:has-text("Add")'); 
+ok('editor: all 6 essentials tiles enabled', (await page.locator('.hxb-tile:not([disabled])').filter({hasText:/Accordion|Tabs|Pricing|Testimonial|Icon box|Posts grid/}).count())===6);
+ok('editor: no JS errors', errs.length===0, errs.join('|'));
+await b.close(); process.exit(fails?1:0);

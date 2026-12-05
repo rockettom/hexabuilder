@@ -1,0 +1,16 @@
+{
+  "name": "hexabuilder-editor",
+  "version": "1.0.0",
+  "description": "HexaBuilder visual editor (React) - builds assets/editor/editor.js",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "license": "GPL-2.0-or-later",
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zustand": "^5.1.0"
+  },
+  "private": true
+}

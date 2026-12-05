@@ -1,0 +1,112 @@
+{
+ "version": 2,
+ "root": [
+  {
+   "id": "hero",
+   "type": "container",
+   "props": {
+    "tag": "section",
+    "display": "flex",
+    "direction": "column",
+    "align": "center",
+    "gap": "token:gap-m",
+    "padding": "80px 20px",
+    "max_width": "contained",
+    "bg_color": "token:color-secondary"
+   },
+   "responsive": {
+    "tablet": {
+     "gap": "12px"
+    },
+    "mobile": {
+     "padding": "40px 16px",
+     "direction": "column"
+    }
+   },
+   "children": [
+    {
+     "id": "hero_h",
+     "type": "widget",
+     "widget": "hxb/heading",
+     "data": {
+      "text": "Hello & welcome",
+      "tag": "h1",
+      "align": "center"
+     }
+    },
+    {
+     "id": "hero_t",
+     "type": "widget",
+     "widget": "hxb/text",
+     "data": {
+      "content": "Some <strong>text</strong>"
+     }
+    },
+    {
+     "id": "hero_b",
+     "type": "widget",
+     "widget": "hxb/button",
+     "data": {
+      "text": "Go",
+      "url": "https://example.com",
+      "new_tab": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "adv1",
+   "type": "container",
+   "props": {
+    "radius": "8px 4px",
+    "shadow": "lg",
+    "opacity": 80,
+    "border_width": "2px",
+    "hide_tablet": true,
+    "text_align": "center",
+    "margin": "0 auto"
+   },
+   "children": [
+    {
+     "id": "adw1",
+     "type": "widget",
+     "widget": "hxb/heading",
+     "data": {
+      "text": "x"
+     },
+     "props": {
+      "font_size": "token:gap-m",
+      "font_weight": "bold",
+      "hide_desktop": true,
+      "hide_mobile": true,
+      "self_align": "center"
+     },
+     "responsive": {
+      "tablet": {
+       "width": "50%"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "grp1",
+   "type": "container",
+   "props": {
+    "border_width": "3px",
+    "border_style": "dashed",
+    "grow": "2",
+    "basis": "200px"
+   },
+   "responsive": {
+    "tablet": {
+     "border_color": "#00ff00"
+    },
+    "mobile": {
+     "basis": "100%"
+    }
+   },
+   "children": []
+  }
+ ]
+}

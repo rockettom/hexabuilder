@@ -1,0 +1,376 @@
+import React, { useEffect, useState } from 'react';
+import { cfg, t, cx } from './config.js';
+import { validate, isToken } from './css.js';
+import { sanitizeHtml } from './sanitize.js';
+
+const tokenNames = Object.keys( cfg.tokens || {} ).map( ( n ) => 'token:' + n );
+
+/** Field visibility rule: show_if = { other_field: value }. */
+export function showIf( field, data ) {
+	const rule = field && field.show_if;
+	if ( ! rule || ! data ) return true;
+	return Object.entries( rule ).every( ( [ k, v ] ) => !! data[ k ] === !! v );
+}
+
+export function Field( { label, children, overridden, onReset, hint } ) {
+	return (
+		<div className={ cx( 'hxb-field', overridden && 'is-overridden' ) }>
+			<div className="hxb-field__head">
+				<label>{ label }</label>
+				{ overridden && onReset && (
+					<button type="button" className="hxb-link" onClick={ onReset }>{ t( 'reset' ) }</button>
+				) }
+			</div>
+			{ children }
+			{ hint && <p className="hxb-hint">{ hint }</p> }
+		</div>
+	);
+}
+
+export function TextInput( { value, onChange, type = 'text', placeholder, rows } ) {
+	if ( rows ) {
+		return <textarea rows={ rows } value={ value ?? '' } placeholder={ placeholder } onChange={ ( e ) => onChange( e.target.value ) } />;
+	}
+	return <input type={ type } value={ value ?? '' } placeholder={ placeholder } onChange={ ( e ) => onChange( e.target.value ) } />;
+}
+
+export function SelectInput( { value, options, onChange, emptyLabel } ) {
+	return (
+		<select value={ value ?? '' } onChange={ ( e ) => onChange( e.target.value ) }>
+			{ emptyLabel !== undefined && <option value="">{ emptyLabel }</option> }
+			{ options.map( ( [ v, l ] ) => (
+				<option key={ v } value={ v }>{ l }</option>
+			) ) }
+		</select>
+	);
+}
+
+/** Text input for lengths / boxes / max-width / colors, validated against the PHP schema. */
+export function ValidatedInput( { spec, value, onCommit, placeholder, listId } ) {
+	const [ text, setText ] = useState( value ?? '' );
+	const [ bad, setBad ] = useState( false );
+	useEffect( () => {
+		setText( value ?? '' );
+		setBad( false );
+	}, [ value ] );
+
+	const change = ( raw ) => {
+		setText( raw );
+		const v = raw.trim();
+		if ( v === '' ) {
+			setBad( false );
+			onCommit( undefined );
+			return;
+		}
+		const ok = validate( spec, v );
+		if ( ok === null ) {
+			setBad( true );
+			return;
+		}
+		setBad( false );
+		onCommit( ok );
+	};
+
+	return (
+		<>
+			<input
+				type="text"
+				list={ listId }
+				className={ bad ? 'is-invalid' : '' }
+				value={ text }
+				placeholder={ placeholder }
+				onChange={ ( e ) => change( e.target.value ) }
+				spellCheck={ false }
+			/>
+			{ bad && <p className="hxb-error">{ t( 'invalid_value' ) }</p> }
+		</>
+	);
+}
+
+export function ColorInput( { spec, value, onCommit, placeholder } ) {
+	const hex = typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test( value ) ? value : '#000000';
+	const tokenColor = typeof value === 'string' && isToken( value ) ? cfg.tokens[ value.slice( 6 ) ] : null;
+	return (
+		<div className="hxb-color">
+			<input
+				type="color"
+				value={ tokenColor && /^#[0-9a-fA-F]{6}$/.test( tokenColor ) ? tokenColor : hex }
+				onChange={ ( e ) => onCommit( e.target.value ) }
+				aria-label="color"
+			/>
+			<ValidatedInput spec={ spec } value={ value } onCommit={ onCommit } placeholder={ placeholder } listId="hxb-color-tokens" />
+		</div>
+	);
+}
+
+export function TokenLists() {
+	return (
+		<>
+			<datalist id="hxb-length-tokens">
+				{ tokenNames.filter( ( n ) => ! n.startsWith( 'token:color-' ) && ! n.startsWith( 'token:theme-' ) ).map( ( n ) => <option key={ n } value={ n } /> ) }
+			</datalist>
+			<datalist id="hxb-color-tokens">
+				{ tokenNames.filter( ( n ) => n.startsWith( 'token:color-' ) || n.startsWith( 'token:theme-' ) ).map( ( n ) => <option key={ n } value={ n } /> ) }
+			</datalist>
+			<datalist id="hxb-maxw">
+				<option value="full" />
+				<option value="contained" />
+			</datalist>
+		</>
+	);
+}
+
+
+/** Media-library picker (wp.media). Falls back to a plain attachment-ID input when unavailable. */
+export function ImageControl( { value, onChange } ) {
+	const [ thumb, setThumb ] = useState( '' );
+	const media = typeof window !== 'undefined' && window.wp && window.wp.media;
+
+	useEffect( () => {
+		if ( ! value || ! media ) {
+			setThumb( '' );
+			return undefined;
+		}
+		let alive = true;
+		const att = media.attachment( value );
+		const update = () => {
+			if ( ! alive ) return;
+			const sizes = att.get( 'sizes' ) || {};
+			setThumb( ( sizes.thumbnail && sizes.thumbnail.url ) || ( sizes.full && sizes.full.url ) || att.get( 'url' ) || '' );
+		};
+		if ( att.get( 'url' ) ) update();
+		else att.fetch().then( update );
+		return () => {
+			alive = false;
+		};
+	}, [ value ] );
+
+	if ( ! media ) {
+		return <input type="number" min="0" value={ value || '' } placeholder={ t( 'image_id' ) } onChange={ ( e ) => onChange( e.target.value ) } />;
+	}
+	const open = () => {
+		// The audio/video player helpers are not loaded in this shell; the modal calls them on close.
+		media.mixin = media.mixin || {};
+		if ( ! media.mixin.removeAllPlayers ) media.mixin.removeAllPlayers = () => {};
+		const frame = media( { title: t( 'choose_image' ), library: { type: 'image' }, multiple: false, button: { text: t( 'use_image' ) } } );
+		frame.on( 'select', () => {
+			const att = frame.state().get( 'selection' ).first().toJSON();
+			onChange( String( att.id ) );
+		} );
+		frame.on( 'open', () => {
+			frame.content.mode( 'browse' );
+			if ( value ) {
+				const current = media.attachment( value );
+				current.fetch();
+				frame.state().get( 'selection' ).add( current );
+			}
+		} );
+		frame.open();
+	};
+	return (
+		<div className="hxb-imgctl">
+			{ thumb && <img src={ thumb } alt="" /> }
+			<div>
+				<button type="button" className="hxb-btn-ghost" onClick={ open }>{ value ? t( 'change_image' ) : t( 'choose_image' ) }</button>
+				{ value ? <button type="button" className="hxb-btn-ghost" onClick={ () => onChange( '' ) }>{ t( 'remove_image' ) }</button> : null }
+			</div>
+		</div>
+	);
+}
+
+const RT_BUTTONS = [
+	[ 'bold', 'B', 'rt_bold', { fontWeight: 700 } ],
+	[ 'italic', 'I', 'rt_italic', { fontStyle: 'italic' } ],
+	[ 'underline', 'U', 'rt_underline', { textDecoration: 'underline' } ],
+	[ 'strikeThrough', 'S', 'rt_strike', { textDecoration: 'line-through' } ],
+	[ 'insertUnorderedList', '•≡', 'rt_ul' ],
+	[ 'insertOrderedList', '1≡', 'rt_ol' ],
+	[ 'formatBlock:blockquote', '❝', 'rt_quote' ],
+	[ 'justifyLeft', '⯇', 'rt_left' ],
+	[ 'justifyCenter', '≡', 'rt_center' ],
+	[ 'justifyRight', '⯈', 'rt_right' ],
+	[ 'removeFormat', 'Tx', 'rt_clear' ],
+];
+
+function cleanRich( html ) {
+	const out = sanitizeHtml( html );
+	return out.replace( /<(p|div)>(\s|<br>)*<\/\1>/g, '' ).trim() === '' ? '' : out;
+}
+
+/** Basic rich text editor: bold, italic, lists, headings, links, alignment, plus an HTML view. */
+export function RichTextControl( { value, onChange, compact } ) {
+	const ref = React.useRef( null );
+	const range = React.useRef( null );
+	const [ html, setHtml ] = useState( false );
+	const [ link, setLink ] = useState( null );
+	const text = typeof value === 'string' ? value : '';
+
+	// Push outside changes (undo, another item) into the editable area without moving the caret while typing.
+	useEffect( () => {
+		const el = ref.current;
+		if ( el && cleanRich( el.innerHTML ) !== cleanRich( text ) ) el.innerHTML = sanitizeHtml( text );
+	}, [ text, html ] );
+
+	const emit = () => ref.current && onChange( cleanRich( ref.current.innerHTML ) );
+	const saveRange = () => {
+		const sel = window.getSelection();
+		if ( sel && sel.rangeCount && ref.current && ref.current.contains( sel.anchorNode ) ) range.current = sel.getRangeAt( 0 ).cloneRange();
+	};
+	const restoreRange = () => {
+		const sel = window.getSelection();
+		if ( sel && range.current ) {
+			sel.removeAllRanges();
+			sel.addRange( range.current );
+		}
+	};
+	const run = ( cmd, arg ) => {
+		if ( ref.current ) ref.current.focus();
+		document.execCommand( 'defaultParagraphSeparator', false, 'p' );
+		document.execCommand( cmd, false, arg );
+		emit();
+	};
+	const applyLink = ( e ) => {
+		e.preventDefault();
+		const url = ( link || '' ).trim();
+		if ( ref.current ) ref.current.focus();
+		restoreRange();
+		if ( url === '' ) document.execCommand( 'unlink' );
+		else document.execCommand( 'createLink', false, url );
+		setLink( null );
+		emit();
+	};
+	const onPaste = ( e ) => {
+		e.preventDefault();
+		const h = e.clipboardData.getData( 'text/html' );
+		const plain = e.clipboardData.getData( 'text/plain' );
+		document.execCommand( 'insertHTML', false, h ? sanitizeHtml( h ) : plain.replace( /&/g, '&amp;' ).replace( /</g, '&lt;' ).replace( /\n/g, '<br>' ) );
+		emit();
+	};
+
+	return (
+		<div className={ cx( 'hxb-rt', compact && 'is-compact' ) }>
+			<div className="hxb-rt__bar" role="toolbar" aria-label={ t( 'rt_toolbar' ) }>
+				<select
+					aria-label={ t( 'rt_block' ) }
+					defaultValue=""
+					disabled={ html }
+					onMouseDown={ saveRange }
+					onChange={ ( e ) => {
+						if ( e.target.value ) {
+							restoreRange();
+							run( 'formatBlock', e.target.value );
+						}
+						e.target.value = '';
+					} }
+				>
+					<option value="">{ t( 'rt_format' ) }</option>
+					<option value="p">{ t( 'rt_paragraph' ) }</option>
+					<option value="h2">H2</option>
+					<option value="h3">H3</option>
+					<option value="h4">H4</option>
+				</select>
+				{ RT_BUTTONS.map( ( [ cmd, label, key, style ] ) => (
+					<button
+						key={ cmd }
+						type="button"
+						className="hxb-rt__btn"
+						style={ style }
+						title={ t( key ) }
+						aria-label={ t( key ) }
+						disabled={ html }
+						onMouseDown={ ( e ) => e.preventDefault() }
+						onClick={ () => ( cmd.startsWith( 'formatBlock:' ) ? run( 'formatBlock', cmd.split( ':' )[ 1 ] ) : run( cmd ) ) }
+					>
+						{ label }
+					</button>
+				) ) }
+				<button
+					type="button"
+					className="hxb-rt__btn"
+					title={ t( 'rt_link' ) }
+					aria-label={ t( 'rt_link' ) }
+					disabled={ html }
+					onMouseDown={ ( e ) => {
+						e.preventDefault();
+						saveRange();
+					} }
+					onClick={ () => {
+						const a = window.getSelection() && window.getSelection().anchorNode;
+						const el = a && ( a.nodeType === 1 ? a : a.parentElement );
+						const cur = el && el.closest ? el.closest( 'a' ) : null;
+						setLink( cur ? cur.getAttribute( 'href' ) || '' : 'https://' );
+					} }
+				>
+					🔗
+				</button>
+				<button type="button" className={ cx( 'hxb-rt__btn', html && 'is-on' ) } title={ t( 'rt_html' ) } aria-label={ t( 'rt_html' ) } aria-pressed={ html } onClick={ () => setHtml( ! html ) }>&lt;/&gt;</button>
+			</div>
+			{ link !== null && (
+				<form className="hxb-rt__link" onSubmit={ applyLink }>
+					<input type="url" value={ link } placeholder="https://" autoFocus onChange={ ( e ) => setLink( e.target.value ) } />
+					<button type="submit" className="hxb-btn-ghost">{ t( 'rt_apply' ) }</button>
+					<button type="button" className="hxb-btn-ghost" onClick={ () => setLink( null ) }>{ t( 'dismiss' ) }</button>
+				</form>
+			) }
+			{ html ? (
+				<textarea className="hxb-rt__src" rows={ compact ? 5 : 9 } value={ text } onChange={ ( e ) => onChange( e.target.value ) } spellCheck={ false } />
+			) : (
+				<div
+					ref={ ref }
+					className="hxb-rt__area"
+					contentEditable
+					suppressContentEditableWarning
+					role="textbox"
+					aria-multiline="true"
+					onInput={ emit }
+					onBlur={ emit }
+					onKeyUp={ saveRange }
+					onMouseUp={ saveRange }
+					onPaste={ onPaste }
+				/>
+			) }
+		</div>
+	);
+}
+
+/** List of items (accordion sections, tabs...). Each item has the scalar fields of `field.item_fields`. */
+export function RepeaterControl( { field, value, onChange, parentData } ) {
+	const items = Array.isArray( value ) ? value : [];
+	const sub = Object.entries( field.item_fields || {} );
+	const max = field.max_items || 20;
+	const blank = () => Object.fromEntries( sub.map( ( [ k, f ] ) => [ k, f.default ?? '' ] ) );
+	const setItem = ( i, key, val ) => onChange( items.map( ( it, n ) => ( n === i ? { ...it, [ key ]: val } : it ) ) );
+	const move = ( i, d ) => {
+		const j = i + d;
+		if ( j < 0 || j >= items.length ) return;
+		const next = items.slice();
+		[ next[ i ], next[ j ] ] = [ next[ j ], next[ i ] ];
+		onChange( next );
+	};
+	return (
+		<div className="hxb-repeater">
+			{ items.map( ( item, i ) => (
+				<fieldset key={ i } className="hxb-repeater__item">
+					<legend>{ t( 'item_n' ).replace( '%d', i + 1 ) }</legend>
+					{ sub.filter( ( [ , f ] ) => showIf( f, parentData ) ).map( ( [ k, f ] ) => (
+						<Field key={ k } label={ f.label }>
+							{ f.type === 'select' ? (
+								<SelectInput value={ item[ k ] ?? f.default ?? '' } options={ Object.entries( f.options || {} ) } onChange={ ( v ) => setItem( i, k, v ) } />
+							) : f.type === 'richtext' ? (
+								<RichTextControl compact value={ item[ k ] } onChange={ ( v ) => setItem( i, k, v ) } />
+							) : (
+								<TextInput rows={ f.type === 'textarea' ? 4 : undefined } value={ item[ k ] } onChange={ ( v ) => setItem( i, k, v ) } />
+							) }
+						</Field>
+					) ) }
+					<div className="hxb-repeater__actions">
+						<button type="button" aria-label={ t( 'move_up' ) } onClick={ () => move( i, -1 ) } disabled={ i === 0 }>↑</button>
+						<button type="button" aria-label={ t( 'move_down' ) } onClick={ () => move( i, 1 ) } disabled={ i === items.length - 1 }>↓</button>
+						<button type="button" aria-label={ t( 'delete' ) } onClick={ () => onChange( items.filter( ( _, n ) => n !== i ) ) }>✕</button>
+					</div>
+				</fieldset>
+			) ) }
+			<button type="button" className="hxb-btn-add" disabled={ items.length >= max } onClick={ () => onChange( [ ...items, blank() ] ) }>{ t( 'add_item' ) }</button>
+		</div>
+	);
+}

@@ -1,0 +1,131 @@
+// Immutable helpers for the layout tree (an array of container/widget nodes).
+
+export const uid = () => {
+	const a = new Uint8Array( 4 );
+	crypto.getRandomValues( a );
+	return 'n_' + Array.from( a, ( b ) => b.toString( 16 ).padStart( 2, '0' ) ).join( '' );
+};
+
+export function getNode( nodes, id ) {
+	for ( const n of nodes ) {
+		if ( n.id === id ) return n;
+		if ( n.children ) {
+			const f = getNode( n.children, id );
+			if ( f ) return f;
+		}
+	}
+	return null;
+}
+
+/** Where a node lives: { parentId (null = root), index } or null. */
+export function locate( nodes, id, parentId = null ) {
+	for ( let i = 0; i < nodes.length; i++ ) {
+		if ( nodes[ i ].id === id ) return { parentId, index: i };
+		if ( nodes[ i ].children ) {
+			const f = locate( nodes[ i ].children, id, nodes[ i ].id );
+			if ( f ) return f;
+		}
+	}
+	return null;
+}
+
+export function containsId( node, id ) {
+	if ( node.id === id ) return true;
+	return ( node.children || [] ).some( ( c ) => containsId( c, id ) );
+}
+
+export function updateNode( nodes, id, fn ) {
+	let changed = false;
+	const out = nodes.map( ( n ) => {
+		if ( n.id === id ) {
+			changed = true;
+			return fn( n );
+		}
+		if ( n.children ) {
+			const c = updateNode( n.children, id, fn );
+			if ( c !== n.children ) {
+				changed = true;
+				return { ...n, children: c };
+			}
+		}
+		return n;
+	} );
+	return changed ? out : nodes;
+}
+
+export function removeNode( nodes, id ) {
+	let removed = null;
+	const rec = ( list ) => {
+		const out = [];
+		let changed = false;
+		for ( const n of list ) {
+			if ( n.id === id ) {
+				removed = n;
+				changed = true;
+				continue;
+			}
+			if ( n.children ) {
+				const c = rec( n.children );
+				if ( c !== n.children ) {
+					changed = true;
+					out.push( { ...n, children: c } );
+					continue;
+				}
+			}
+			out.push( n );
+		}
+		return changed ? out : list;
+	};
+	const res = rec( nodes );
+	return { nodes: res, removed };
+}
+
+export function insertAt( nodes, parentId, index, node ) {
+	const put = ( list ) => {
+		const copy = list.slice();
+		copy.splice( Math.max( 0, Math.min( index, copy.length ) ), 0, node );
+		return copy;
+	};
+	if ( parentId === null ) return put( nodes );
+	return updateNode( nodes, parentId, ( p ) => ( { ...p, children: put( p.children || [] ) } ) );
+}
+
+/** Move a node; returns the same array when the move is invalid or a no-op. */
+export function moveNode( nodes, id, parentId, index ) {
+	const node = getNode( nodes, id );
+	if ( ! node ) return nodes;
+	if ( parentId !== null ) {
+		const target = getNode( nodes, parentId );
+		if ( ! target || target.type !== 'container' || containsId( node, parentId ) ) return nodes;
+	}
+	const loc = locate( nodes, id );
+	if ( ! loc ) return nodes;
+	let idx = index;
+	if ( loc.parentId === parentId && loc.index < idx ) idx -= 1;
+	if ( loc.parentId === parentId && loc.index === idx ) return nodes;
+	const { nodes: without } = removeNode( nodes, id );
+	return insertAt( without, parentId, idx, node );
+}
+
+export function cloneWithNewIds( node ) {
+	const copy = JSON.parse( JSON.stringify( node ) );
+	const walk = ( n ) => {
+		n.id = uid();
+		// An anchor ID must stay unique on the page: copies (duplicate / paste) do not take it over.
+		if ( n.props && n.props.html_id !== undefined ) delete n.props.html_id;
+		( n.children || [] ).forEach( walk );
+	};
+	walk( copy );
+	return copy;
+}
+
+export function depthOf( nodes, id, d = 1 ) {
+	for ( const n of nodes ) {
+		if ( n.id === id ) return d;
+		if ( n.children ) {
+			const f = depthOf( n.children, id, d + 1 );
+			if ( f ) return f;
+		}
+	}
+	return 0;
+}
