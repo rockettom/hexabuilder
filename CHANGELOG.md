@@ -1,0 +1,147 @@
+# HexaBuilder - changelog
+
+The latest releases are listed in readme.txt. Full history:
+
+## 1.4.0
+
+* New widgets: Video (YouTube, Vimeo or a media library file; the YouTube/Vimeo player loads only after a click), Gallery (columns per device, lightbox), Social icons, Shortcode (output of other plugins, e.g. contact forms).
+* New: container background - image from the media library (size, position, repeat, fixed), two-colour gradient and colour overlay, each per device.
+* New: ready-made "Hero section" and "Call to action" sections in the Add panel.
+
+## 1.3.7
+
+* Fix: activation no longer creates default settings before an import of older data can run (defaults apply automatically until settings are saved).
+* Changed: the media library address (ajaxurl) in the editor is added with the WordPress script API instead of an inline script tag.
+* Changed: the WordPress.org package no longer contains translation files or the one-time import of pre-release data; translations are delivered by translate.wordpress.org.
+* Changed: readme contributor is the WordPress.org account that owns the plugin.
+
+## 1.3.6
+
+* Fix: the editor failed to open with a critical error in 1.3.4-1.3.5 (licensing helper out of date).
+* Changed: the move arrows in the preview now move the selected element itself (container or widget) and appear only on the selected element, so a click never moves something else by accident. The preview follows the moved element.
+* New: Alt+Up / Alt+Down move the selected element; the up/down buttons in the properties panel are greyed out at the first/last position.
+* Fix: a button can be centred or aligned with the margin "auto" and width settings in any container.
+* Changed: advanced settings that have no effect are hidden - no typography for Divider, Spacer and Image; text alignment is shown only where the widget has no alignment field of its own.
+
+## 1.3.5
+
+* Fix: container move arrows - one clear set, greyed out at the first/last position and hidden when there is nothing to swap with.
+* New: colour fields have a "no colour (transparent)" button, so a container's background can be cleared.
+
+## 1.3.4
+
+* Changed: the Widgets screen no longer lists planned packs (Forms, WooCommerce, ACF). New widgets are announced only when they exist. The PRO widgets list shows only existing PRO widgets.
+
+## 1.3.3
+
+* Fix: pasting an element applies the same rules as saving (widgets keep only their own settings; visibility, CSS class and anchor ID are not per-device).
+* Fix: a duplicated or pasted element does not copy the anchor ID (it must be unique on the page).
+
+## 1.3.2
+
+* Fix: on a small screen the editor's desktop view now shows the real desktop layout (scaled down) - tablet rules no longer leaked into it.
+* Fix: a tablet/mobile change of one border or flex setting no longer resets the others.
+* Fix: elements hidden on the current device stay visible (faded) and selectable in the editor.
+* Fix: an anchor ID can be used only once per page.
+* Fix: the extra CSS class is applied in the editor preview of every widget.
+* Fix: the PRO widget list on the Widgets screen was out of date.
+
+## 1.3.1
+
+* New: Quote and Icon box texts now use the rich text editor (paragraphs, bold, lists, links).
+* New: layers can be renamed (double-click), selecting a layer scrolls the preview to it.
+* New: arrows to move a container up or down next to its properties icon in the preview.
+* New: change history panel - jump back to any earlier step.
+* New: a new page's link (slug) follows its title until it is published.
+* Fix: copy/paste now keeps the advanced settings of widgets.
+
+## 1.3.0
+
+* New: "Advanced" settings for every widget and container - margin, width, alignment, typography (size, weight, text align), border, corner radius, shadow, opacity, hide on desktop/tablet/mobile, extra CSS class and anchor ID.
+* Advanced settings can be set per device (tablet/mobile) and are compiled to safe, whitelisted CSS.
+
+## 1.2.0
+
+* New widgets: Icon list (a different icon per item or one for all), Numbers, Notice and Quote.
+* New: hover and selection frames in the editor for every element, with the properties icon (right) and the container's properties icon (left).
+* New: rich text toolbar (bold, italic, underline, lists, headings, quote, alignment, links, HTML view) in rich text fields.
+* New: the Image widget shows a sample picture in the editor until an image is chosen.
+* New: page title can be edited in the builder; a new page shows "Publish" (then "Save"), "Save draft" and "Preview".
+* Fix: "View page" on a new page no longer gives a 404; unsaved changes are saved first.
+* Fix: pages created in the builder are saved as real drafts (WordPress deletes auto-drafts after a week).
+
+## 1.1.1
+
+* Change: the "Edit with HexaBuilder" button in the block editor now sits in the top toolbar, next to the list view button.
+
+## 1.1.0
+
+* New widgets: Notice and Quote.
+
+## 1.0.1
+
+* New: optional "Upgrade to PRO" link in the Plugins list and next to the planned packs on the Widgets screen (a plain link to the product page; no banners, no external requests).
+* Fix: Free and PRO copies can no longer run together, and deleting one copy never removes the data the other one still uses.
+* Fix: "Update" in the classic editor (or Quick Edit, or another plugin) no longer replaces the content of a builder page with an old copy; the page is always generated from its layout.
+* Fix: colours changed in the editor were not written to the site stylesheet until the settings were saved in wp-admin.
+* Fix: dynamic content is never rendered inside itself (protection against endless loops).
+
+## 1.0.0
+
+* Fix: saving in the editor purges page caches (WP Rocket, LiteSpeed, W3 Total Cache, WP Super Cache, WP Fastest Cache, Breeze, Cache Enabler, SiteGround), so the live page shows changes immediately. Action `hexa_post_saved` for custom cache layers.
+* Change: internal prefix is now "hexa_" (options, post meta, hooks, REST namespace hexa/v1). Data from earlier test builds is migrated automatically on the first load.
+* New: Widgets screen (HexaBuilder > Widgets) - turn widgets on or off in the editor and see the planned PRO packs. Disabling a widget only hides it from the Add panel; existing content is never changed.
+* New: WordPress Site Health integration (debug information and a CSS directory check).
+* Removed: the temporary Dev screen and its setting.
+* Fix: React is no longer bundled; the editor uses the React provided by WordPress (the script went from 263 KB to 40 KB).
+* Fix: uninstall now also removes the template, stylesheet-stamp and CSS epoch data when "Delete all plugin data" is enabled.
+* Docs: source location and build instructions (`npm install && npm run build`).
+
+## 0.4.1
+
+* Performance: changing design tokens or the theme only rewrites one small stylesheet; page stylesheets are recompiled lazily, one page at a time, when a page is viewed (no timeouts on large sites).
+* Fix: a duplicated page (Duplicate Post and similar plugins) or a page whose stylesheet file is missing now gets its stylesheet regenerated automatically.
+* Security: pasted elements are validated again (nesting depth, allowed properties, field types, link protocols).
+* Import: Gutenberg image blocks become Image widgets.
+* The editor screen is excluded from page caches.
+
+## 0.4.0
+
+* New widgets: Image (media library, responsive srcset), Spacer, Divider.
+* New: copy, cut and paste of elements (Ctrl+C / X / V), also between pages.
+* New: "Style" tab - edit global design tokens (colours, spacing) with live preview; theme colours shown read-only.
+* New: "Restore original content" and a link to the WordPress revision history in the editor's More menu.
+
+## 0.3.2
+
+* New: saving from the builder now creates WordPress revisions that include the layout; restoring a revision brings the layout back and rebuilds the page.
+* Docs: build instructions for the editor sources (see "Source code").
+
+## 0.3.1
+
+* New: "Import existing content" - a page that already has content (block editor or classic) opens with a banner; one click converts it into containers and widgets (headings, buttons, groups/columns, text). Review and undo before saving.
+
+## 0.3.0
+
+* New: theme integration - fonts are inherited, the theme colour palette becomes theme-* design tokens, block themes provide the container width, the editor preview loads the theme stylesheets.
+* New: page templates - Theme default, Full width (theme header and footer kept) and Canvas.
+* New: "Theme button" style for the Button widget (uses the theme's own button styling).
+* New: Theme integration panel in the settings (can be switched off).
+
+## 0.2.0
+
+* Renamed to HexaBuilder (data from the pre-release "WP Power Builder" is migrated automatically; deactivate the old plugin first).
+* New: full-screen visual editor - layers tree with drag & drop, properties panel generated from the widget schema, live preview in an iframe, Desktop/Tablet/Mobile editing, undo/redo, keyboard shortcuts, save with validation warnings.
+* New: REST API (hexa/v1): save layout, server-side widget preview, edit-lock refresh.
+* New: a backup of the original content is kept when the builder first takes over a page that already has content.
+* New: "Edit with HexaBuilder" panel in the block editor.
+* Fix: button widget no longer stretches to the full width of a flex column.
+
+## 0.1.1
+
+* Fix: "Edit with HexaBuilder" showed "not allowed to access this page" (editor request is now handled before WordPress checks page access).
+
+## 0.1.0
+
+* Initial development build: layout tree, renderer, CSS compiler, 3 widgets, canvas template, uninstall option, pl_PL translation.
+

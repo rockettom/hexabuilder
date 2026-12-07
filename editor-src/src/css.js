@@ -1,0 +1,192 @@
+// JS port of src/Builder/Css_Compiler.php (validation + CSS output).
+// Parity with the PHP compiler is checked by tests/js-parity.mjs.
+
+const LENGTH = /^(0|\d{1,5}(\.\d{1,3})?(px|rem|em|%|vh|vw))$/;
+const TOKEN = /^token:[a-z0-9-]{1,32}$/;
+const COLOR = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
+
+export const isLength = ( v ) => LENGTH.test( v );
+export const isToken = ( v ) => TOKEN.test( v );
+export const isColor = ( v ) => COLOR.test( v ) || v === 'transparent' || TOKEN.test( v );
+const IMGURL = /^https?:\/\/[^\s"'()\\<>;{}]{1,500}\.(jpe?g|png|gif|webp|avif)$/i;
+let uploadsUrl = null;
+/** Editor only: the uploads folder address, so the check matches the server's. */
+export const setUploadsUrl = ( u ) => { uploadsUrl = u ? String( u ).replace( /^https?:/i, '' ).replace( /\/?$/, '/' ) : null; };
+export const isImageUrl = ( v ) => IMGURL.test( v ) && ( ! uploadsUrl || v.replace( /^https?:/i, '' ).startsWith( uploadsUrl ) );
+const BG_POSITION = { center: 'center', top: 'center top', bottom: 'center bottom', left: 'left center', right: 'right center' };
+
+const JUSTIFY = { start: 'flex-start', center: 'center', end: 'flex-end', between: 'space-between', around: 'space-around', evenly: 'space-evenly' };
+const FONT_WEIGHT = { normal: '400', medium: '500', semibold: '600', bold: '700' };
+const SHADOW = { none: 'none', sm: '0 1px 3px rgba(0,0,0,.15)', md: '0 4px 12px rgba(0,0,0,.15)', lg: '0 12px 32px rgba(0,0,0,.2)' };
+const ALIGN = { start: 'flex-start', center: 'center', end: 'flex-end', stretch: 'stretch', baseline: 'baseline' };
+
+/** Validate a value against a schema spec. Returns the normalized value or null. */
+export function validate( spec, value ) {
+	const type = spec[ 0 ];
+	if ( value === null || value === undefined ) return null;
+	if ( type === 'bool' ) {
+		if ( typeof value === 'boolean' ) return value;
+		if ( value === 'true' || value === '1' ) return true;
+		if ( value === 'false' || value === '0' ) return false;
+		return null;
+	}
+	if ( type === 'int' ) {
+		const s = String( value );
+		if ( ! /^\d{1,3}$/.test( s ) ) return null;
+		const n = parseInt( s, 10 );
+		return n >= spec[ 1 ] && n <= spec[ 2 ] ? n : null;
+	}
+	const s = String( value ).trim();
+	switch ( type ) {
+		case 'enum':
+			return spec[ 1 ].includes( s ) ? s : null;
+		case 'imgurl':
+			return isImageUrl( s ) ? s : null;
+		case 'length':
+			return isLength( s ) || isToken( s ) ? s : null;
+		case 'color':
+			return isColor( s ) ? s : null;
+		case 'maxw':
+			return s === 'full' || s === 'contained' || isLength( s ) || isToken( s ) ? s : null;
+		case 'cssclass': {
+			const tk = [ ...new Set( s.split( /\s+/ ).filter( ( x ) => /^[A-Za-z_][A-Za-z0-9_-]{0,40}$/.test( x ) && ! /^hxb-/i.test( x ) ) ) ].slice( 0, 6 );
+			return tk.length ? tk.join( ' ' ) : null;
+		}
+		case 'htmlid':
+			return /^[A-Za-z][A-Za-z0-9_-]{0,48}$/.test( s ) ? s : null;
+		case 'mbox':
+		case 'box': {
+			const parts = s.split( /\s+/ );
+			if ( parts.length < 1 || parts.length > 4 ) return null;
+			return parts.every( ( p ) => isLength( p ) || isToken( p ) || ( type === 'mbox' && p === 'auto' ) ) ? parts.join( ' ' ) : null;
+		}
+		default:
+			return null;
+	}
+}
+
+const val = ( v ) => ( isToken( v ) ? 'var(--hxb-' + v.slice( 6 ) + ')' : v );
+const box = ( v ) => v.split( /\s+/ ).map( val ).join( ' ' );
+
+export function declarations( p ) {
+	const d = [];
+	if ( p.display !== undefined ) d.push( 'display:' + p.display );
+	if ( p.direction !== undefined ) d.push( 'flex-direction:' + p.direction );
+	if ( p.wrap !== undefined ) d.push( 'flex-wrap:' + ( p.wrap ? 'wrap' : 'nowrap' ) );
+	if ( p.justify !== undefined ) d.push( 'justify-content:' + JUSTIFY[ p.justify ] );
+	if ( p.align !== undefined ) d.push( 'align-items:' + ALIGN[ p.align ] );
+	if ( p.gap !== undefined ) d.push( 'gap:' + val( p.gap ) );
+	if ( p.columns !== undefined ) d.push( 'grid-template-columns:repeat(' + parseInt( p.columns, 10 ) + ',minmax(0,1fr))' );
+	if ( p.max_width !== undefined ) {
+		if ( p.max_width === 'full' ) {
+			d.push( 'max-width:none', 'width:100%' );
+		} else {
+			d.push( 'max-width:' + ( p.max_width === 'contained' ? 'var(--hxb-container-width)' : val( p.max_width ) ), 'width:100%', 'margin-left:auto', 'margin-right:auto' );
+		}
+	}
+	if ( p.padding !== undefined ) d.push( 'padding:' + box( p.padding ) );
+	if ( p.margin !== undefined ) d.push( 'margin:' + box( p.margin ) );
+	if ( p.margin_top !== undefined ) d.push( 'margin-top:' + val( p.margin_top ) );
+	if ( p.margin_bottom !== undefined ) d.push( 'margin-bottom:' + val( p.margin_bottom ) );
+	if ( p.min_height !== undefined ) d.push( 'min-height:' + val( p.min_height ) );
+	if ( p.bg_color !== undefined ) d.push( 'background-color:' + val( p.bg_color ) );
+	if ( p.text_color !== undefined ) d.push( 'color:' + val( p.text_color ) );
+	const layers = [];
+	if ( p.overlay_color !== undefined ) {
+		const o = 'color-mix(in srgb,' + val( p.overlay_color ) + ' ' + ( p.overlay_opacity !== undefined ? parseInt( p.overlay_opacity, 10 ) : 50 ) + '%,transparent)';
+		layers.push( 'linear-gradient(' + o + ',' + o + ')' );
+	}
+	if ( p.bg_grad_from !== undefined || p.bg_grad_to !== undefined ) {
+		layers.push( 'linear-gradient(' + ( p.bg_grad_angle !== undefined ? parseInt( p.bg_grad_angle, 10 ) : 180 ) + 'deg,' + ( p.bg_grad_from !== undefined ? val( p.bg_grad_from ) : 'transparent' ) + ',' + ( p.bg_grad_to !== undefined ? val( p.bg_grad_to ) : 'transparent' ) + ')' );
+	}
+	if ( p.bg_image !== undefined ) layers.push( 'url("' + p.bg_image + '")' );
+	if ( layers.length ) d.push( 'background-image:' + layers.join( ',' ) );
+	if ( p.bg_size !== undefined || p.bg_image !== undefined ) d.push( 'background-size:' + ( p.bg_size || 'cover' ) );
+	if ( p.bg_position !== undefined || p.bg_image !== undefined ) d.push( 'background-position:' + BG_POSITION[ p.bg_position || 'center' ] );
+	if ( p.bg_repeat !== undefined || p.bg_image !== undefined ) d.push( 'background-repeat:' + ( p.bg_repeat ? 'repeat' : 'no-repeat' ) );
+	if ( p.bg_fixed !== undefined ) d.push( 'background-attachment:' + ( p.bg_fixed ? 'fixed' : 'scroll' ) );
+	if ( p.width !== undefined ) d.push( 'width:' + val( p.width ) );
+	if ( p.self_align !== undefined ) d.push( 'align-self:' + ALIGN[ p.self_align ] );
+	if ( p.text_align !== undefined ) d.push( 'text-align:' + p.text_align );
+	if ( p.font_size !== undefined ) d.push( 'font-size:' + val( p.font_size ) );
+	if ( p.font_weight !== undefined ) d.push( 'font-weight:' + FONT_WEIGHT[ p.font_weight ] );
+	if ( p.border_width !== undefined || p.border_style !== undefined || p.border_color !== undefined ) {
+		d.push( 'border-width:' + ( p.border_width !== undefined ? val( p.border_width ) : '1px' ) );
+		d.push( 'border-style:' + ( p.border_style || 'solid' ) );
+		d.push( 'border-color:' + ( p.border_color !== undefined ? val( p.border_color ) : 'currentColor' ) );
+	}
+	if ( p.radius !== undefined ) d.push( 'border-radius:' + box( p.radius ) );
+	if ( p.shadow !== undefined ) d.push( 'box-shadow:' + SHADOW[ p.shadow ] );
+	if ( p.opacity !== undefined ) d.push( 'opacity:' + parseInt( p.opacity, 10 ) / 100 );
+	if ( p.grow !== undefined || p.basis !== undefined ) {
+		const grow = p.grow !== undefined ? parseInt( p.grow, 10 ) : 0;
+		const basis = p.basis !== undefined ? val( p.basis ) : '0%';
+		d.push( 'flex:' + grow + ' 1 ' + basis );
+	}
+	return d.join( ';' );
+}
+
+function walk( nodes, cb ) {
+	for ( const n of nodes ) {
+		cb( n );
+		if ( n.children && n.children.length ) walk( n.children, cb );
+	}
+}
+
+const GROUPS = [ [ 'border_width', 'border_style', 'border_color' ], [ 'grow', 'basis' ], [ 'bg_image', 'bg_size', 'bg_position', 'bg_repeat', 'bg_grad_from', 'bg_grad_to', 'bg_grad_angle', 'overlay_color', 'overlay_opacity' ] ];
+/** Mirrors Css_Compiler::complete(): a per-device override of one member of a shorthand group keeps the others. */
+function complete( p, inh ) {
+	const out = { ...p };
+	GROUPS.forEach( ( g ) => {
+		if ( ! g.some( ( k ) => p[ k ] !== undefined ) ) return;
+		g.forEach( ( k ) => {
+			if ( out[ k ] === undefined && inh[ k ] !== undefined ) out[ k ] = inh[ k ];
+		} );
+	} );
+	return out;
+}
+
+/** opts.editor: elements hidden on the current device are shown faded instead of removed, so they stay selectable. */
+export function compile( root, bp, opts = {} ) {
+	const base = [];
+	const tablet = [];
+	const mobile = [];
+	const hide = { desktop: [], tablet: [], mobile: [] };
+	walk( root, ( n ) => {
+		if ( ( n.type !== 'container' && n.type !== 'widget' ) || ! /^[a-z0-9_]{1,24}$/.test( n.id ) ) return;
+		const sel = ( n.type === 'widget' ? '.hxb-w.hxb-' : '.hxb-' ) + n.id;
+		const dec = declarations( n.props || {} );
+		if ( dec ) base.push( sel + '{' + dec + '}' );
+		const pb = n.props || {};
+		const pt = ( n.responsive && n.responsive.tablet ) || {};
+		const rt = declarations( complete( pt, pb ) );
+		if ( rt ) tablet.push( sel + '{' + rt + '}' );
+		const rm = declarations( complete( ( n.responsive && n.responsive.mobile ) || {}, { ...pb, ...pt } ) );
+		if ( rm ) mobile.push( sel + '{' + rm + '}' );
+		[ 'desktop', 'tablet', 'mobile' ].forEach( ( dv ) => {
+			if ( n.props && n.props[ 'hide_' + dv ] ) hide[ dv ].push( sel );
+		} );
+	} );
+	let css = base.join( '\n' );
+	if ( tablet.length ) css += '\n@media (max-width:' + parseInt( bp.tablet || 1024, 10 ) + 'px){' + tablet.join( '' ) + '}';
+	if ( mobile.length ) css += '\n@media (max-width:' + parseInt( bp.mobile || 768, 10 ) + 'px){' + mobile.join( '' ) + '}';
+	const tab = parseInt( bp.tablet || 1024, 10 );
+	const mob = parseInt( bp.mobile || 768, 10 );
+	const off = opts.editor ? '{opacity:.35!important;outline:2px dashed #f59e0b!important;outline-offset:-2px}' : '{display:none!important}';
+	if ( hide.desktop.length ) css += '\n@media (min-width:' + ( tab + 1 ) + 'px){' + hide.desktop.join( off ) + off + '}';
+	if ( hide.tablet.length ) css += '\n@media (min-width:' + ( mob + 1 ) + 'px) and (max-width:' + tab + 'px){' + hide.tablet.join( off ) + off + '}';
+	if ( hide.mobile.length ) css += '\n@media (max-width:' + mob + 'px){' + hide.mobile.join( off ) + off + '}';
+	return css.trim();
+}
+
+/** :root variables, mirrors Css_Compiler::global_css(). */
+export function globalCss( tokens, containerWidth ) {
+	const vars = [];
+	if ( isLength( containerWidth ) ) vars.push( '--hxb-container-width:' + containerWidth );
+	Object.entries( tokens || {} ).forEach( ( [ name, value ] ) => {
+		if ( ! /^[a-z0-9-]{1,32}$/.test( name ) ) return;
+		const ok = ( name.startsWith( 'color-' ) || name.startsWith( 'theme-' ) ) ? isColor( value ) : isLength( value );
+		if ( ok && ! isToken( value ) ) vars.push( '--hxb-' + name + ':' + value );
+	} );
+	return ':root{' + vars.join( ';' ) + '}';
+}

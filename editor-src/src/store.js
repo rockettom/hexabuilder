@@ -1,0 +1,374 @@
+import { create } from 'zustand';
+import * as T from './tree.js';
+import { cfg, t, widgetById } from './config.js';
+import { cleanNode, height } from './clip.js';
+
+const CLIP_KEY = 'hexa_clipboard';
+let memClip = null;
+
+function readClip() {
+	try {
+		const raw = window.localStorage.getItem( CLIP_KEY );
+		if ( raw ) {
+			const data = JSON.parse( raw );
+			if ( data && data.v === 1 && data.node ) return data.node;
+		}
+	} catch ( e ) {
+		/* storage unavailable: use memory */
+	}
+	return memClip;
+}
+
+function writeClip( node ) {
+	memClip = node;
+	try {
+		window.localStorage.setItem( CLIP_KEY, JSON.stringify( { v: 1, node } ) );
+	} catch ( e ) {
+		/* keep memory copy */
+	}
+}
+
+
+
+const MAX_HISTORY = 100;
+
+/** Short description of an element for the history list. */
+function nodeLabel( tree, id ) {
+	const n = id ? T.getNode( tree, id ) : null;
+	if ( ! n ) return '';
+	if ( n.name ) return n.name;
+	return n.type === 'container' ? t( 'container' ) : ( widgetById[ n.widget ] || {} ).title || n.widget;
+}
+
+export const useStore = create( ( set, get ) => ( {
+	tree: cfg.tree && Array.isArray( cfg.tree.root ) ? cfg.tree.root : [],
+	title: cfg.title || '',
+	status: cfg.status || 'draft',
+	viewUrl: cfg.viewUrl,
+	selectedId: null,
+	hoverId: null,
+	device: 'desktop',
+	leftTab: 'layers',
+	collapsed: {},
+	template: cfg.template || 'default',
+	past: [],
+	future: [],
+	pastL: [],
+	futureL: [],
+	curL: t( 'h_initial' ),
+	rev: 0,
+	lastGroup: null,
+	lastTime: 0,
+	dirty: false,
+	saving: false,
+	error: null,
+	warnings: [],
+	confirmedReplace: false,
+	hasClip: readClip() !== null,
+	tokensRev: 0,
+	savingTokens: false,
+	importOpen: !! cfg.hasContent && ( ( cfg.tree && cfg.tree.root ? cfg.tree.root.length : 0 ) === 0 ),
+	importing: false,
+
+	// --- history -----------------------------------------------------------
+	commit( next, group, label ) {
+		const s = get();
+		if ( next === s.tree ) return;
+		const now = Date.now();
+		const merge = group && s.lastGroup === group && now - s.lastTime < 1200;
+		set( {
+			tree: next,
+			past: merge ? s.past : [ ...s.past, s.tree ].slice( -MAX_HISTORY ),
+			pastL: merge ? s.pastL : [ ...s.pastL, s.curL ].slice( -MAX_HISTORY ),
+			curL: label || s.curL,
+			future: [],
+			futureL: [],
+			dirty: true,
+			rev: s.rev + 1,
+			lastGroup: group || null,
+			lastTime: now,
+		} );
+	},
+	undo() {
+		const s = get();
+		if ( ! s.past.length ) return;
+		const prev = s.past[ s.past.length - 1 ];
+		set( {
+			tree: prev,
+			past: s.past.slice( 0, -1 ),
+			pastL: s.pastL.slice( 0, -1 ),
+			curL: s.pastL[ s.pastL.length - 1 ],
+			future: [ s.tree, ...s.future ],
+			futureL: [ s.curL, ...s.futureL ],
+			dirty: true,
+			rev: s.rev + 1,
+			lastGroup: null,
+			selectedId: s.selectedId && T.getNode( prev, s.selectedId ) ? s.selectedId : null,
+		} );
+	},
+	redo() {
+		const s = get();
+		if ( ! s.future.length ) return;
+		const [ next, ...rest ] = s.future;
+		set( {
+			tree: next,
+			past: [ ...s.past, s.tree ],
+			pastL: [ ...s.pastL, s.curL ],
+			curL: s.futureL[ 0 ],
+			future: rest,
+			futureL: s.futureL.slice( 1 ),
+			dirty: true,
+			rev: s.rev + 1,
+			lastGroup: null,
+			selectedId: s.selectedId && T.getNode( next, s.selectedId ) ? s.selectedId : null,
+		} );
+	},
+
+	/** Jump to any state of the history list (0 = initial). Later states stay available for redo. */
+	jumpTo( index ) {
+		const s = get();
+		const states = [ ...s.past, s.tree, ...s.future ];
+		const labels = [ ...s.pastL, s.curL, ...s.futureL ];
+		if ( index < 0 || index >= states.length || index === s.past.length ) return;
+		const tree = states[ index ];
+		set( {
+			tree,
+			past: states.slice( 0, index ),
+			pastL: labels.slice( 0, index ),
+			curL: labels[ index ],
+			future: states.slice( index + 1 ),
+			futureL: labels.slice( index + 1 ),
+			dirty: true,
+			rev: s.rev + 1,
+			lastGroup: null,
+			selectedId: s.selectedId && T.getNode( tree, s.selectedId ) ? s.selectedId : null,
+		} );
+	},
+
+	// --- UI state ----------------------------------------------------------
+	select: ( id ) => set( { selectedId: id } ),
+	hover: ( id ) => set( ( s ) => ( s.hoverId === id ? s : { hoverId: id } ) ),
+	setDevice: ( device ) => set( { device } ),
+	setLeftTab: ( leftTab ) => set( { leftTab } ),
+	toggleCollapsed: ( id ) => set( ( s ) => ( { collapsed: { ...s.collapsed, [ id ]: ! s.collapsed[ id ] } } ) ),
+	setTemplate( v ) {
+		set( { template: v, dirty: true, rev: get().rev + 1 } );
+	},
+	dismissError: () => set( { error: null } ),
+	dismissWarnings: () => set( { warnings: [] } ),
+
+	// --- tree operations -----------------------------------------------------
+	/** Insert a node: inside the selected container, after a selected widget, or at the root. */
+	addNode( node ) {
+		const s = get();
+		let next;
+		const sel = s.selectedId ? T.getNode( s.tree, s.selectedId ) : null;
+		if ( ! sel ) {
+			next = T.insertAt( s.tree, null, s.tree.length, node );
+		} else if ( sel.type === 'container' ) {
+			next = T.insertAt( s.tree, sel.id, ( sel.children || [] ).length, node );
+		} else {
+			const loc = T.locate( s.tree, sel.id );
+			next = T.insertAt( s.tree, loc.parentId, loc.index + 1, node );
+		}
+		get().commit( next, null, t( 'h_added' ) + ' · ' + nodeLabel( next, node.id ) );
+		set( { selectedId: node.id } );
+	},
+	removeNode( id ) {
+		const s = get();
+		const { nodes } = T.removeNode( s.tree, id );
+		get().commit( nodes, null, t( 'h_deleted' ) + ' · ' + nodeLabel( s.tree, id ) );
+		if ( s.selectedId && ! T.getNode( nodes, s.selectedId ) ) set( { selectedId: null } );
+	},
+	duplicateNode( id ) {
+		const s = get();
+		const node = T.getNode( s.tree, id );
+		const loc = T.locate( s.tree, id );
+		if ( ! node || ! loc ) return;
+		const copy = T.cloneWithNewIds( node );
+		get().commit( T.insertAt( s.tree, loc.parentId, loc.index + 1, copy ), null, t( 'h_duplicated' ) + ' · ' + nodeLabel( s.tree, id ) );
+		set( { selectedId: copy.id } );
+	},
+	moveBy( id, delta ) {
+		const s = get();
+		const loc = T.locate( s.tree, id );
+		if ( ! loc ) return;
+		const siblings = loc.parentId === null ? s.tree : T.getNode( s.tree, loc.parentId ).children;
+		const to = loc.index + delta;
+		if ( to < 0 || to >= siblings.length ) return;
+		get().commit( T.moveNode( s.tree, id, loc.parentId, delta > 0 ? to + 1 : to ), null, t( 'h_moved' ) + ' · ' + nodeLabel( s.tree, id ) );
+		set( { selectedId: id, followTick: ( s.followTick || 0 ) + 1 } );
+	},
+	moveTo( id, parentId, index ) {
+		const s = get();
+		get().commit( T.moveNode( s.tree, id, parentId, index ), null, t( 'h_moved' ) + ' · ' + nodeLabel( s.tree, id ) );
+	},
+	setProp( id, key, value ) {
+		const s = get();
+		const device = s.device;
+		const next = T.updateNode( s.tree, id, ( n ) => {
+			const apply = ( obj ) => {
+				const o = { ...( obj || {} ) };
+				if ( value === undefined || value === null || value === '' ) delete o[ key ];
+				else o[ key ] = value;
+				return o;
+			};
+			if ( device === 'desktop' || [ 'tag', 'hide_desktop', 'hide_tablet', 'hide_mobile', 'css_class', 'html_id' ].includes( key ) ) return { ...n, props: apply( n.props ) };
+			const responsive = { ...( n.responsive || {} ) };
+			const dev = apply( responsive[ device ] );
+			if ( Object.keys( dev ).length ) responsive[ device ] = dev;
+			else delete responsive[ device ];
+			const out = { ...n };
+			if ( Object.keys( responsive ).length ) out.responsive = responsive;
+			else delete out.responsive;
+			return out;
+		} );
+		get().commit( next, 'prop:' + id + ':' + key + ':' + device, t( 'h_props' ) + ' · ' + nodeLabel( next, id ) );
+	},
+	setName( id, name ) {
+		const s = get();
+		const clean = String( name || '' ).trim().slice( 0, 60 );
+		const next = T.updateNode( s.tree, id, ( n ) => {
+			const out = { ...n };
+			if ( clean ) out.name = clean;
+			else delete out.name;
+			return out;
+		} );
+		get().commit( next, null, t( 'h_renamed' ) + ' · ' + ( clean || nodeLabel( s.tree, id ) ) );
+	},
+	setData( id, key, value ) {
+		const s = get();
+		const next = T.updateNode( s.tree, id, ( n ) => ( { ...n, data: { ...( n.data || {} ), [ key ]: value } } ) );
+		get().commit( next, 'data:' + id + ':' + key, t( 'h_content' ) + ' · ' + nodeLabel( next, id ) );
+	},
+
+	// --- clipboard (shared between pages through localStorage) ----------------------
+	copyNode( id ) {
+		const node = T.getNode( get().tree, id );
+		if ( ! node ) return;
+		writeClip( node );
+		set( { hasClip: true } );
+	},
+	cutNode( id ) {
+		get().copyNode( id );
+		get().removeNode( id );
+	},
+	pasteNode() {
+		const raw = readClip();
+		const node = raw ? cleanNode( raw ) : null;
+		if ( ! node ) return;
+		// Nesting depth where the node would land: inside the selected container, or beside the selected widget.
+		const s = get();
+		const sel = s.selectedId ? T.getNode( s.tree, s.selectedId ) : null;
+		const parentDepth = ! sel ? 0 : sel.type === 'container' ? T.depthOf( s.tree, sel.id ) : T.depthOf( s.tree, sel.id ) - 1;
+		if ( parentDepth + height( node ) > ( ( cfg.limits && cfg.limits.depth ) || 8 ) ) {
+			set( { error: t( 'paste_too_deep' ) } );
+			return;
+		}
+		get().addNode( T.cloneWithNewIds( node ) );
+	},
+
+	// --- global design tokens ---------------------------------------------------------
+	async saveTokens( tokens ) {
+		set( { savingTokens: true, error: null } );
+		try {
+			const res = await fetch( cfg.restUrl + 'tokens', {
+				method: 'POST',
+				credentials: 'same-origin',
+				headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': cfg.nonce },
+				body: JSON.stringify( { tokens } ),
+			} );
+			const json = await res.json();
+			if ( ! res.ok ) throw new Error( json.message || String( res.status ) );
+			Object.keys( cfg.tokens ).forEach( ( k ) => delete cfg.tokens[ k ] );
+			Object.assign( cfg.tokens, json.tokens );
+			set( { savingTokens: false, tokensRev: get().tokensRev + 1 } );
+			return json;
+		} catch ( e ) {
+			set( { savingTokens: false, error: e.message || 'error' } );
+			return null;
+		}
+	},
+
+	async restoreOriginal() {
+		if ( ! window.confirm( t( 'restore_confirm' ) ) ) return;
+		try {
+			const res = await fetch( cfg.restUrl + 'restore/' + cfg.postId, {
+				method: 'POST',
+				credentials: 'same-origin',
+				headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': cfg.nonce },
+				body: '{}',
+			} );
+			const json = await res.json();
+			if ( ! res.ok ) throw new Error( json.message || String( res.status ) );
+			set( { dirty: false } );
+			window.location.href = cfg.exitUrl;
+		} catch ( e ) {
+			set( { error: e.message || 'error' } );
+		}
+	},
+
+	dismissImport() {
+		set( { importOpen: false } );
+	},
+	async importContent() {
+		if ( get().importing ) return;
+		set( { importing: true, error: null } );
+		try {
+			const res = await fetch( cfg.restUrl + 'import/' + cfg.postId, {
+				method: 'POST',
+				credentials: 'same-origin',
+				headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': cfg.nonce },
+				body: '{}',
+			} );
+			const json = await res.json();
+			if ( ! res.ok ) throw new Error( json.message || String( res.status ) );
+			get().commit( json.tree.root || [], 'import', t( 'h_import' ) );
+			set( { importing: false, importOpen: false, warnings: json.warnings || [], selectedId: null } );
+		} catch ( e ) {
+			set( { importing: false, error: e.message || 'error' } );
+		}
+	},
+
+	// --- saving ----------------------------------------------------------------
+	setTitle( title ) {
+		set( { title, dirty: true, rev: get().rev + 1 } );
+	},
+
+	/** Save the layout; with publish = true the page is also published. Resolves to true on success. */
+	async save( publish = false ) {
+		const s = get();
+		if ( s.saving ) return false;
+		publish = publish === true;
+		if ( cfg.hasContent && ! s.confirmedReplace ) {
+			if ( ! window.confirm( t( 'replace_warning' ) ) ) return false;
+			set( { confirmedReplace: true } );
+		}
+		set( { saving: true, error: null } );
+		const rev = s.rev;
+		try {
+			const res = await fetch( cfg.restUrl + 'layout/' + cfg.postId, {
+				method: 'POST',
+				credentials: 'same-origin',
+				headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': cfg.nonce },
+				body: JSON.stringify( { tree: { version: 2, root: s.tree }, template: s.template, title: s.title, publish } ),
+			} );
+			const json = await res.json();
+			if ( ! res.ok ) throw new Error( json.message || String( res.status ) );
+			const cur = get();
+			const patch = { saving: false, warnings: json.warnings || [] };
+			if ( json.status ) patch.status = json.status;
+			if ( json.view_url ) patch.viewUrl = json.view_url;
+			if ( cur.rev === rev ) {
+				patch.tree = json.tree.root;
+				patch.dirty = false;
+			}
+			set( patch );
+			cfg.hasContent = false;
+			return true;
+		} catch ( e ) {
+			set( { saving: false, error: e.message || 'error' } );
+			return false;
+		}
+	},
+} ) );

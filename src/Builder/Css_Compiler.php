@@ -1,0 +1,529 @@
+<?php
+namespace HexaBuilder\Builder;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Validates container props and compiles them into CSS.
+ *
+ * Only whitelisted properties and value types are accepted - raw CSS never
+ * reaches the output.
+ */
+final class Css_Compiler {
+
+	/**
+	 * Property schema: key => type spec.
+	 * Types: enum, bool, length, int, color, maxw, box.
+	 */
+	private const SCHEMA = array(
+		'tag'           => array( 'enum', array( 'div', 'section', 'header', 'footer', 'nav', 'aside', 'main', 'article' ) ),
+		'display'       => array( 'enum', array( 'flex', 'grid' ) ),
+		'direction'     => array( 'enum', array( 'row', 'column', 'row-reverse', 'column-reverse' ) ),
+		'wrap'          => array( 'bool' ),
+		'justify'       => array( 'enum', array( 'start', 'center', 'end', 'between', 'around', 'evenly' ) ),
+		'align'         => array( 'enum', array( 'start', 'center', 'end', 'stretch', 'baseline' ) ),
+		'gap'           => array( 'length' ),
+		'columns'       => array( 'int', 1, 12 ),
+		'max_width'     => array( 'maxw' ),
+		'padding'       => array( 'box' ),
+		'margin_top'    => array( 'length' ),
+		'margin_bottom' => array( 'length' ),
+		'min_height'    => array( 'length' ),
+		'bg_color'      => array( 'color' ),
+		'text_color'    => array( 'color' ),
+		// Background layers (containers): image from the media library, two-colour gradient, colour overlay.
+		'bg_image'      => array( 'imgurl' ),
+		'bg_size'       => array( 'enum', array( 'cover', 'contain', 'auto' ) ),
+		'bg_position'   => array( 'enum', array( 'center', 'top', 'bottom', 'left', 'right' ) ),
+		'bg_repeat'     => array( 'bool' ),
+		'bg_fixed'      => array( 'bool' ),
+		'bg_grad_from'  => array( 'color' ),
+		'bg_grad_to'    => array( 'color' ),
+		'bg_grad_angle' => array( 'int', 0, 360 ),
+		'overlay_color' => array( 'color' ),
+		'overlay_opacity' => array( 'int', 0, 100 ),
+		'grow'          => array( 'int', 0, 12 ),
+		'basis'         => array( 'length' ),
+		// Advanced (all widgets and containers).
+		'margin'        => array( 'mbox' ),
+		'width'         => array( 'length' ),
+		'self_align'    => array( 'enum', array( 'start', 'center', 'end', 'stretch' ) ),
+		'text_align'    => array( 'enum', array( 'left', 'center', 'right', 'justify' ) ),
+		'font_size'     => array( 'length' ),
+		'font_weight'   => array( 'enum', array( 'normal', 'medium', 'semibold', 'bold' ) ),
+		'border_width'  => array( 'length' ),
+		'border_style'  => array( 'enum', array( 'solid', 'dashed', 'dotted' ) ),
+		'border_color'  => array( 'color' ),
+		'radius'        => array( 'box' ),
+		'shadow'        => array( 'enum', array( 'none', 'sm', 'md', 'lg' ) ),
+		'opacity'       => array( 'int', 0, 100 ),
+		'hide_desktop'  => array( 'bool' ),
+		'hide_tablet'   => array( 'bool' ),
+		'hide_mobile'   => array( 'bool' ),
+		'css_class'     => array( 'cssclass' ),
+		'html_id'       => array( 'htmlid' ),
+	);
+
+	/** Props a widget node may carry (layout props such as display/columns are for containers only). */
+	public const WIDGET_KEYS = array(
+		'margin', 'margin_top', 'margin_bottom', 'padding', 'width', 'max_width', 'min_height', 'self_align',
+		'text_align', 'font_size', 'font_weight', 'text_color', 'bg_color',
+		'border_width', 'border_style', 'border_color', 'radius', 'shadow', 'opacity',
+		'hide_desktop', 'hide_tablet', 'hide_mobile', 'css_class', 'html_id',
+	);
+
+	/** Props that only make sense once per node (never per breakpoint). */
+	public const DESKTOP_ONLY = array( 'tag', 'hide_desktop', 'hide_tablet', 'hide_mobile', 'css_class', 'html_id' );
+
+	/** Props that are written as one CSS shorthand: a per-device override of one of them must keep the others. */
+	private const GROUPS = array(
+		array( 'border_width', 'border_style', 'border_color' ),
+		array( 'grow', 'basis' ),
+		array( 'bg_image', 'bg_size', 'bg_position', 'bg_repeat', 'bg_grad_from', 'bg_grad_to', 'bg_grad_angle', 'overlay_color', 'overlay_opacity' ),
+	);
+
+	private const BG_POSITION = array(
+		'center' => 'center',
+		'top'    => 'center top',
+		'bottom' => 'center bottom',
+		'left'   => 'left center',
+		'right'  => 'right center',
+	);
+
+	/**
+	 * A background image must be a plain URL of an image in this site's uploads folder.
+	 * Quotes, brackets, backslashes and spaces are refused, so the value cannot leave url("...").
+	 */
+	public static function is_image_url( string $v ): bool {
+		if ( 1 !== preg_match( '#^https?://[^\s"\'()\\\\<>;{}]{1,500}\.(jpe?g|png|gif|webp|avif)$#i', $v ) ) {
+			return false;
+		}
+		if ( function_exists( 'wp_get_upload_dir' ) ) {
+			$base = (string) ( wp_get_upload_dir()['baseurl'] ?? '' );
+			$strip = static fn( string $u ): string => (string) preg_replace( '#^https?:#i', '', $u );
+			return '' !== $base && 0 === strpos( $strip( $v ), trailingslashit( $strip( $base ) ) );
+		}
+		return true;
+	}
+
+	/**
+	 * Fill the missing members of a partially overridden group from the inherited values.
+	 *
+	 * @param array<string,mixed> $bp  Breakpoint props.
+	 * @param array<string,mixed> $inh Inherited props.
+	 * @return array<string,mixed>
+	 */
+	private static function complete( array $bp, array $inh ): array {
+		foreach ( self::GROUPS as $group ) {
+			if ( ! array_intersect_key( $bp, array_flip( $group ) ) ) {
+				continue;
+			}
+			foreach ( $group as $key ) {
+				if ( ! isset( $bp[ $key ] ) && isset( $inh[ $key ] ) ) {
+					$bp[ $key ] = $inh[ $key ];
+				}
+			}
+		}
+		return $bp;
+	}
+
+	private const FONT_WEIGHT = array(
+		'normal'   => '400',
+		'medium'   => '500',
+		'semibold' => '600',
+		'bold'     => '700',
+	);
+
+	private const SHADOW = array(
+		'none' => 'none',
+		'sm'   => '0 1px 3px rgba(0,0,0,.15)',
+		'md'   => '0 4px 12px rgba(0,0,0,.15)',
+		'lg'   => '0 12px 32px rgba(0,0,0,.2)',
+	);
+
+	private const TEXT_ALIGN = array(
+		'left'    => 'left',
+		'center'  => 'center',
+		'right'   => 'right',
+		'justify' => 'justify',
+	);
+
+	private const JUSTIFY = array(
+		'start'   => 'flex-start',
+		'center'  => 'center',
+		'end'     => 'flex-end',
+		'between' => 'space-between',
+		'around'  => 'space-around',
+		'evenly'  => 'space-evenly',
+	);
+
+	private const ALIGN = array(
+		'start'    => 'flex-start',
+		'center'   => 'center',
+		'end'      => 'flex-end',
+		'stretch'  => 'stretch',
+		'baseline' => 'baseline',
+	);
+
+	/**
+	 * The property schema (used by the editor to build its controls).
+	 *
+	 * @return array<string,array<int,mixed>>
+	 */
+	public static function schema(): array {
+		return self::SCHEMA;
+	}
+
+	public static function is_length( string $v ): bool {
+		return 1 === preg_match( '/^(0|\d{1,5}(\.\d{1,3})?(px|rem|em|%|vh|vw))$/', $v );
+	}
+
+	public static function is_token( string $v ): bool {
+		return 1 === preg_match( '/^token:[a-z0-9-]{1,32}$/', $v );
+	}
+
+	public static function is_color( string $v ): bool {
+		return 1 === preg_match( '/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/', $v ) || 'transparent' === $v || self::is_token( $v );
+	}
+
+	/**
+	 * Sanitize a props array against the schema.
+	 *
+	 * @param array<string,mixed> $props    Raw props.
+	 * @param array<int,string>   $warnings Collected warnings (by reference).
+	 * @param string              $path     Location for messages.
+	 * @param array<int,string>|null $allowed Allowed keys (null = every key of the schema).
+	 * @return array<string,mixed>
+	 */
+	public static function sanitize_props( array $props, array &$warnings, string $path, ?array $allowed = null ): array {
+		$clean = array();
+		foreach ( $props as $key => $value ) {
+			if ( ! is_string( $key ) || ! isset( self::SCHEMA[ $key ] ) || ( null !== $allowed && ! in_array( $key, $allowed, true ) ) ) {
+				$warnings[] = sprintf( '%s: unknown property "%s" removed.', $path, is_string( $key ) ? $key : '?' );
+				continue;
+			}
+			$result = self::sanitize_value( self::SCHEMA[ $key ], $value );
+			if ( null === $result ) {
+				$warnings[] = sprintf( '%s: invalid value for "%s" removed.', $path, $key );
+				continue;
+			}
+			$clean[ $key ] = $result;
+		}
+		return $clean;
+	}
+
+	/**
+	 * @param array<int,mixed> $spec  Schema spec.
+	 * @param mixed            $value Raw value.
+	 * @return mixed|null Null when invalid.
+	 */
+	private static function sanitize_value( array $spec, $value ) {
+		if ( ! is_scalar( $value ) ) {
+			return null;
+		}
+		$type = $spec[0];
+
+		if ( 'bool' === $type ) {
+			$bool = filter_var( $value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE );
+			return null === $bool ? null : $bool;
+		}
+		if ( 'int' === $type ) {
+			if ( is_int( $value ) ) {
+				$int = $value;
+			} elseif ( is_string( $value ) && 1 === preg_match( '/^\d{1,3}$/', $value ) ) {
+				$int = (int) $value;
+			} else {
+				return null;
+			}
+			return ( $int >= $spec[1] && $int <= $spec[2] ) ? $int : null;
+		}
+
+		$str = trim( (string) $value );
+		switch ( $type ) {
+			case 'cssclass':
+				$tokens = array();
+				foreach ( preg_split( '/\s+/', $str ) ?: array() as $token ) {
+					if ( 1 === preg_match( '/^[A-Za-z_][A-Za-z0-9_-]{0,40}$/', $token ) && 0 !== stripos( $token, 'hxb-' ) ) {
+						$tokens[ $token ] = $token;
+					}
+				}
+				return $tokens ? implode( ' ', array_slice( array_values( $tokens ), 0, 6 ) ) : null;
+			case 'htmlid':
+				return 1 === preg_match( '/^[A-Za-z][A-Za-z0-9_-]{0,48}$/', $str ) ? $str : null;
+			case 'enum':
+				return in_array( $str, $spec[1], true ) ? $str : null;
+			case 'length':
+				return ( self::is_length( $str ) || self::is_token( $str ) ) ? $str : null;
+			case 'color':
+				return self::is_color( $str ) ? $str : null;
+			case 'imgurl':
+				return self::is_image_url( $str ) ? $str : null;
+			case 'maxw':
+				return ( 'full' === $str || 'contained' === $str || self::is_length( $str ) || self::is_token( $str ) ) ? $str : null;
+			case 'mbox':
+			case 'box':
+				$parts = preg_split( '/\s+/', $str );
+				if ( ! is_array( $parts ) || count( $parts ) < 1 || count( $parts ) > 4 ) {
+					return null;
+				}
+				foreach ( $parts as $part ) {
+					if ( ! self::is_length( $part ) && ! self::is_token( $part ) && ! ( 'mbox' === $type && 'auto' === $part ) ) {
+						return null;
+					}
+				}
+				return implode( ' ', $parts );
+		}
+		return null;
+	}
+
+	/** Convert a validated value into CSS (tokens become var()). */
+	private static function val( string $v ): string {
+		return self::is_token( $v ) ? 'var(--hxb-' . substr( $v, 6 ) . ')' : $v;
+	}
+
+	/** Convert a (possibly multi-part) box value. */
+	private static function box( string $v ): string {
+		$parts = preg_split( '/\s+/', $v );
+		return implode( ' ', array_map( array( self::class, 'val' ), is_array( $parts ) ? $parts : array() ) );
+	}
+
+	/**
+	 * CSS declarations for a validated props array.
+	 *
+	 * @param array<string,mixed> $p Props.
+	 */
+	public static function declarations( array $p ): string {
+		$d = array();
+
+		if ( isset( $p['display'] ) ) {
+			$d[] = 'display:' . $p['display'];
+		}
+		if ( isset( $p['direction'] ) ) {
+			$d[] = 'flex-direction:' . $p['direction'];
+		}
+		if ( isset( $p['wrap'] ) ) {
+			$d[] = 'flex-wrap:' . ( $p['wrap'] ? 'wrap' : 'nowrap' );
+		}
+		if ( isset( $p['justify'] ) ) {
+			$d[] = 'justify-content:' . self::JUSTIFY[ $p['justify'] ];
+		}
+		if ( isset( $p['align'] ) ) {
+			$d[] = 'align-items:' . self::ALIGN[ $p['align'] ];
+		}
+		if ( isset( $p['gap'] ) ) {
+			$d[] = 'gap:' . self::val( $p['gap'] );
+		}
+		if ( isset( $p['columns'] ) ) {
+			$d[] = 'grid-template-columns:repeat(' . (int) $p['columns'] . ',minmax(0,1fr))';
+		}
+		if ( isset( $p['max_width'] ) ) {
+			$mw = $p['max_width'];
+			if ( 'full' === $mw ) {
+				$d[] = 'max-width:none';
+				$d[] = 'width:100%';
+			} else {
+				$d[] = 'max-width:' . ( 'contained' === $mw ? 'var(--hxb-container-width)' : self::val( $mw ) );
+				$d[] = 'width:100%';
+				$d[] = 'margin-left:auto';
+				$d[] = 'margin-right:auto';
+			}
+		}
+		if ( isset( $p['padding'] ) ) {
+			$d[] = 'padding:' . self::box( $p['padding'] );
+		}
+		if ( isset( $p['margin'] ) ) {
+			$d[] = 'margin:' . self::box( $p['margin'] );
+		}
+		if ( isset( $p['margin_top'] ) ) {
+			$d[] = 'margin-top:' . self::val( $p['margin_top'] );
+		}
+		if ( isset( $p['margin_bottom'] ) ) {
+			$d[] = 'margin-bottom:' . self::val( $p['margin_bottom'] );
+		}
+		if ( isset( $p['min_height'] ) ) {
+			$d[] = 'min-height:' . self::val( $p['min_height'] );
+		}
+		if ( isset( $p['bg_color'] ) ) {
+			$d[] = 'background-color:' . self::val( $p['bg_color'] );
+		}
+		if ( isset( $p['text_color'] ) ) {
+			$d[] = 'color:' . self::val( $p['text_color'] );
+		}
+		$layers = array();
+		if ( isset( $p['overlay_color'] ) ) {
+			$o        = 'color-mix(in srgb,' . self::val( $p['overlay_color'] ) . ' ' . ( isset( $p['overlay_opacity'] ) ? (int) $p['overlay_opacity'] : 50 ) . '%,transparent)';
+			$layers[] = 'linear-gradient(' . $o . ',' . $o . ')';
+		}
+		if ( isset( $p['bg_grad_from'] ) || isset( $p['bg_grad_to'] ) ) {
+			$layers[] = 'linear-gradient(' . ( isset( $p['bg_grad_angle'] ) ? (int) $p['bg_grad_angle'] : 180 ) . 'deg,' . ( isset( $p['bg_grad_from'] ) ? self::val( $p['bg_grad_from'] ) : 'transparent' ) . ',' . ( isset( $p['bg_grad_to'] ) ? self::val( $p['bg_grad_to'] ) : 'transparent' ) . ')';
+		}
+		if ( isset( $p['bg_image'] ) ) {
+			$layers[] = 'url("' . $p['bg_image'] . '")';
+		}
+		if ( $layers ) {
+			$d[] = 'background-image:' . implode( ',', $layers );
+		}
+		if ( isset( $p['bg_size'] ) || isset( $p['bg_image'] ) ) {
+			$d[] = 'background-size:' . ( $p['bg_size'] ?? 'cover' );
+		}
+		if ( isset( $p['bg_position'] ) || isset( $p['bg_image'] ) ) {
+			$d[] = 'background-position:' . self::BG_POSITION[ $p['bg_position'] ?? 'center' ];
+		}
+		if ( isset( $p['bg_repeat'] ) || isset( $p['bg_image'] ) ) {
+			$d[] = 'background-repeat:' . ( ! empty( $p['bg_repeat'] ) ? 'repeat' : 'no-repeat' );
+		}
+		if ( isset( $p['bg_fixed'] ) ) {
+			$d[] = 'background-attachment:' . ( $p['bg_fixed'] ? 'fixed' : 'scroll' );
+		}
+		if ( isset( $p['width'] ) ) {
+			$d[] = 'width:' . self::val( $p['width'] );
+		}
+		if ( isset( $p['self_align'] ) ) {
+			$d[] = 'align-self:' . self::ALIGN[ $p['self_align'] ];
+		}
+		if ( isset( $p['text_align'] ) ) {
+			$d[] = 'text-align:' . self::TEXT_ALIGN[ $p['text_align'] ];
+		}
+		if ( isset( $p['font_size'] ) ) {
+			$d[] = 'font-size:' . self::val( $p['font_size'] );
+		}
+		if ( isset( $p['font_weight'] ) ) {
+			$d[] = 'font-weight:' . self::FONT_WEIGHT[ $p['font_weight'] ];
+		}
+		if ( isset( $p['border_width'] ) || isset( $p['border_style'] ) || isset( $p['border_color'] ) ) {
+			$d[] = 'border-width:' . ( isset( $p['border_width'] ) ? self::val( $p['border_width'] ) : '1px' );
+			$d[] = 'border-style:' . ( $p['border_style'] ?? 'solid' );
+			$d[] = 'border-color:' . ( isset( $p['border_color'] ) ? self::val( $p['border_color'] ) : 'currentColor' );
+		}
+		if ( isset( $p['radius'] ) ) {
+			$d[] = 'border-radius:' . self::box( $p['radius'] );
+		}
+		if ( isset( $p['shadow'] ) ) {
+			$d[] = 'box-shadow:' . self::SHADOW[ $p['shadow'] ];
+		}
+		if ( isset( $p['opacity'] ) ) {
+			$d[] = 'opacity:' . ( (int) $p['opacity'] / 100 );
+		}
+		if ( isset( $p['grow'] ) || isset( $p['basis'] ) ) {
+			$grow  = isset( $p['grow'] ) ? (int) $p['grow'] : 0;
+			$basis = isset( $p['basis'] ) ? self::val( $p['basis'] ) : '0%';
+			$d[]   = 'flex:' . $grow . ' 1 ' . $basis;
+		}
+
+		return implode( ';', $d );
+	}
+
+	/**
+	 * Compile a sanitized tree into CSS.
+	 *
+	 * @param array<string,mixed> $tree        Sanitized tree.
+	 * @param array<string,int>   $breakpoints tablet/mobile max-width values.
+	 */
+	public static function compile( array $tree, array $breakpoints ): string {
+		$base   = array();
+		$tablet = array();
+		$mobile = array();
+
+		$hide = array(
+			'desktop' => array(),
+			'tablet'  => array(),
+			'mobile'  => array(),
+		);
+
+		self::walk(
+			$tree['root'] ?? array(),
+			static function ( array $node ) use ( &$base, &$tablet, &$mobile, &$hide ): void {
+				$type = (string) ( $node['type'] ?? '' );
+				if ( ! in_array( $type, array( 'container', 'widget' ), true ) || 1 !== preg_match( '/^[a-z0-9_]{1,24}$/', (string) ( $node['id'] ?? '' ) ) ) {
+					return;
+				}
+				// Widget selectors carry an extra class so they win over the widget's own stylesheet.
+				$sel = ( 'widget' === $type ? '.hxb-w.hxb-' : '.hxb-' ) . $node['id'];
+				$dec = self::declarations( (array) ( $node['props'] ?? array() ) );
+				if ( '' !== $dec ) {
+					$base[] = $sel . '{' . $dec . '}';
+				}
+				$p_base = (array) ( $node['props'] ?? array() );
+				$p_tab  = (array) ( $node['responsive']['tablet'] ?? array() );
+				$p_mob  = (array) ( $node['responsive']['mobile'] ?? array() );
+				$rdec   = self::declarations( self::complete( $p_tab, $p_base ) );
+				if ( '' !== $rdec ) {
+					$tablet[] = $sel . '{' . $rdec . '}';
+				}
+				$rdec = self::declarations( self::complete( $p_mob, array_merge( $p_base, $p_tab ) ) );
+				if ( '' !== $rdec ) {
+					$mobile[] = $sel . '{' . $rdec . '}';
+				}
+				foreach ( array( 'desktop', 'tablet', 'mobile' ) as $device ) {
+					if ( ! empty( $node['props'][ 'hide_' . $device ] ) ) {
+						$hide[ $device ][] = $sel;
+					}
+				}
+			}
+		);
+
+		$css = implode( "\n", $base );
+		if ( $tablet ) {
+			$css .= "\n@media (max-width:" . (int) ( $breakpoints['tablet'] ?? 1024 ) . 'px){' . implode( '', $tablet ) . '}';
+		}
+		if ( $mobile ) {
+			$css .= "\n@media (max-width:" . (int) ( $breakpoints['mobile'] ?? 768 ) . 'px){' . implode( '', $mobile ) . '}';
+		}
+		$tab = (int) ( $breakpoints['tablet'] ?? 1024 );
+		$mob = (int) ( $breakpoints['mobile'] ?? 768 );
+		$off = '{display:none!important}';
+		if ( $hide['desktop'] ) {
+			$css .= "\n@media (min-width:" . ( $tab + 1 ) . 'px){' . implode( $off, $hide['desktop'] ) . $off . '}';
+		}
+		if ( $hide['tablet'] ) {
+			$css .= "\n@media (min-width:" . ( $mob + 1 ) . 'px) and (max-width:' . $tab . 'px){' . implode( $off, $hide['tablet'] ) . $off . '}';
+		}
+		if ( $hide['mobile'] ) {
+			$css .= "\n@media (max-width:" . $mob . 'px){' . implode( $off, $hide['mobile'] ) . $off . '}';
+		}
+		return trim( $css );
+	}
+
+	/**
+	 * Global CSS: design tokens and container width as custom properties.
+	 *
+	 * @param array<string,mixed> $settings Plugin settings.
+	 */
+	public static function global_css( array $settings ): string {
+		$vars = array();
+		$cw   = (string) ( $settings['container_width'] ?? '1140px' );
+		if ( self::is_length( $cw ) ) {
+			$vars[] = '--hxb-container-width:' . $cw;
+		}
+		foreach ( (array) ( $settings['tokens'] ?? array() ) as $name => $value ) {
+			$name  = (string) $name;
+			$value = (string) $value;
+			if ( 1 !== preg_match( '/^[a-z0-9-]{1,32}$/', $name ) ) {
+				continue;
+			}
+			$ok = ( str_starts_with( $name, 'color-' ) || str_starts_with( $name, 'theme-' ) ) ? self::is_color( $value ) : self::is_length( $value );
+			if ( $ok && ! self::is_token( $value ) ) {
+				$vars[] = '--hxb-' . $name . ':' . $value;
+			}
+		}
+		return ':root{' . implode( ';', $vars ) . '}';
+	}
+
+	/**
+	 * Depth-first walk over container/widget nodes.
+	 *
+	 * @param array<int,array<string,mixed>> $nodes    Nodes.
+	 * @param callable                       $callback Receives each node.
+	 */
+	public static function walk( array $nodes, callable $callback ): void {
+		foreach ( $nodes as $node ) {
+			if ( ! is_array( $node ) ) {
+				continue;
+			}
+			$callback( $node );
+			if ( ! empty( $node['children'] ) && is_array( $node['children'] ) ) {
+				self::walk( $node['children'], $callback );
+			}
+		}
+	}
+}

@@ -1,0 +1,11 @@
+/* HexaBuilder - core stylesheet (tiny; per-page CSS lives in uploads/hxb/css) */
+.hxb-c{box-sizing:border-box;min-width:0}
+.hxb-c>*{min-width:0}
+.hxb-w{box-sizing:border-box}
+.hxb-heading{margin:0}
+.hxb-text>:first-child{margin-top:0}
+.hxb-text>:last-child{margin-bottom:0}
+.hxb-align-center{text-align:center}
+.hxb-align-right{text-align:right}
+body.hxb-canvas{margin:0}
+.hxb-wide-main{display:block;width:100%;max-width:none;margin:0;padding:0;float:none;clear:both}

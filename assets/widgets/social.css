@@ -1,0 +1,15 @@
+.hxb-social{display:flex;flex-wrap:wrap;gap:10px;list-style:none;margin:0;padding:0}
+.hxb-social--a-center{justify-content:center}.hxb-social--a-right{justify-content:flex-end}
+.hxb-social li{margin:0;padding:0}
+.hxb-social__link{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;color:currentColor;text-decoration:none;transition:transform .15s,filter .15s}
+.hxb-social svg{width:22px;height:22px}
+.hxb-social--s .hxb-social__link{width:32px;height:32px}.hxb-social--s svg{width:18px;height:18px}
+.hxb-social--l .hxb-social__link{width:52px;height:52px}.hxb-social--l svg{width:28px;height:28px}
+.hxb-social--plain .hxb-social__link{width:auto;height:auto}
+.hxb-social--brand .hxb-social__link{color:var(--hxb-brand,var(--hxb-color-primary,#2563eb))}
+.hxb-social--accent .hxb-social__link{color:var(--hxb-color-primary,#2563eb)}
+.hxb-social--circle .hxb-social__link,.hxb-social--square .hxb-social__link{border:2px solid currentColor}
+.hxb-social--circle .hxb-social__link{border-radius:50%}.hxb-social--square .hxb-social__link{border-radius:8px}
+.hxb-social__link:hover{transform:translateY(-2px)}
+.hxb-social__link:focus-visible{outline:3px solid var(--hxb-color-primary,#2563eb);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.hxb-social__link{transition:none}.hxb-social__link:hover{transform:none}}
