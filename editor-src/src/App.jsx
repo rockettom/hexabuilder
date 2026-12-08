@@ -4,6 +4,7 @@ import { useStore } from './store.js';
 import { Canvas } from './Canvas.jsx';
 import { Layers } from './Layers.jsx';
 import { AddPanel } from './AddPanel.jsx';
+import { LibraryPanel } from './LibraryPanel.jsx';
 import { Inspector } from './Inspector.jsx';
 import { TokenLists } from './controls.jsx';
 import { StylePanel } from './StylePanel.jsx';
@@ -50,6 +51,9 @@ function TopBar() {
 	const saving = useStore( ( s ) => s.saving );
 	const template = useStore( ( s ) => s.template );
 	const restoreOriginal = useStore( ( s ) => s.restoreOriginal );
+	const exportJson = useStore( ( s ) => s.exportJson );
+	const importJson = useStore( ( s ) => s.importJson );
+	const selectedId = useStore( ( s ) => s.selectedId );
 	const title = useStore( ( s ) => s.title );
 	const status = useStore( ( s ) => s.status );
 	const viewUrl = useStore( ( s ) => s.viewUrl );
@@ -110,15 +114,24 @@ function TopBar() {
 						<option value="canvas">{ t( 'tpl_canvas' ) }</option>
 					</select>
 				</label>
-				{ ( cfg.historyUrl || cfg.hasBackup ) && (
-					<details className="hxb-more">
-						<summary className="hxb-btn-ghost">{ t( 'more' ) } ▾</summary>
-						<div className="hxb-more__menu">
-							{ cfg.historyUrl && <a href={ cfg.historyUrl } target="_blank" rel="noopener noreferrer">{ t( 'history' ) } ↗</a> }
-							{ cfg.hasBackup && <button type="button" onClick={ restoreOriginal }>{ t( 'restore_orig' ) }</button> }
-						</div>
-					</details>
-				) }
+				<details className="hxb-more">
+					<summary className="hxb-btn-ghost">{ t( 'more' ) } ▾</summary>
+					<div className="hxb-more__menu">
+						<button type="button" onClick={ () => exportJson( false ) }>{ t( 'export_page' ) }</button>
+						<button type="button" onClick={ () => exportJson( true ) } disabled={ ! selectedId }>{ t( 'export_selection' ) }</button>
+						<label className="hxb-more__file">
+							{ t( 'import_json' ) }
+							<input type="file" accept=".json,application/json" onChange={ ( e ) => {
+								const file = e.target.files && e.target.files[ 0 ];
+								e.target.value = '';
+								if ( ! file || file.size > 2000000 ) return;
+								file.text().then( ( txt ) => importJson( txt ) );
+							} } />
+						</label>
+						{ cfg.historyUrl && <a href={ cfg.historyUrl } target="_blank" rel="noopener noreferrer">{ t( 'history' ) } ↗</a> }
+						{ cfg.hasBackup && <button type="button" onClick={ restoreOriginal }>{ t( 'restore_orig' ) }</button> }
+					</div>
+				</details>
 				<a className="hxb-btn-ghost" href={ viewUrl } target="_blank" rel="noopener noreferrer" onClick={ view }>{ published ? t( 'view' ) : t( 'preview' ) } ↗</a>
 				<span className="hxb-status" aria-live="polite">{ saving ? t( 'saving' ) : dirty ? t( 'unsaved' ) : t( 'saved' ) }</span>
 				{ published ? (
@@ -254,11 +267,11 @@ export function App() {
 			<TopBar />
 			<aside className="hxb-left">
 				<div className="hxb-tabs" role="tablist">
-					{ [ [ 'layers', t( 'layers' ) ], [ 'add', t( 'add' ) ], [ 'style', t( 'tab_style' ) ] ].map( ( [ k, l ] ) => (
+					{ [ [ 'layers', t( 'layers' ) ], [ 'add', t( 'add' ) ], ...( cfg.extensions && cfg.extensions.library ? [ [ 'library', cfg.extensions.library.strings.tab ] ] : [] ), [ 'style', t( 'tab_style' ) ] ].map( ( [ k, l ] ) => (
 						<button key={ k } role="tab" aria-selected={ tab === k } type="button" className={ cx( 'hxb-tab', tab === k && 'is-active' ) } onClick={ () => setLeftTab( k ) }>{ l }</button>
 					) ) }
 				</div>
-				<div className="hxb-left__body">{ tab === 'layers' ? <Layers /> : tab === 'add' ? <AddPanel /> : <StylePanel /> }</div>
+				<div className="hxb-left__body">{ tab === 'layers' ? <Layers /> : tab === 'add' ? <AddPanel /> : tab === 'library' && cfg.extensions && cfg.extensions.library ? <LibraryPanel /> : <StylePanel /> }</div>
 			</aside>
 			<main className="hxb-center">
 				{ [ 'grace', 'expired' ].includes( cfg.license && cfg.license.state ) && (

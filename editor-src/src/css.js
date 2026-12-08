@@ -99,7 +99,7 @@ export function declarations( p ) {
 	if ( p.bg_grad_from !== undefined || p.bg_grad_to !== undefined ) {
 		layers.push( 'linear-gradient(' + ( p.bg_grad_angle !== undefined ? parseInt( p.bg_grad_angle, 10 ) : 180 ) + 'deg,' + ( p.bg_grad_from !== undefined ? val( p.bg_grad_from ) : 'transparent' ) + ',' + ( p.bg_grad_to !== undefined ? val( p.bg_grad_to ) : 'transparent' ) + ')' );
 	}
-	if ( p.bg_image !== undefined ) layers.push( 'url("' + p.bg_image + '")' );
+	if ( p.bg_image !== undefined ) layers.push( 'url("' + p.bg_image.replace( /^https?:/i, '' ) + '")' );
 	if ( layers.length ) d.push( 'background-image:' + layers.join( ',' ) );
 	if ( p.bg_size !== undefined || p.bg_image !== undefined ) d.push( 'background-size:' + ( p.bg_size || 'cover' ) );
 	if ( p.bg_position !== undefined || p.bg_image !== undefined ) d.push( 'background-position:' + BG_POSITION[ p.bg_position || 'center' ] );

@@ -117,7 +117,7 @@ final class Tree {
 				}
 			}
 			$out['children'] = $children;
-			return $out;
+			return self::extend( $out, $node );
 		}
 
 		if ( 'widget' === $type ) {
@@ -157,11 +157,38 @@ final class Tree {
 			if ( $responsive ) {
 				$out['responsive'] = $responsive;
 			}
-			return $out;
+			return self::extend( $out, $node );
 		}
 
 		$warnings[] = $path . ': unknown node type, removed.';
 		return null;
+	}
+
+	/**
+	 * Lets extensions keep their own sanitized node keys. Core keys cannot be replaced.
+	 *
+	 * @param array<string,mixed> $out Sanitized node.
+	 * @param array<string,mixed> $raw Raw node.
+	 * @return array<string,mixed>
+	 */
+	private static function extend( array $out, array $raw ): array {
+		if ( ! function_exists( 'apply_filters' ) ) {
+			return $out;
+		}
+		/**
+		 * Filter extra keys of a sanitized layout node.
+		 *
+		 * @param array<string,mixed> $extra Extra keys (empty by default).
+		 * @param array<string,mixed> $raw   Raw node as received.
+		 * @param array<string,mixed> $out   Sanitized node.
+		 */
+		$extra = apply_filters( 'hexa_node_extra', array(), $raw, $out );
+		foreach ( is_array( $extra ) ? $extra : array() as $key => $value ) {
+			if ( is_string( $key ) && ! array_key_exists( $key, $out ) && 1 === preg_match( '/^[a-z_]{1,20}$/', $key ) ) {
+				$out[ $key ] = $value;
+			}
+		}
+		return $out;
 	}
 
 	/**

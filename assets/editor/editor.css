@@ -187,3 +187,29 @@ button:disabled{opacity:.45;cursor:default}
 .hxb-gallctl__btns{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;background:rgba(15,23,42,.65)}
 .hxb-gallctl__btns button{flex:1;border:0;background:transparent;color:#fff;font-size:11px;padding:2px 0;cursor:pointer}
 .hxb-gallctl__btns button:disabled{opacity:.35;cursor:default}
+.hxb-more__file{display:block;padding:8px 12px;cursor:pointer;position:relative}
+.hxb-more__file:hover{background:#f1f5f9}
+.hxb-more__file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.hxb-more__menu button:disabled{opacity:.45;cursor:default}
+.hxb-hint{margin:6px 0 0;font-size:12px;color:#64748b}
+.hxb-ext-fs{border:0;margin:0;padding:0;min-width:0}
+.hxb-ext-fs:disabled{opacity:.55}
+.hxb-lib{padding:12px;display:flex;flex-direction:column;gap:8px}
+.hxb-lib h3{margin:12px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#475569}
+.hxb-lib__list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.hxb-lib__item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid #e2e8f0;border-radius:6px;background:#fff}
+.hxb-lib__name{display:flex;flex-direction:column;font-size:13px;min-width:0}
+.hxb-lib__name small{color:#64748b;font-size:11px}
+.hxb-lib__actions{display:flex;gap:4px;flex:none}
+.hxb-lib__icon{border:1px solid #cbd5e1;background:#fff;border-radius:4px;width:28px;height:28px;cursor:pointer}
+.hxb-lib__save{display:flex;flex-direction:column;gap:6px}
+.hxb-lib__save input{width:100%}
+.hxb-lib__label{font-size:12px;color:#334155}
+.hxb-lib__msg{margin:0;padding:6px 10px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:6px;font-size:12px}
+.hxb-btn-small{border:1px solid #2563eb;background:#2563eb;color:#fff;border-radius:4px;padding:4px 10px;font:600 12px system-ui,sans-serif;cursor:pointer}
+.hxb-btn-small:disabled{opacity:.5;cursor:default}
+.hxb-filectl{display:flex;flex-direction:column;gap:6px}
+.hxb-filectl__name{font-size:12px;word-break:break-all}
+.hxb-lib__check{display:flex;gap:6px;align-items:flex-start;font-size:12px;color:#334155}
+.hxb-lib__badge{display:inline-block;width:fit-content;margin-top:2px;padding:1px 6px;border-radius:999px;background:#ede9fe;color:#5b21b6!important;font-weight:600}
+.hxb-lib__edit{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:#0f172a;box-sizing:border-box}

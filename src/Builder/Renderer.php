@@ -50,13 +50,13 @@ final class Renderer {
 			foreach ( (array) ( $node['children'] ?? array() ) as $child ) {
 				$inner .= self::render_node( (array) $child, $with_dynamic );
 			}
-			$extra = (string) ( $node['props']['css_class'] ?? '' );
+			$extra = trim( (string) ( $node['props']['css_class'] ?? '' ) . ' ' . implode( ' ', self::node_classes( $node ) ) );
 			$attrs = 'class="hxb-c ' . esc_attr( $class . ( '' !== $extra ? ' ' . $extra : '' ) ) . '"';
 			$anchor = (string) ( $node['props']['html_id'] ?? '' );
 			if ( '' !== $anchor ) {
 				$attrs .= ' id="' . esc_attr( $anchor ) . '"';
 			}
-			return '<' . $tag . ' ' . $attrs . '>' . $inner . '</' . $tag . '>';
+			return self::node_html( '<' . $tag . ' ' . $attrs . '>' . $inner . '</' . $tag . '>', $node, $with_dynamic );
 		}
 
 		if ( 'widget' === ( $node['type'] ?? '' ) ) {
@@ -67,10 +67,37 @@ final class Renderer {
 			if ( $widget->is_dynamic() && ! $with_dynamic ) {
 				return '<!--hxb:dyn id="' . $id . '"-->';
 			}
-			return self::decorate( $widget->render( (array) ( $node['data'] ?? array() ), $class ), $id, (array) ( $node['props'] ?? array() ) );
+			$data = (array) ( $node['data'] ?? array() );
+			if ( function_exists( 'apply_filters' ) ) {
+				/**
+				 * Widget data just before rendering (e.g. values from the current post filled in by extensions).
+				 *
+				 * @param array<string,mixed> $data         Sanitized widget data.
+				 * @param array<string,mixed> $node         Node.
+				 * @param bool                $with_dynamic Rendering for a page view (true) or for saving (false).
+				 */
+				$filtered = apply_filters( 'hexa_widget_data', $data, $node, $with_dynamic );
+				$data     = is_array( $filtered ) ? $widget->sanitize( $filtered ) : $data;
+			}
+			return self::node_html( self::decorate( $widget->render( $data, $class ), $id, (array) ( $node['props'] ?? array() ), self::node_classes( $node ) ), $node, $with_dynamic );
 		}
 
 		return '';
+	}
+
+	/**
+	 * Let extensions change an element's final HTML (e.g. wrap it, or add a layer inside a container).
+	 * Runs when the layout is rendered for saving, not on every page view.
+	 *
+	 * @param string              $html Element HTML.
+	 * @param array<string,mixed> $node Node.
+	 */
+	private static function node_html( string $html, array $node, bool $with_dynamic = false ): string {
+		if ( '' === $html || ! function_exists( 'apply_filters' ) ) {
+			return $html;
+		}
+		$out = apply_filters( 'hexa_node_html', $html, $node, $with_dynamic );
+		return is_string( $out ) ? $out : $html;
 	}
 
 	/**
@@ -81,7 +108,7 @@ final class Renderer {
 	 * @param string              $id    Node id.
 	 * @param array<string,mixed> $props Sanitized node props.
 	 */
-	public static function decorate( string $html, string $id, array $props = array() ): string {
+	public static function decorate( string $html, string $id, array $props = array(), array $classes = array() ): string {
 		if ( '' === $html || '<' !== ltrim( $html )[0] || 1 !== preg_match( '/^[a-z0-9_]{1,24}$/', $id ) ) {
 			return $html;
 		}
@@ -96,11 +123,33 @@ final class Renderer {
 				$p->add_class( $extra );
 			}
 		}
+		foreach ( $classes as $extra ) {
+			$p->add_class( $extra );
+		}
 		$anchor = (string) ( $props['html_id'] ?? '' );
 		if ( '' !== $anchor && null === $p->get_attribute( 'id' ) ) {
 			$p->set_attribute( 'id', $anchor );
 		}
 		return $p->get_updated_html();
+	}
+
+	/**
+	 * Extra classes for a node from extensions (e.g. entrance animations). Only safe class names pass.
+	 *
+	 * @param array<string,mixed> $node Node.
+	 * @return string[]
+	 */
+	private static function node_classes( array $node ): array {
+		if ( ! function_exists( 'apply_filters' ) ) {
+			return array();
+		}
+		$out = array();
+		foreach ( (array) apply_filters( 'hexa_node_classes', array(), $node ) as $c ) {
+			if ( is_string( $c ) && 1 === preg_match( '/^[a-z][a-z0-9_-]{0,40}$/', $c ) ) {
+				$out[] = $c;
+			}
+		}
+		return array_values( array_unique( $out ) );
 	}
 
 	/**

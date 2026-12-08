@@ -56,9 +56,26 @@ function hexabuilder_uninstall_site() {
 		'_hexa_css_stamp',
 		'_hexa_template',
 		'_hexa_backup_content',
+		'_hexa_section',
+		'_hexa_global',
+		'_hexa_tpl_type',
+		'_hexa_tpl_term',
 	);
 	foreach ( $meta_keys as $key ) {
 		delete_post_meta_by_key( $key );
+	}
+
+	// Content types of the PRO version, if it was used on this site (saved sections, post templates).
+	$hexabuilder_own = get_posts(
+		array(
+			'post_type'   => array( 'hexa_section', 'hexa_template' ),
+			'post_status' => 'any',
+			'numberposts' => -1,
+			'fields'      => 'ids',
+		)
+	);
+	foreach ( $hexabuilder_own as $hexabuilder_own_id ) {
+		wp_delete_post( (int) $hexabuilder_own_id, true );
 	}
 
 	$options = array(
@@ -69,11 +86,13 @@ function hexabuilder_uninstall_site() {
 		'hexa_global_css_mode',
 		'hexa_global_css_inline',
 		'hexa_css_epoch',
+		'hexa_prefix_migrated',
 	);
 	foreach ( $options as $option ) {
 		delete_option( $option );
 	}
 	delete_transient( 'hexa_theme_css' );
+	delete_transient( 'hexa_tpl_types' );
 
 	// Per-post CSS regeneration locks (short-lived transients).
 	global $wpdb;

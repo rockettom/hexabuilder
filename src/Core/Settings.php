@@ -80,8 +80,40 @@ final class Settings {
 		return $all[ $key ] ?? null;
 	}
 
+	/**
+	 * Post types that can be edited with the builder: the ones chosen in the settings plus any added by
+	 * extensions (e.g. PRO templates and saved sections).
+	 *
+	 * @return string[]
+	 */
+	public static function builder_post_types(): array {
+		$types = (array) self::get( 'post_types' );
+		$types = function_exists( 'apply_filters' ) ? (array) apply_filters( 'hexa_builder_post_types', $types ) : $types;
+		return array_values( array_unique( array_filter( array_map( 'strval', $types ) ) ) );
+	}
+
 	public static function reset_cache(): void {
 		self::$cache = null;
+	}
+
+	/**
+	 * Tell the administrator which values were corrected on save (Settings screen only).
+	 * WordPress may run the sanitize callback twice for a new option; each message is added once.
+	 *
+	 * @param string[] $notes Messages.
+	 */
+	private static function report( array $notes ): void {
+		static $done = array();
+		if ( ! function_exists( 'add_settings_error' ) ) {
+			return;
+		}
+		foreach ( $notes as $i => $note ) {
+			if ( isset( $done[ $note ] ) ) {
+				continue;
+			}
+			$done[ $note ] = true;
+			add_settings_error( 'hexa_settings', 'hexa_settings_fixed_' . $i, $note, 'warning' );
+		}
 	}
 
 	/**
@@ -103,23 +135,40 @@ final class Settings {
 			}
 		}
 		$out['post_types'] = $types ? array_values( array_unique( $types ) ) : $defaults['post_types'];
+		$notes             = array();
+		if ( ! $types && ! empty( $input['post_types'] ) ) {
+			$notes[] = __( 'None of the chosen content types exists; the default was restored.', 'hexabuilder' );
+		}
 
 		foreach ( array( 'tablet', 'mobile' ) as $bp ) {
-			$val                      = isset( $input['breakpoints'][ $bp ] ) ? (int) $input['breakpoints'][ $bp ] : $defaults['breakpoints'][ $bp ];
+			$val                       = isset( $input['breakpoints'][ $bp ] ) ? (int) $input['breakpoints'][ $bp ] : $defaults['breakpoints'][ $bp ];
 			$out['breakpoints'][ $bp ] = max( 320, min( 2560, $val ) );
+			if ( isset( $input['breakpoints'][ $bp ] ) && $out['breakpoints'][ $bp ] !== $val ) {
+				/* translators: 1: entered value, 2: value used */
+				$notes[] = sprintf( __( 'A breakpoint of %1$d px is outside 320-2560 px and was changed to %2$d px.', 'hexabuilder' ), $val, $out['breakpoints'][ $bp ] );
+			}
 		}
 		if ( $out['breakpoints']['mobile'] >= $out['breakpoints']['tablet'] ) {
 			$out['breakpoints'] = $defaults['breakpoints'];
+			$notes[]            = __( 'The phone breakpoint must be smaller than the tablet one; the default breakpoints were restored.', 'hexabuilder' );
 		}
 
-		$width = isset( $input['container_width'] ) ? trim( (string) $input['container_width'] ) : '';
+		$width                  = isset( $input['container_width'] ) ? trim( (string) $input['container_width'] ) : '';
 		$out['container_width'] = ( 'theme' === $width || Css_Compiler::is_length( $width ) ) ? $width : $defaults['container_width'];
+		if ( isset( $input['container_width'] ) && $out['container_width'] !== $width ) {
+			$notes[] = __( 'The content width is not a valid CSS length; the default was restored.', 'hexabuilder' );
+		}
 
 		foreach ( $defaults['tokens'] as $name => $default ) {
-			$value = isset( $input['tokens'][ $name ] ) ? trim( (string) $input['tokens'][ $name ] ) : $default;
-			$ok    = str_starts_with( $name, 'color-' ) ? Css_Compiler::is_color( $value ) : Css_Compiler::is_length( $value );
+			$value                  = isset( $input['tokens'][ $name ] ) ? trim( (string) $input['tokens'][ $name ] ) : $default;
+			$ok                     = str_starts_with( $name, 'color-' ) ? Css_Compiler::is_color( $value ) : Css_Compiler::is_length( $value );
 			$out['tokens'][ $name ] = $ok ? $value : $default;
+			if ( ! $ok ) {
+				/* translators: %s: design token name, e.g. color-primary */
+				$notes[] = sprintf( __( 'The value of "%s" is not valid; the default was restored.', 'hexabuilder' ), $name );
+			}
 		}
+		self::report( $notes );
 
 		$out['theme_integration'] = ! empty( $input['theme_integration'] );
 		// The Widgets screen owns this key; other forms do not post it, so keep what is stored.

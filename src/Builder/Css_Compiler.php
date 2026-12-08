@@ -358,7 +358,7 @@ final class Css_Compiler {
 			$layers[] = 'linear-gradient(' . ( isset( $p['bg_grad_angle'] ) ? (int) $p['bg_grad_angle'] : 180 ) . 'deg,' . ( isset( $p['bg_grad_from'] ) ? self::val( $p['bg_grad_from'] ) : 'transparent' ) . ',' . ( isset( $p['bg_grad_to'] ) ? self::val( $p['bg_grad_to'] ) : 'transparent' ) . ')';
 		}
 		if ( isset( $p['bg_image'] ) ) {
-			$layers[] = 'url("' . $p['bg_image'] . '")';
+			$layers[] = 'url("' . preg_replace( '#^https?:#i', '', $p['bg_image'] ) . '")';
 		}
 		if ( $layers ) {
 			$d[] = 'background-image:' . implode( ',', $layers );

@@ -1,13 +1,13 @@
 <?php
 /**
  * Plugin Name:       HexaBuilder
- * Plugin URI:        https://github.com/rockettom/hexabuilder
+ * Plugin URI:        https://hexaapp.org
  * Description:       A fast, container-based page builder for WordPress. Clean HTML, static CSS files, no lock-in of your content.
- * Version:           1.4.0
+ * Version:           1.6.1
  * Requires at least: 7.0
  * Requires PHP:      8.2
- * Author:            rockettom
- * Author URI:        https://profiles.wordpress.org/rockettom/
+ * Author:            HexaApp
+ * Author URI:        https://hexaapp.org
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       hexabuilder
@@ -45,7 +45,7 @@ if ( defined( 'HEXA_VERSION' ) ) {
 	return;
 }
 
-define( 'HEXA_VERSION', '1.4.0' );
+define( 'HEXA_VERSION', '1.6.1' );
 define( 'HEXA_FILE', __FILE__ );
 define( 'HEXA_DIR', plugin_dir_path( __FILE__ ) );
 define( 'HEXA_URL', plugin_dir_url( __FILE__ ) );

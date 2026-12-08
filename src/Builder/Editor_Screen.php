@@ -36,7 +36,7 @@ final class Editor_Screen {
 		if ( ! $post || ! current_user_can( 'edit_post', $post_id ) ) {
 			wp_die( esc_html__( 'You are not allowed to edit this item.', 'hexabuilder' ), '', array( 'response' => 403 ) );
 		}
-		if ( ! in_array( $post->post_type, (array) Settings::get( 'post_types' ), true ) ) {
+		if ( ! in_array( $post->post_type, Settings::builder_post_types(), true ) ) {
 			wp_die( esc_html__( 'The builder is not enabled for this content type.', 'hexabuilder' ), '', array( 'response' => 400 ) );
 		}
 
@@ -150,7 +150,7 @@ final class Editor_Screen {
 
 		$global_inline = 'inline' === get_option( Css_Writer::OPT_GLOBAL_MODE, 'file' ) ? (string) get_option( Css_Writer::OPT_GLOBAL_INLINE, '' ) : '';
 
-		return array(
+		$config = array(
 			'postId'         => $post->ID,
 			'title'          => 'auto-draft' === $post->post_status ? '' : (string) $post->post_title,
 			'status'         => 'auto-draft' === $post->post_status ? 'draft' : (string) $post->post_status,
@@ -186,7 +186,14 @@ final class Editor_Screen {
 			'historyUrl'     => self::history_url( $post ),
 			'viewUrl'        => (string) ( 'publish' === $post->post_status ? get_permalink( $post ) : get_preview_post_link( $post ) ),
 			'i18n'           => self::strings(),
-		);
+		);		/**
+		 * Filter the editor configuration (extensions add their own keys).
+		 *
+		 * @param array<string,mixed> $config Configuration.
+		 * @param \WP_Post            $post   Edited post.
+		 */
+		return (array) apply_filters( 'hexa_editor_config', $config, $post );
+
 	}
 
 	/** @return array<string,string> */
@@ -239,6 +246,14 @@ final class Editor_Screen {
 			'h_moved'         => __( 'Moved', 'hexabuilder' ),
 			'h_props'         => __( 'Changed settings', 'hexabuilder' ),
 			'h_content'       => __( 'Changed content', 'hexabuilder' ),
+			'h_style'         => __( 'Changed style', 'hexabuilder' ),
+			'h_imported'      => __( 'Imported', 'hexabuilder' ),
+			'copy_style'      => __( 'Copy style', 'hexabuilder' ),
+			'paste_style'     => __( 'Paste style', 'hexabuilder' ),
+			'export_page'     => __( 'Export page (JSON)', 'hexabuilder' ),
+			'export_selection' => __( 'Export selected element (JSON)', 'hexabuilder' ),
+			'import_json'     => __( 'Import layout (JSON)...', 'hexabuilder' ),
+			'import_invalid'  => __( 'This file is not a HexaBuilder layout.', 'hexabuilder' ),
 			'h_import'        => __( 'Imported content', 'hexabuilder' ),
 			'h_renamed'       => __( 'Renamed', 'hexabuilder' ),
 			'rename'          => __( 'Rename', 'hexabuilder' ),

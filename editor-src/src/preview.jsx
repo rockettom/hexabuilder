@@ -70,9 +70,19 @@ function Button( { node, c } ) {
 	);
 }
 
+function serverExt( node ) {
+	const keys = ( cfg.extensions && cfg.extensions.renderKeys ) || [];
+	const out = {};
+	keys.forEach( ( k ) => {
+		if ( node[ k ] ) out[ k ] = node[ k ];
+	} );
+	return Object.keys( out ).length ? out : null;
+}
+
 /** Server-rendered preview (REST), used for dynamic / complex widgets. */
 function ServerPreview( { node, c } ) {
-	const key = JSON.stringify( [ node.widget, node.data, node.id, ( node.props || {} ).css_class ] );
+	const ext = serverExt( node );
+	const key = JSON.stringify( [ node.widget, node.data, node.id, ( node.props || {} ).css_class, ext ] );
 	const [ html, setHtml ] = useState( serverCache.get( key ) ?? null );
 
 	useEffect( () => {
@@ -88,7 +98,7 @@ function ServerPreview( { node, c } ) {
 					credentials: 'same-origin',
 					signal: ac.signal,
 					headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': cfg.nonce },
-					body: JSON.stringify( { widget: node.widget, data: node.data, id: node.id, post_id: cfg.postId, css_class: ( node.props || {} ).css_class || '' } ),
+					body: JSON.stringify( { widget: node.widget, data: node.data, id: node.id, post_id: cfg.postId, css_class: ( node.props || {} ).css_class || '', ...( ext ? { ext } : {} ) } ),
 				} );
 				const json = await res.json();
 				serverCache.set( key, json.html || '' );
@@ -117,7 +127,8 @@ export function WidgetView( { node } ) {
 	const w = widgetById[ node.widget ];
 	if ( ! w ) return null;
 	const Comp = w.preview === 'client' ? CLIENT[ node.widget ] : null;
-	return Comp ? <Comp node={ node } c={ c } /> : <ServerPreview node={ node } c={ c } />;
+	// Extension data that changes the widget's content (e.g. dynamic fields) is previewed by the server.
+	return Comp && ! serverExt( node ) ? <Comp node={ node } c={ c } /> : <ServerPreview node={ node } c={ c } />;
 }
 
 export function ContainerView( { node } ) {

@@ -11,6 +11,18 @@ defined( 'ABSPATH' ) || exit;
 use HexaBuilder\Core\Theme_Bridge;
 
 if ( Theme_Bridge::is_block_theme() ) {
+	// Render the theme's header, the content and the footer BEFORE wp_head(), like WordPress's own
+	// template-canvas.php: blocks register their scripts, script modules (e.g. the navigation's
+	// @wordpress/interactivity) and styles while rendering, and wp_head() must print the import map
+	// and styles for all of them. Rendering after wp_head() left the mobile menu without its modules.
+	$hxb_header = do_blocks( '<!-- wp:template-part {"slug":"header","tagName":"header"} /-->' );
+	ob_start();
+	while ( have_posts() ) {
+		the_post();
+		the_content();
+	}
+	$hxb_content = (string) ob_get_clean();
+	$hxb_footer  = do_blocks( '<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->' );
 	?><!DOCTYPE html>
 <html <?php language_attributes(); ?>>
 <head>
@@ -21,16 +33,11 @@ if ( Theme_Bridge::is_block_theme() ) {
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
 <div class="wp-site-blocks">
-	<?php echo do_blocks( '<!-- wp:template-part {"slug":"header","tagName":"header"} /-->' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+	<?php echo $hxb_header; // phpcs:ignore WordPress.Security.EscapeOutput -- rendered blocks. ?>
 	<main class="hxb-wide-main">
-		<?php
-		while ( have_posts() ) {
-			the_post();
-			the_content();
-		}
-		?>
+		<?php echo $hxb_content; // phpcs:ignore WordPress.Security.EscapeOutput -- post content. ?>
 	</main>
-	<?php echo do_blocks( '<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+	<?php echo $hxb_footer; // phpcs:ignore WordPress.Security.EscapeOutput -- rendered blocks. ?>
 </div>
 <?php wp_footer(); ?>
 </body>

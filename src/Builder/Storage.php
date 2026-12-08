@@ -21,6 +21,19 @@ final class Storage {
 	public const TEMPLATES = array( 'default', 'wide', 'canvas' );
 	public const META_BACKUP  = '_hexa_backup_content';
 
+	/**
+	 * Widgets a builder post uses (for its stylesheet and scripts); extensions can add more
+	 * (e.g. the content of global elements).
+	 *
+	 * @return string[]
+	 */
+	public static function used_widgets( int $post_id ): array {
+		$used = get_post_meta( $post_id, self::META_USED, true );
+		$used = is_array( $used ) ? $used : array();
+		$used = (array) apply_filters( 'hexa_used_widgets', $used, $post_id );
+		return array_values( array_unique( array_filter( array_map( 'strval', $used ) ) ) );
+	}
+
 	public static function is_enabled( int $post_id ): bool {
 		return (bool) get_post_meta( $post_id, self::META_ENABLED, true );
 	}
@@ -105,7 +118,7 @@ final class Storage {
 		}
 
 		$css_mode = Css_Writer::write_post( $post_id, $css );
-		update_post_meta( $post_id, Css_Writer::META_STAMP, Css_Writer::stamp() );
+		update_post_meta( $post_id, Css_Writer::META_STAMP, Css_Writer::post_stamp( $post_id ) );
 		self::write_content( $post_id, $html );
 
 		return array(

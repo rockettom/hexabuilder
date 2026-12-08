@@ -4,7 +4,7 @@ Tags: page builder, layout, containers, flexbox, grid
 Requires at least: 7.0
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.4.0
+Stable tag: 1.6.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,9 +22,10 @@ HexaBuilder builds pages from nested flexbox / CSS Grid containers and widgets.
 * No external requests and no tracking in the free version
 
 * Visual editor: layers tree with drag & drop, properties panel, live preview, Desktop / Tablet / Mobile editing, undo / redo, copy & paste
-* Widgets (14): Heading, Text, Button, Image, Spacer, Divider, Icon list, Numbers, Notice, Quote, Video, Gallery, Social icons, Shortcode (switch them on or off under HexaBuilder > Widgets)
+* Widgets (19): Heading, Text, Button, Image, Spacer, Divider, Icon list, Numbers, Notice, Quote, Video, Gallery, Social icons, Shortcode, Star rating, Icon, Map, Breadcrumbs, Table of contents (switch them on or off under HexaBuilder > Widgets)
 * Container backgrounds: image, gradient and colour overlay, set per device; ready-made Hero and Call to action sections
 * Advanced settings for every widget and container: margin, width, alignment, typography, border, corner radius, shadow, opacity, hide on desktop / tablet / mobile, extra CSS class and anchor ID - compiled to safe, whitelisted CSS
+* Copy and paste a style between elements, import and export layouts as JSON files
 * Rich text editing (bold, lists, links, headings, alignment) in text fields
 * Change history panel, renameable layers, move arrows for containers
 * Theme integration: inherits theme fonts, uses the theme colour palette as design tokens, follows the theme's content width
@@ -55,6 +56,8 @@ The free version makes no external requests. See the plugin's section in Setting
 The visual editor is written in React (JSX). The compiled file `assets/editor/editor.js` is generated from the human-readable sources shipped in this plugin:
 
 * Sources: `editor-src/src/` (JSX / JS), build script `editor-src/build.mjs`, dependencies `editor-src/package.json` and `editor-src/package-lock.json`.
+* Website: https://hexaapp.org
+* Support: support@hexaapp.org
 * Public repository: https://github.com/rockettom/hexabuilder
 
 To rebuild `assets/editor/editor.js` (Node.js 18 or newer):
@@ -71,6 +74,11 @@ The Video widget can show videos hosted on YouTube or Vimeo. Nothing is loaded f
 * YouTube (Google): the privacy-enhanced player at youtube-nocookie.com is used. Terms: https://www.youtube.com/t/terms - Privacy: https://policies.google.com/privacy
 * Vimeo: the player at player.vimeo.com is used with the "do not track" option. Terms: https://vimeo.com/terms - Privacy: https://vimeo.com/privacy
 
+The Map widget can show a map from OpenStreetMap or Google Maps. Here too nothing is loaded when the page opens: the visitor sees a placeholder with a "Show map" button, and only after clicking it is the map loaded from the chosen service, which then receives the visitor's IP address and browser data. The coordinates or the address entered in the widget are sent to the service as part of the map address.
+
+* OpenStreetMap: the embedded map at www.openstreetmap.org is used. Terms: https://wiki.osmfoundation.org/wiki/Terms_of_Use - Privacy: https://osmfoundation.org/wiki/Privacy_Policy
+* Google Maps: the embedded map at www.google.com/maps is used. Terms: https://maps.google.com/help/terms_maps/ - Privacy: https://policies.google.com/privacy
+
 No other external services are used.
 
 == Screenshots ==
@@ -79,6 +87,41 @@ No other external services are used.
 2. The Widgets screen.
 
 == Changelog ==
+= 1.6.1 =
+* Fix: "Full width" pages in block themes (Twenty Twenty-Two to Twenty Twenty-Five) loaded the theme's scripts in the wrong order, so the mobile menu and other interactive blocks did not work. "Canvas" pages are built the same safe way.
+* Fix: the Settings screen now confirms the save and tells you which values were out of range and corrected.
+* Fix: uninstalling with "Delete data" now also removes the remaining internal options.
+* Breadcrumbs: an item without a title is shown as "(no title)" instead of an empty link.
+* Stylesheet folders get an empty index.php, and the stored plugin version is updated after an update copied without activation.
+
+= 1.6.0 =
+* New widgets: Breadcrumbs (home, parent pages or the post's category, current page; optional BreadcrumbList structured data from the real links) and Table of contents (built on the server from the headings of the page when it is viewed; headings get anchors automatically; no script).
+* Developers: filters hexa_builder_post_types, hexa_used_widgets, hexa_css_stamp, hexa_widget_data and actions hexa_enqueue / hexa_enqueue_post; Frontend::enqueue_for() and Frontend::view_html() for other builder posts.
+
+= 1.5.1 =
+* Fix: an element hidden by a script (e.g. the other panel of a switch) stays hidden even when it has a flex or grid layout.
+* Developers: new filters hexa_node_html (final HTML of an element when the layout is saved), hexa_view_html (page HTML on each view), hexa_tree_css (extra CSS for the editor preview, REST route hexa/v1/preview-css) and more field types for extension settings in the editor.
+
+= 1.5.0 =
+* New widgets: Star rating (e.g. 4.5 / 5, SVG, no script), Icon (with optional link and circle or square background), Map (OpenStreetMap or Google Maps; the map loads only after the visitor clicks "Show map").
+* New: copy the style of an element (advanced settings, all devices) and paste it onto another - also on another page.
+* New: export the whole page or the selected element as a JSON file and import such a file into any page (re-validated like a paste).
+* New: repeater items can hold an image.
+* Developers: new filters hexa_node_extra, hexa_node_classes, hexa_page_css and hexa_editor_config.
+
+= 1.4.4 =
+* Fix: "Outline" buttons showed no border (a general button rule overrode the border colour).
+
+= 1.4.3 =
+* Changed: plugin author is now HexaApp (https://hexaapp.org, support@hexaapp.org).
+
+= 1.4.2 =
+* Changed: each page now loads a single stylesheet (base styles, design tokens, the widgets it uses and its layout) instead of one file per widget - fewer render-blocking requests.
+* Fix: the Canvas template wraps the page in a <main> landmark (unless the page already has one), for screen readers.
+
+= 1.4.1 =
+* Fix: page and design-token stylesheets are now loaded over https on sites whose WordPress address is saved as http:// but which are viewed over https:// (browsers blocked them as mixed content, so the page lost its layout). Background images are written without a fixed scheme for the same reason.
+
 = 1.4.0 =
 * New widgets: Video (YouTube, Vimeo or a media library file; the YouTube/Vimeo player loads only after a click), Gallery (columns per device, lightbox), Social icons, Shortcode (output of other plugins, e.g. contact forms).
 * New: container background - image from the media library (size, position, repeat, fixed), two-colour gradient and colour overlay, each per device.

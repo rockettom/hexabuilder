@@ -16,7 +16,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.dirname(ROOT)
 SKIP_DIRS = {'tests', 'tools', 'node_modules', '.git', '.github'}
 SKIP_FILES = {'.gitignore', '.gitattributes', 'README.md', '.DS_Store'}
-PRO_ONLY = re.compile(r'(^|/)(freemius/|src/Widgets/Pro/|src/Licensing/(Freemius_Provider|License_Guard)\.php|src/Licensing/freemius-init\.php|assets/widgets/(accordion|tabs|pricing|testimonial|icon-box|posts-grid)\.)')
+PRO_ONLY = re.compile(r'(^|/)(freemius/|src/Widgets/Pro/|src/Pro/|assets/pro/|src/Licensing/(Freemius_Provider|License_Guard)\.php|src/Licensing/freemius-init\.php|assets/widgets/(accordion|tabs|pricing|testimonial|icon-box|posts-grid|slider|price-switch|counter|team|logos|timeline|table|compare|steps|progress|before-after|countdown|switcher|show-more|hotspots|search|posts-grid|post-content|global)\.)')
 
 header = open(os.path.join(ROOT, 'hexabuilder.php'), encoding='utf-8').read()
 version = re.search(r'^\s*\*\s*Version:\s*(\S+)', header, re.M).group(1)

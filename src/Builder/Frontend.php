@@ -26,39 +26,41 @@ final class Frontend {
 			return;
 		}
 		$post_id = (int) get_queried_object_id();
-		if ( $post_id <= 0 || ! Storage::is_enabled( $post_id ) ) {
+		if ( $post_id > 0 && Storage::is_enabled( $post_id ) ) {
+			self::enqueue_for( $post_id );
+		}
+		/**
+		 * After the builder assets of the viewed page (extensions can enqueue other builder posts,
+		 * e.g. a template used for this page).
+		 *
+		 * @param int $post_id Viewed post ID.
+		 */
+		do_action( 'hexa_enqueue', $post_id );
+	}
+
+	/** Stylesheet and widget scripts of one builder post (the viewed page, a template, ...). */
+	public static function enqueue_for( int $post_id ): void {
+		static $done = array();
+		if ( $post_id <= 0 || isset( $done[ $post_id ] ) || ! Storage::is_enabled( $post_id ) ) {
 			return;
 		}
+		$done[ $post_id ] = true;
 
-		wp_enqueue_style( 'hexa-core', HEXA_URL . 'assets/frontend/core.css', array(), HEXA_VERSION );
-
-		// Global design tokens.
-		if ( 'inline' === get_option( Css_Writer::OPT_GLOBAL_MODE, 'file' ) ) {
-			wp_register_style( 'hexa-inline', false, array( 'hexa-core' ), HEXA_VERSION );
-			wp_enqueue_style( 'hexa-inline' );
-			wp_add_inline_style( 'hexa-inline', (string) get_option( Css_Writer::OPT_GLOBAL_INLINE, '' ) );
-		} else {
-			wp_enqueue_style(
-				'hxb-global',
-				Css_Writer::url() . '/global.css',
-				array( 'hexa-core' ),
-				(string) get_option( Css_Writer::OPT_GLOBAL_HASH, HEXA_VERSION )
-			);
+		// One stylesheet per page (base, tokens, widgets used, layout), recompiled here if outdated or missing.
+		Css_Writer::ensure_post( $post_id );
+		$mode = (string) get_post_meta( $post_id, Css_Writer::META_MODE, true );
+		if ( 'file' === $mode ) {
+			wp_enqueue_style( 'hxb-post-' . $post_id, Css_Writer::post_url( $post_id ), array(), (string) get_post_meta( $post_id, Css_Writer::META_HASH, true ) );
+		} elseif ( 'inline' === $mode ) {
+			wp_register_style( 'hexa-post-inline', false, array(), HEXA_VERSION );
+			wp_enqueue_style( 'hexa-post-inline' );
+			wp_add_inline_style( 'hexa-post-inline', (string) get_post_meta( $post_id, Css_Writer::META_INLINE, true ) );
 		}
 
-		// Per-widget CSS, only for widgets used on this page.
-		$used = get_post_meta( $post_id, Storage::META_USED, true );
-		foreach ( is_array( $used ) ? $used : array() as $widget_id ) {
+		// Scripts only for the widgets that need them.
+		foreach ( Storage::used_widgets( $post_id ) as $widget_id ) {
 			$widget = Registry::get( (string) $widget_id );
 			$assets = $widget ? $widget->assets() : array();
-			if ( ! empty( $assets['css'] ) && 1 === preg_match( '/^[A-Za-z0-9_.-]+\.css$/', $assets['css'] ) ) {
-				wp_enqueue_style(
-					'hxb-w-' . sanitize_key( str_replace( '/', '-', (string) $widget_id ) ),
-					HEXA_URL . 'assets/widgets/' . $assets['css'],
-					array( 'hexa-core' ),
-					HEXA_VERSION
-				);
-			}
 			if ( ! empty( $assets['js'] ) && 1 === preg_match( '/^[A-Za-z0-9_.-]+\.js$/', $assets['js'] ) ) {
 				wp_enqueue_script(
 					'hxb-w-' . sanitize_key( str_replace( '/', '-', (string) $widget_id ) ),
@@ -69,22 +71,43 @@ final class Frontend {
 				);
 			}
 		}
+		/**
+		 * After a builder post's own assets (extensions add theirs, e.g. animation script).
+		 *
+		 * @param int $post_id Builder post ID.
+		 */
+		do_action( 'hexa_enqueue_post', $post_id );
+	}
 
-		// Per-post CSS (recompiled here if outdated or missing, e.g. a duplicated page).
-		Css_Writer::ensure_post( $post_id );
-		$mode = (string) get_post_meta( $post_id, Css_Writer::META_MODE, true );
-		if ( 'file' === $mode ) {
-			wp_enqueue_style(
-				'hxb-post-' . $post_id,
-				Css_Writer::post_url( $post_id ),
-				array( 'hexa-core' ),
-				(string) get_post_meta( $post_id, Css_Writer::META_HASH, true )
-			);
-		} elseif ( 'inline' === $mode ) {
-			wp_register_style( 'hexa-post-inline', false, array( 'hexa-core' ), HEXA_VERSION );
-			wp_enqueue_style( 'hexa-post-inline' );
-			wp_add_inline_style( 'hexa-post-inline', (string) get_post_meta( $post_id, Css_Writer::META_INLINE, true ) );
+	/**
+	 * Saved builder HTML -> HTML for this page view: extension markers (e.g. display conditions),
+	 * dynamic widgets and the table of contents. Also used for templates (PRO).
+	 *
+	 * @param string $html    Saved HTML of a builder post.
+	 * @param int    $post_id The builder post the HTML belongs to.
+	 */
+	public static function view_html( string $html, int $post_id ): string {
+		if ( false === strpos( $html, '<!--hxb:' ) ) {
+			return $html;
 		}
+		$tree = Storage::load( $post_id );
+		if ( ! $tree ) {
+			return $html;
+		}
+		++self::$depth;
+		try {
+			$html = Renderer::fill_dynamic( $html, $tree );
+			if ( has_filter( 'hexa_view_html' ) ) {
+				$out  = apply_filters( 'hexa_view_html', $html, $tree, $post_id );
+				$html = is_string( $out ) ? $out : $html;
+			}
+			if ( false !== strpos( $html, '<!--hxb:toc' ) ) {
+				$html = \HexaBuilder\Widgets\Free\Toc::process( $html );
+			}
+		} finally {
+			--self::$depth;
+		}
+		return $html;
 	}
 
 	/**
@@ -105,16 +128,8 @@ final class Frontend {
 			self::$autop_removed = true;
 		}
 
-		if ( false !== strpos( $content, '<!--hxb:dyn' ) && 0 === self::$depth ) {
-			$tree = Storage::load( $post_id );
-			if ( $tree ) {
-				++self::$depth;
-				try {
-					$content = Renderer::fill_dynamic( $content, $tree );
-				} finally {
-					--self::$depth;
-				}
-			}
+		if ( 0 === self::$depth ) {
+			$content = self::view_html( $content, $post_id );
 		}
 		return $content;
 	}

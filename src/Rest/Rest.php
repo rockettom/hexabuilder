@@ -11,6 +11,7 @@ use HexaBuilder\Builder\Content_Importer;
 use HexaBuilder\Builder\Renderer;
 use HexaBuilder\Builder\Css_Compiler;
 use HexaBuilder\Builder\Storage;
+use HexaBuilder\Builder\Tree;
 use HexaBuilder\Core\Settings;
 use HexaBuilder\Widgets\Registry;
 
@@ -64,6 +65,15 @@ final class Rest {
 		);
 		register_rest_route(
 			self::NS,
+			'/preview-css',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( self::class, 'preview_css' ),
+				'permission_callback' => static fn() => current_user_can( 'edit_posts' ),
+			)
+		);
+		register_rest_route(
+			self::NS,
 			'/render',
 			array(
 				'methods'             => 'POST',
@@ -86,7 +96,7 @@ final class Rest {
 	public static function save( WP_REST_Request $request ) {
 		$post_id = (int) $request['id'];
 		$post    = get_post( $post_id );
-		if ( ! $post || ! in_array( $post->post_type, (array) Settings::get( 'post_types' ), true ) ) {
+		if ( ! $post || ! in_array( $post->post_type, Settings::builder_post_types(), true ) ) {
 			return new WP_Error( 'hexa_bad_type', __( 'The builder is not enabled for this content type.', 'hexabuilder' ), array( 'status' => 400 ) );
 		}
 
@@ -165,6 +175,18 @@ final class Rest {
 	}
 
 	/** Server-side preview of a single widget. @return WP_REST_Response|WP_Error */
+	/**
+	 * Extra CSS for the editor preview, supplied by extensions (filter hexa_tree_css) for a layout that is
+	 * sanitized here exactly as on save. Empty without extensions.
+	 */
+	public static function preview_css( WP_REST_Request $request ): WP_REST_Response {
+		$params = $request->get_json_params();
+		$warn   = array();
+		$tree   = Tree::sanitize( is_array( $params['tree'] ?? null ) ? $params['tree'] : array(), $warn );
+		$css    = (string) apply_filters( 'hexa_tree_css', '', $tree );
+		return new WP_REST_Response( array( 'css' => str_ireplace( '</style', '', $css ) ) );
+	}
+
 	public static function render( WP_REST_Request $request ) {
 		$params = $request->get_json_params();
 		$widget = is_array( $params ) ? Registry::get( (string) ( $params['widget'] ?? '' ) ) : null;
@@ -174,6 +196,17 @@ final class Rest {
 		$data = is_array( $params['data'] ?? null ) ? $params['data'] : array();
 		$data = $widget->sanitize( $data );
 		$id   = is_string( $params['id'] ?? null ) ? $params['id'] : '';
+		$pseudo = array(
+			'id'     => $id,
+			'type'   => 'widget',
+			'widget' => $widget->id(),
+			'data'   => $data,
+		);
+		foreach ( (array) ( $params['ext'] ?? array() ) as $ext_key => $ext_val ) {
+			if ( is_string( $ext_key ) && 1 === preg_match( '/^[a-z_]{1,20}$/', $ext_key ) && ! isset( $pseudo[ $ext_key ] ) ) {
+				$pseudo[ $ext_key ] = $ext_val; // Extensions sanitize their own keys.
+			}
+		}
 		// Context for widgets that depend on the page being edited (Posts grid leaves that page out, as on the front end).
 		$context_id = absint( $params['post_id'] ?? 0 );
 		$context_cb = static fn() => $context_id;
@@ -182,7 +215,9 @@ final class Rest {
 		}
 		$warn  = array();
 		$props = Css_Compiler::sanitize_props( array( 'css_class' => is_string( $params['css_class'] ?? null ) ? $params['css_class'] : '' ), $warn, 'preview', array( 'css_class' ) );
-		$html = Renderer::decorate( $widget->render( $data, 'hxb-preview' ), $id, $props );
+		$filtered = apply_filters( 'hexa_widget_data', $data, $pseudo, true );
+		$data     = is_array( $filtered ) ? $widget->sanitize( $filtered ) : $data;
+		$html     = Renderer::decorate( $widget->render( $data, 'hxb-preview' ), $id, $props );
 		remove_filter( 'hexa_render_context_post_id', $context_cb );
 		return new WP_REST_Response( array( 'html' => $html ) );
 	}
@@ -199,7 +234,7 @@ final class Rest {
 		if ( ! $post ) {
 			return new WP_Error( 'hexa_no_post', __( 'The selected post does not exist.', 'hexabuilder' ), array( 'status' => 404 ) );
 		}
-		if ( ! in_array( $post->post_type, (array) Settings::get( 'post_types' ), true ) ) {
+		if ( ! in_array( $post->post_type, Settings::builder_post_types(), true ) ) {
 			return new WP_Error( 'hexa_disabled_type', __( 'The builder is not enabled for this content type.', 'hexabuilder' ), array( 'status' => 400 ) );
 		}
 		$content = Storage::is_enabled( $post_id ) ? (string) get_post_meta( $post_id, Storage::META_BACKUP, true ) : (string) $post->post_content;
@@ -224,7 +259,7 @@ final class Rest {
 	public static function restore( WP_REST_Request $request ) {
 		$post_id = (int) $request['id'];
 		$post    = get_post( $post_id );
-		if ( ! $post || ! in_array( $post->post_type, (array) Settings::get( 'post_types' ), true ) ) {
+		if ( ! $post || ! in_array( $post->post_type, Settings::builder_post_types(), true ) ) {
 			return new WP_Error( 'hexa_disabled_type', __( 'The builder is not enabled for this content type.', 'hexabuilder' ), array( 'status' => 400 ) );
 		}
 		$backup = (string) get_post_meta( $post_id, Storage::META_BACKUP, true );

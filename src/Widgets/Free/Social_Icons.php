@@ -9,7 +9,7 @@ use HexaBuilder\Widgets\Widget_Base;
 final class Social_Icons extends Widget_Base {
 
 	/** network => [label, 24x24 stroke path, brand colour] */
-	private const NETWORKS = array(
+	public const NETWORKS = array(
 		'facebook'  => array( 'Facebook', 'M14.5 7.8H16V4.8h-2.2C11.4 4.8 10 6.3 10 8.7V11H8v3h2v7h3v-7h2.3l.5-3H13V9.2c0-.9.4-1.4 1.5-1.4z', '#1877f2' ),
 		'instagram' => array( 'Instagram', 'M8 3.5h8A4.5 4.5 0 0 1 20.5 8v8a4.5 4.5 0 0 1-4.5 4.5H8A4.5 4.5 0 0 1 3.5 16V8A4.5 4.5 0 0 1 8 3.5zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM17 6.9v.1', '#e4405f' ),
 		'x'         => array( 'X', 'M4.5 4h4L19.5 20h-4zM19 4l-5.9 6.6M10.9 13.4L5 20', '#000000' ),
@@ -37,7 +37,7 @@ final class Social_Icons extends Widget_Base {
 	}
 
 	/** @return array<string,string> */
-	private static function network_options(): array {
+	public static function network_options(): array {
 		$out = array();
 		foreach ( self::NETWORKS as $key => $n ) {
 			$out[ $key ] = 'email' === $key ? __( 'E-mail', 'hexabuilder' ) : ( 'phone' === $key ? __( 'Phone', 'hexabuilder' ) : ( 'website' === $key ? __( 'Website', 'hexabuilder' ) : $n[0] ) );
@@ -131,6 +131,25 @@ final class Social_Icons extends Widget_Base {
 		return (string) esc_url_raw( $value, array( 'http', 'https' ) );
 	}
 
+	/** One linked icon (also used by the Team widget). */
+	public static function link_html( string $net, string $href, bool $new_tab, string $label ): string {
+		if ( ! isset( self::NETWORKS[ $net ] ) ) {
+			return '';
+		}
+		$web    = 0 === strpos( $href, 'http' );
+		$target = $web && $new_tab ? ' target="_blank" rel="noopener noreferrer"' : '';
+		$brand  = self::NETWORKS[ $net ][2];
+		return sprintf(
+			'<a class="hxb-social__link hxb-social__link--%1$s" href="%2$s"%3$s%4$s aria-label="%5$s"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="%6$s"/></svg></a>',
+			esc_attr( $net ),
+			esc_url( '' !== $href ? $href : '#' ),
+			$target,
+			'' !== $brand ? ' style="--hxb-brand:' . esc_attr( $brand ) . '"' : '',
+			esc_attr( $label ),
+			esc_attr( self::NETWORKS[ $net ][1] )
+		);
+	}
+
 	public function render( array $data, string $class ): string {
 		$style  = in_array( $data['style'] ?? 'circle', array( 'plain', 'circle', 'square' ), true ) ? $data['style'] : 'circle';
 		$colors = in_array( $data['colors'] ?? 'brand', array( 'brand', 'mono', 'accent' ), true ) ? $data['colors'] : 'brand';
@@ -149,18 +168,7 @@ final class Social_Icons extends Widget_Base {
 			if ( '' === $href && ! $sample ) {
 				continue;
 			}
-			$web    = 0 === strpos( $href, 'http' );
-			$target = $web && ! empty( $data['new_tab'] ) ? ' target="_blank" rel="noopener noreferrer"' : '';
-			$brand  = self::NETWORKS[ $net ][2];
-			$items .= sprintf(
-				'<li><a class="hxb-social__link hxb-social__link--%1$s" href="%2$s"%3$s%4$s aria-label="%5$s"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="%6$s"/></svg></a></li>',
-				esc_attr( $net ),
-				esc_url( '' !== $href ? $href : '#' ),
-				$target,
-				'' !== $brand ? ' style="--hxb-brand:' . esc_attr( $brand ) . '"' : '',
-				esc_attr( $labels[ $net ] ),
-				esc_attr( self::NETWORKS[ $net ][1] )
-			);
+			$items .= '<li>' . self::link_html( $net, $href, ! empty( $data['new_tab'] ), $labels[ $net ] ) . '</li>';
 		}
 		if ( '' === $items ) {
 			return '';

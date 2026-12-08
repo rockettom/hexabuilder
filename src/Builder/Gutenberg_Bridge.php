@@ -26,7 +26,7 @@ final class Gutenberg_Bridge {
 	public static function block_editor_panel(): void {
 		$post = get_post();
 		if ( ! $post instanceof WP_Post
-			|| ! in_array( $post->post_type, (array) Settings::get( 'post_types' ), true )
+			|| ! in_array( $post->post_type, Settings::builder_post_types(), true )
 			|| ! current_user_can( 'edit_post', $post->ID ) ) {
 			return;
 		}
@@ -88,7 +88,7 @@ final class Gutenberg_Bridge {
 	 */
 	public static function row_actions( $actions, $post ) {
 		if ( $post instanceof WP_Post
-			&& in_array( $post->post_type, (array) Settings::get( 'post_types' ), true )
+			&& in_array( $post->post_type, Settings::builder_post_types(), true )
 			&& current_user_can( 'edit_post', $post->ID ) ) {
 			$actions['hexa'] = sprintf(
 				'<a href="%s">%s</a>',

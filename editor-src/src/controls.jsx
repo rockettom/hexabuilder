@@ -36,9 +36,9 @@ export function TextInput( { value, onChange, type = 'text', placeholder, rows }
 	return <input type={ type } value={ value ?? '' } placeholder={ placeholder } onChange={ ( e ) => onChange( e.target.value ) } />;
 }
 
-export function SelectInput( { value, options, onChange, emptyLabel } ) {
+export function SelectInput( { value, options, onChange, emptyLabel, disabled } ) {
 	return (
-		<select value={ value ?? '' } onChange={ ( e ) => onChange( e.target.value ) }>
+		<select value={ value ?? '' } disabled={ disabled } onChange={ ( e ) => onChange( e.target.value ) }>
 			{ emptyLabel !== undefined && <option value="">{ emptyLabel }</option> }
 			{ options.map( ( [ v, l ] ) => (
 				<option key={ v } value={ v }>{ l }</option>
@@ -362,6 +362,8 @@ export function RepeaterControl( { field, value, onChange, parentData } ) {
 								<SelectInput value={ item[ k ] ?? f.default ?? '' } options={ Object.entries( f.options || {} ) } onChange={ ( v ) => setItem( i, k, v ) } />
 							) : f.type === 'richtext' ? (
 								<RichTextControl compact value={ item[ k ] } onChange={ ( v ) => setItem( i, k, v ) } />
+							) : f.type === 'image' ? (
+								<ImageControl value={ item[ k ] } onChange={ ( v ) => setItem( i, k, v ) } />
 							) : (
 								<TextInput rows={ f.type === 'textarea' ? 4 : undefined } value={ item[ k ] } onChange={ ( v ) => setItem( i, k, v ) } />
 							) }
@@ -405,6 +407,24 @@ export function MediaUrlControl( { value, onChange, placeholder } ) {
 			<div>
 				<button type="button" className="hxb-btn-ghost" onClick={ pick }>{ value ? t( 'change_image' ) : t( 'choose_image' ) }</button>
 				{ value ? <button type="button" className="hxb-btn-ghost" onClick={ () => onChange( '' ) }>{ t( 'remove_image' ) }</button> : null }
+			</div>
+		</div>
+	);
+}
+
+/** A media library file of a given type (e.g. video) stored as its URL; a text field when the library is not available. */
+export function MediaFileControl( { value, onChange, type, labels = {} } ) {
+	const media = typeof window !== 'undefined' && window.wp && window.wp.media;
+	if ( ! media ) {
+		return <TextInput value={ value || '' } onChange={ onChange } />;
+	}
+	const pick = () => openFrame( { title: labels.choose, library: { type }, multiple: false, button: { text: labels.use } }, ( sel ) => sel[ 0 ] && onChange( sel[ 0 ].url ) );
+	return (
+		<div className="hxb-filectl">
+			{ value && <code className="hxb-filectl__name">{ String( value ).split( '/' ).pop() }</code> }
+			<div>
+				<button type="button" className="hxb-btn-ghost" onClick={ pick }>{ value ? labels.change : labels.choose }</button>
+				{ value ? <button type="button" className="hxb-btn-ghost" onClick={ () => onChange( '' ) }>{ labels.remove }</button> : null }
 			</div>
 		</div>
 	);

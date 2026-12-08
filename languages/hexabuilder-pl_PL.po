@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: HexaBuilder 0.1.0\n"
-"Report-Msgid-Bugs-To: \n"
+"Project-Id-Version: HexaBuilder\n"
+"Report-Msgid-Bugs-To: support@hexaapp.org\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -27,6 +27,10 @@ msgstr "Nie masz uprawnień do wykonania tej czynności."
 #: src/Admin/Settings_Screen.php
 msgid "HexaBuilder - Settings"
 msgstr "HexaBuilder – Ustawienia"
+
+#: src/Admin/Settings_Screen.php
+msgid "Settings saved."
+msgstr "Ustawienia zostały zapisane."
 
 #: src/Admin/Settings_Screen.php
 msgid "Enable the builder for"
@@ -383,6 +387,38 @@ msgstr "Zmieniono ustawienia"
 #: src/Builder/Editor_Screen.php
 msgid "Changed content"
 msgstr "Zmieniono treść"
+
+#: src/Builder/Editor_Screen.php
+msgid "Changed style"
+msgstr "Zmieniono styl"
+
+#: src/Builder/Editor_Screen.php
+msgid "Imported"
+msgstr "Zaimportowano"
+
+#: src/Builder/Editor_Screen.php
+msgid "Copy style"
+msgstr "Kopiuj styl"
+
+#: src/Builder/Editor_Screen.php
+msgid "Paste style"
+msgstr "Wklej styl"
+
+#: src/Builder/Editor_Screen.php
+msgid "Export page (JSON)"
+msgstr "Eksportuj stronę (JSON)"
+
+#: src/Builder/Editor_Screen.php
+msgid "Export selected element (JSON)"
+msgstr "Eksportuj zaznaczony element (JSON)"
+
+#: src/Builder/Editor_Screen.php
+msgid "Import layout (JSON)..."
+msgstr "Importuj układ (JSON)..."
+
+#: src/Builder/Editor_Screen.php
+msgid "This file is not a HexaBuilder layout."
+msgstr "Ten plik nie jest układem HexaBuilder."
 
 #: src/Builder/Editor_Screen.php
 msgid "Imported content"
@@ -985,8 +1021,32 @@ msgid "The free version of HexaBuilder does not send any data to external server
 msgstr "Darmowa wersja HexaBuilder nie wysyła żadnych danych na zewnętrzne serwery i nie ustawia plików cookie."
 
 #: src/Core/Privacy.php
+msgid "If a page uses the Video widget with a YouTube or Vimeo video, or the Map widget, the player or map is loaded from that service only after the visitor clicks it. From then on the service (Google for YouTube and Google Maps, Vimeo, or the OpenStreetMap Foundation) receives the visitor's IP address and browser data and may set its own cookies, under its own privacy policy."
+msgstr "Jeśli strona używa widżetu Wideo z filmem z YouTube lub Vimeo albo widżetu Mapa, odtwarzacz lub mapa ładuje się z danego serwisu dopiero po kliknięciu przez odwiedzającego. Od tej chwili serwis (Google w przypadku YouTube i Google Maps, Vimeo lub OpenStreetMap Foundation) otrzymuje adres IP i dane przeglądarki odwiedzającego i może ustawiać własne ciasteczka zgodnie ze swoją polityką prywatności."
+
+#: src/Core/Privacy.php
 msgid "If you activate a paid licence, the licensing service receives, only after your explicit consent: your site address, the licence key, and the versions of WordPress, PHP and the plugin. Usage statistics are never collected unless you opt in separately. You can deactivate the licence at any time."
 msgstr "Jeśli aktywujesz płatną licencję, usługa licencyjna otrzymuje – wyłącznie po Twojej wyraźnej zgodzie – adres witryny, klucz licencyjny oraz wersje WordPressa, PHP i wtyczki. Statystyki użycia nie są zbierane, dopóki osobno się na to nie zgodzisz. Licencję możesz dezaktywować w dowolnym momencie."
+
+#: src/Core/Settings.php
+msgid "None of the chosen content types exists; the default was restored."
+msgstr "Żaden z wybranych typów treści nie istnieje; przywrócono ustawienie domyślne."
+
+#: src/Core/Settings.php
+msgid "A breakpoint of %1$d px is outside 320-2560 px and was changed to %2$d px."
+msgstr "Punkt przełamania %1$d px jest poza zakresem 320-2560 px i został zmieniony na %2$d px."
+
+#: src/Core/Settings.php
+msgid "The phone breakpoint must be smaller than the tablet one; the default breakpoints were restored."
+msgstr "Punkt przełamania dla telefonu musi być mniejszy niż dla tabletu; przywrócono domyślne punkty przełamania."
+
+#: src/Core/Settings.php
+msgid "The content width is not a valid CSS length; the default was restored."
+msgstr "Szerokość treści nie jest poprawną długością CSS; przywrócono ustawienie domyślne."
+
+#: src/Core/Settings.php
+msgid "The value of \"%s\" is not valid; the default was restored."
+msgstr "Wartość „%s” jest niepoprawna; przywrócono ustawienie domyślne."
 
 #: src/Core/Site_Health.php
 msgid "Yes"
@@ -1071,6 +1131,38 @@ msgstr "Nieznany widget."
 #: src/Rest/Rest.php
 msgid "There is no original content to restore."
 msgstr "Brak oryginalnej treści do przywrócenia."
+
+#: src/Widgets/Free/Breadcrumbs.php
+msgid "Breadcrumbs"
+msgstr "Okruszki"
+
+#: src/Widgets/Free/Breadcrumbs.php
+msgid "Name of the home page"
+msgstr "Nazwa strony głównej"
+
+#: src/Widgets/Free/Breadcrumbs.php
+msgid "Home"
+msgstr "Strona główna"
+
+#: src/Widgets/Free/Breadcrumbs.php
+msgid "Separator"
+msgstr "Separator"
+
+#: src/Widgets/Free/Breadcrumbs.php
+msgid "Show the current page"
+msgstr "Pokaż bieżącą stronę"
+
+#: src/Widgets/Free/Breadcrumbs.php
+msgid "Add structured data for search engines (BreadcrumbList)"
+msgstr "Dodaj dane strukturalne dla wyszukiwarek (BreadcrumbList)"
+
+#: src/Widgets/Free/Breadcrumbs.php
+msgid "Search: %s"
+msgstr "Wyszukiwanie: %s"
+
+#: src/Widgets/Free/Breadcrumbs.php
+msgid "(no title)"
+msgstr "(bez tytułu)"
 
 #: src/Widgets/Free/Button.php
 msgid "Button"
@@ -1244,6 +1336,46 @@ msgstr "Nagłówek"
 msgid "Text"
 msgstr "Tekst"
 
+#: src/Widgets/Free/Icon.php
+msgid "Icon"
+msgstr "Ikona"
+
+#: src/Widgets/Free/Icon.php
+msgid "Very large"
+msgstr "Bardzo duża"
+
+#: src/Widgets/Free/Icon.php
+msgid "Icon only"
+msgstr "Tylko ikona"
+
+#: src/Widgets/Free/Icon.php
+msgid "Circle"
+msgstr "Koło"
+
+#: src/Widgets/Free/Icon.php
+msgid "Rounded square"
+msgstr "Zaokrąglony kwadrat"
+
+#: src/Widgets/Free/Icon.php
+msgid "Primary colour"
+msgstr "Kolor główny"
+
+#: src/Widgets/Free/Icon.php
+msgid "Secondary colour"
+msgstr "Kolor dodatkowy"
+
+#: src/Widgets/Free/Icon.php
+msgid "Text colour"
+msgstr "Kolor tekstu"
+
+#: src/Widgets/Free/Icon.php
+msgid "Link (optional)"
+msgstr "Link (opcjonalnie)"
+
+#: src/Widgets/Free/Icon.php
+msgid "Description for screen readers (needed with a link)"
+msgstr "Opis dla czytników ekranu (wymagany przy linku)"
+
 #: src/Widgets/Free/Icon_List.php
 msgid "Icon list"
 msgstr "Lista z ikonami"
@@ -1292,6 +1424,54 @@ msgstr "Tekst alternatywny (puste = z biblioteki mediów)"
 msgid "Sample image - choose an image in the properties"
 msgstr "Przykładowy obraz - wybierz obraz we właściwościach"
 
+#: src/Widgets/Free/Map.php
+msgid "Map"
+msgstr "Mapa"
+
+#: src/Widgets/Free/Map.php
+msgid "Map service"
+msgstr "Serwis map"
+
+#: src/Widgets/Free/Map.php
+msgid "Address or place"
+msgstr "Adres lub miejsce"
+
+#: src/Widgets/Free/Map.php
+msgid "Latitude (e.g. 52.2297)"
+msgstr "Szerokość geograficzna (np. 52.2297)"
+
+#: src/Widgets/Free/Map.php
+msgid "Longitude (e.g. 21.0122)"
+msgstr "Długość geograficzna (np. 21.0122)"
+
+#: src/Widgets/Free/Map.php
+msgid "Zoom"
+msgstr "Przybliżenie"
+
+#: src/Widgets/Free/Map.php
+msgid "Height"
+msgstr "Wysokość"
+
+#: src/Widgets/Free/Map.php
+msgid "Map title (for screen readers)"
+msgstr "Tytuł mapy (dla czytników ekranu)"
+
+#: src/Widgets/Free/Map.php
+msgid "Enter an address (Google Maps) or coordinates (OpenStreetMap)."
+msgstr "Podaj adres (Google Maps) lub współrzędne (OpenStreetMap)."
+
+#: src/Widgets/Free/Map.php
+msgid "The map is loaded from %s only after you click. The service then receives your IP address."
+msgstr "Mapa ładuje się z serwisu %s dopiero po kliknięciu. Serwis otrzymuje wtedy Twój adres IP."
+
+#: src/Widgets/Free/Map.php
+msgid "Show map"
+msgstr "Pokaż mapę"
+
+#: src/Widgets/Free/Map.php
+msgid "Open in %s"
+msgstr "Otwórz w %s"
+
 #: src/Widgets/Free/Notice.php
 msgid "Notice"
 msgstr "Komunikat"
@@ -1319,6 +1499,30 @@ msgstr "Błąd"
 #: src/Widgets/Free/Quote.php
 msgid "Author"
 msgstr "Autor"
+
+#: src/Widgets/Free/Rating.php
+msgid "Star rating"
+msgstr "Ocena gwiazdkowa"
+
+#: src/Widgets/Free/Rating.php
+msgid "Rating (out of 5)"
+msgstr "Ocena (na 5)"
+
+#: src/Widgets/Free/Rating.php
+msgid "Caption (e.g. 4.8 / 5 from 120 reviews)"
+msgstr "Podpis (np. 4,8 / 5 ze 120 opinii)"
+
+#: src/Widgets/Free/Rating.php
+msgid "Star colour"
+msgstr "Kolor gwiazdek"
+
+#: src/Widgets/Free/Rating.php
+msgid "Gold"
+msgstr "Złoty"
+
+#: src/Widgets/Free/Rating.php
+msgid "Rated %s out of 5"
+msgstr "Ocena %s na 5"
 
 #: src/Widgets/Free/Shortcode.php
 msgid "Shortcode"
@@ -1361,36 +1565,12 @@ msgid "Profile address, e-mail or phone number"
 msgstr "Adres profilu, e-mail lub numer telefonu"
 
 #: src/Widgets/Free/Social_Icons.php
-msgid "Icon only"
-msgstr "Tylko ikona"
-
-#: src/Widgets/Free/Social_Icons.php
-msgid "Circle"
-msgstr "Koło"
-
-#: src/Widgets/Free/Social_Icons.php
-msgid "Rounded square"
-msgstr "Zaokrąglony kwadrat"
-
-#: src/Widgets/Free/Social_Icons.php
 msgid "Brand colours"
 msgstr "Kolory marek"
-
-#: src/Widgets/Free/Social_Icons.php
-msgid "Text colour"
-msgstr "Kolor tekstu"
-
-#: src/Widgets/Free/Social_Icons.php
-msgid "Primary colour"
-msgstr "Kolor główny"
 
 #: src/Widgets/Free/Spacer.php
 msgid "Spacer"
 msgstr "Odstęp"
-
-#: src/Widgets/Free/Spacer.php
-msgid "Height"
-msgstr "Wysokość"
 
 #: src/Widgets/Free/Stats.php
 msgid "Numbers"
@@ -1415,6 +1595,50 @@ msgstr "Liczba"
 #: src/Widgets/Free/Stats.php
 msgid "Caption"
 msgstr "Podpis"
+
+#: src/Widgets/Free/Toc.php
+msgid "Table of contents"
+msgstr "Spis treści"
+
+#: src/Widgets/Free/Toc.php
+msgid "Contents"
+msgstr "Spis treści"
+
+#: src/Widgets/Free/Toc.php
+msgid "Headings"
+msgstr "Nagłówki"
+
+#: src/Widgets/Free/Toc.php
+msgid "H2 only"
+msgstr "Tylko H2"
+
+#: src/Widgets/Free/Toc.php
+msgid "H2 and H3"
+msgstr "H2 i H3"
+
+#: src/Widgets/Free/Toc.php
+msgid "H2 to H4"
+msgstr "Od H2 do H4"
+
+#: src/Widgets/Free/Toc.php
+msgid "Look"
+msgstr "Wygląd"
+
+#: src/Widgets/Free/Toc.php
+msgid "Box"
+msgstr "Ramka"
+
+#: src/Widgets/Free/Toc.php
+msgid "Plain"
+msgstr "Zwykły"
+
+#: src/Widgets/Free/Toc.php
+msgid "Built from the headings of the page"
+msgstr "Tworzony z nagłówków strony"
+
+#: src/Widgets/Free/Toc.php
+msgid "Heading 3"
+msgstr "Nagłówek 3"
 
 #: src/Widgets/Free/Video.php
 msgid "Video"

@@ -1,8 +1,9 @@
 import React from 'react';
 import { cfg, t, widgetById } from './config.js';
 import { useStore } from './store.js';
+import { extSections } from './clip.js';
 import * as T from './tree.js';
-import { Field, TextInput, SelectInput, ValidatedInput, ColorInput, ImageControl, MediaUrlControl, GalleryControl, RepeaterControl, RichTextControl, showIf } from './controls.jsx';
+import { Field, TextInput, SelectInput, ValidatedInput, ColorInput, ImageControl, MediaUrlControl, GalleryControl, RepeaterControl, RichTextControl, MediaFileControl, showIf } from './controls.jsx';
 
 const SECTIONS = [
 	[ 'section_layout', [ 'tag', 'display', 'direction', 'wrap', 'justify', 'align', 'gap', 'columns' ] ],
@@ -104,6 +105,8 @@ function ContainerInspector( { node } ) {
 					</section>
 				);
 			} ) }
+			{ device === 'desktop' && <AnimSection node={ node } /> }
+			{ device === 'desktop' && <ExtSections node={ node } /> }
 		</>
 	);
 }
@@ -117,6 +120,101 @@ function skipFor( node, name ) {
 		if ( fields.align && ! node.props?.text_align && ! Object.values( node.responsive || {} ).some( ( r ) => r && r.text_align ) ) return true;
 	}
 	return false;
+}
+
+// Entrance animation: offered by an extension (PRO) through cfg.extensions.anim.
+function AnimSection( { node } ) {
+	const ext = cfg.extensions && cfg.extensions.anim;
+	const setAnim = useStore( ( s ) => s.setAnim );
+	if ( ! ext ) return null;
+	const a = node.anim || {};
+	const s = ext.strings || {};
+	const disabled = ! ext.enabled;
+	const set = ( patch ) => {
+		const next = { type: a.type || '', speed: a.speed || 'normal', delay: a.delay || 0, ...patch };
+		setAnim( node.id, next.type ? next : null );
+	};
+	return (
+		<section className="hxb-section">
+			<h4>{ s.section }</h4>
+			<Field label={ s.type }>
+				<SelectInput value={ a.type || '' } disabled={ disabled } options={ [ [ '', s.none ], ...Object.entries( ext.types || {} ) ] } onChange={ ( v ) => set( { type: v } ) } />
+			</Field>
+			{ a.type && (
+				<>
+					<Field label={ s.speed }>
+						<SelectInput value={ a.speed || 'normal' } disabled={ disabled } options={ Object.entries( ext.speeds || {} ) } onChange={ ( v ) => set( { speed: v } ) } />
+					</Field>
+					<Field label={ s.delay }>
+						<SelectInput value={ String( a.delay || 0 ) } disabled={ disabled } options={ [ 0, 100, 200, 300, 400, 500, 600, 800, 1000 ].map( ( d ) => [ String( d ), d === 0 ? '0' : ( d / 1000 ) + ' s' ] ) } onChange={ ( v ) => set( { delay: parseInt( v, 10 ) || 0 } ) } />
+					</Field>
+				</>
+			) }
+			<p className="hxb-hint">{ s.note }</p>
+		</section>
+	);
+}
+
+// Shown when the field named in "show" has a value (string), or one of the listed values (object).
+function extShown( f, v ) {
+	if ( ! f.show ) return true;
+	if ( typeof f.show === 'string' ) return !! v[ f.show ];
+	return Object.entries( f.show ).every( ( [ k, list ] ) => list.includes( String( v[ k ] ?? '' ) ) );
+}
+
+// Options of a select: fixed, the widget's own fields of some types ("fieldsOf"), or narrowed by the
+// type of the field chosen in another select ("fitBy" + "fit").
+function extOptions( f, v, node ) {
+	if ( f.fieldsOf ) {
+		const fields = ( widgetById[ node.widget ] || {} ).fields || {};
+		return [ [ '', f.emptyText || '—' ], ...Object.entries( fields ).filter( ( [ , d ] ) => f.fieldsOf.includes( d.type ) ).map( ( [ k, d ] ) => [ k, d.label || k ] ) ];
+	}
+	let opts = Object.entries( f.options || {} );
+	if ( f.fitBy && f.fit ) {
+		const fields = ( widgetById[ node.widget ] || {} ).fields || {};
+		const type = ( fields[ v[ f.fitBy ] ] || {} ).type;
+		const ok = f.fit[ type ] || [];
+		opts = opts.filter( ( [ k ] ) => k === '' || ok.includes( k ) );
+	}
+	return opts;
+}
+
+// Sections described by extensions (cfg.extensions.sections): generic selects, colours and checkboxes.
+function ExtSections( { node } ) {
+	const setExt = useStore( ( s ) => s.setExt );
+	return extSections( node ).map( ( sec ) => {
+		const v = node[ sec.key ] || {};
+		const set = ( name, val ) => {
+			const next = { ...v, [ name ]: val };
+			if ( val === '' || val === false || val === null || val === undefined ) delete next[ name ];
+			setExt( node.id, sec.key, Object.keys( next ).length ? next : null );
+		};
+		return (
+			<section key={ sec.key } className="hxb-section">
+				<h4>{ sec.title }</h4>
+				<fieldset className="hxb-ext-fs" disabled={ ! sec.enabled }>
+					{ ( sec.fields || [] ).filter( ( f ) => extShown( f, v ) ).map( ( f ) => {
+						let control;
+						if ( f.type === 'select' ) {
+							control = <SelectInput value={ v[ f.name ] ?? f.default ?? '' } options={ extOptions( f, v, node ) } onChange={ ( x ) => set( f.name, x ) } />;
+						} else if ( f.type === 'color' ) {
+							control = <ColorInput spec={ [ 'color' ] } value={ v[ f.name ] ?? '' } onCommit={ ( x ) => set( f.name, x ) } />;
+						} else if ( f.type === 'date' ) {
+							control = <input type="date" value={ v[ f.name ] ?? '' } onChange={ ( e ) => set( f.name, e.target.value ) } />;
+						} else if ( f.type === 'media' ) {
+							control = <MediaFileControl value={ v[ f.name ] ?? '' } type={ f.media || 'video' } labels={ f.labels || {} } onChange={ ( x ) => set( f.name, x ) } />;
+						} else if ( f.type === 'text' ) {
+							control = <TextInput value={ v[ f.name ] ?? '' } onChange={ ( x ) => set( f.name, x ) } />;
+						} else {
+							control = <input type="checkbox" checked={ !! v[ f.name ] } onChange={ ( e ) => set( f.name, e.target.checked ) } />;
+						}
+						return <Field key={ f.name } label={ f.label }>{ control }</Field>;
+					} ) }
+				</fieldset>
+				{ sec.note && <p className="hxb-hint">{ sec.note }</p> }
+			</section>
+		);
+	} );
 }
 
 function AdvancedSections( { node } ) {
@@ -135,6 +233,8 @@ function AdvancedSections( { node } ) {
 					</section>
 				);
 			} ) }
+			{ device === 'desktop' && <AnimSection node={ node } /> }
+			{ device === 'desktop' && <ExtSections node={ node } /> }
 		</>
 	);
 }
@@ -201,8 +301,9 @@ function WidgetInspector( { node } ) {
 export function Inspector() {
 	const selectedId = useStore( ( s ) => s.selectedId );
 	const tree = useStore( ( s ) => s.tree );
-	const { removeNode, duplicateNode, moveBy, copyNode, pasteNode } = useStore();
+	const { removeNode, duplicateNode, moveBy, copyNode, pasteNode, copyStyle, pasteStyle } = useStore();
 	const hasClip = useStore( ( s ) => s.hasClip );
+	const hasStyle = useStore( ( s ) => s.hasStyle );
 	const node = selectedId ? T.getNode( tree, selectedId ) : null;
 	if ( ! node ) return <p className="hxb-empty">{ t( 'select_hint' ) }</p>;
 	const locked = node.type === 'widget' && !! ( widgetById[ node.widget ] || {} ).locked;
@@ -217,6 +318,8 @@ export function Inspector() {
 					<button type="button" title={ t( 'move_down' ) + ' (Alt+↓)' } aria-label={ t( 'move_down' ) } onClick={ () => moveBy( node.id, 1 ) } disabled={ pos.index >= pos.count - 1 }>↓</button>
 					<button type="button" title={ t( 'copy' ) + ' (Ctrl+C)' } aria-label={ t( 'copy' ) } onClick={ () => copyNode( node.id ) } disabled={ locked }>⎘</button>
 					<button type="button" title={ t( 'paste' ) + ' (Ctrl+V)' } aria-label={ t( 'paste' ) } onClick={ pasteNode } disabled={ ! hasClip }>📋</button>
+					<button type="button" title={ t( 'copy_style' ) } aria-label={ t( 'copy_style' ) } onClick={ () => copyStyle( node.id ) }>🖌</button>
+					<button type="button" title={ t( 'paste_style' ) } aria-label={ t( 'paste_style' ) } onClick={ () => pasteStyle( node.id ) } disabled={ ! hasStyle || locked }>🎨</button>
 					<button type="button" title={ t( 'duplicate' ) } aria-label={ t( 'duplicate' ) } onClick={ () => duplicateNode( node.id ) } disabled={ locked }>⧉</button>
 					<button type="button" title={ t( 'delete' ) } aria-label={ t( 'delete' ) } onClick={ () => removeNode( node.id ) }>✕</button>
 				</span>

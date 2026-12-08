@@ -3,6 +3,8 @@ namespace HexaBuilder\Builder;
 
 defined( 'ABSPATH' ) || exit;
 
+use HexaBuilder\Widgets\Registry;
+
 use HexaBuilder\Core\Settings;
 
 /**
@@ -25,7 +27,41 @@ final class Css_Writer {
 
 	/** Identifies the rules a post's CSS was compiled with: plugin version + settings epoch. */
 	public static function stamp(): string {
-		return HEXA_VERSION . ':' . (int) get_option( self::OPT_EPOCH, 1 );
+		return HEXA_VERSION . ':' . (int) get_option( self::OPT_EPOCH, 1 ) . ':' . (string) get_option( self::OPT_GLOBAL_HASH, '' );
+	}
+
+	/** Stamp of one post's stylesheet; extensions add what else it depends on (e.g. global elements). */
+	public static function post_stamp( int $post_id ): string {
+		return (string) apply_filters( 'hexa_css_stamp', self::stamp(), $post_id );
+	}
+
+	/**
+	 * Everything a page needs in one stylesheet: base styles, design tokens, the CSS of the widgets
+	 * used on the page and the page's own layout. One request instead of one per widget.
+	 */
+	public static function bundle( int $post_id, string $page_css ): string {
+		$parts = array();
+		$read  = static function ( string $file ): string {
+			return is_readable( $file ) ? trim( (string) file_get_contents( $file ) ) : ''; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local plugin file.
+		};
+		$parts[] = $read( HEXA_DIR . 'assets/frontend/core.css' );
+		$parts[] = trim( Css_Compiler::global_css( Settings::all() ) );
+		foreach ( Storage::used_widgets( $post_id ) as $widget_id ) {
+			$widget = Registry::get( (string) $widget_id );
+			$assets = $widget ? $widget->assets() : array();
+			if ( ! empty( $assets['css'] ) && 1 === preg_match( '/^[A-Za-z0-9_.-]+\.css$/', $assets['css'] ) ) {
+				$parts[] = $read( HEXA_DIR . 'assets/widgets/' . $assets['css'] );
+			}
+		}
+		$parts[] = trim( $page_css );
+		/**
+		 * Filter the parts of a page's stylesheet (extensions add their CSS here).
+		 *
+		 * @param string[] $parts   CSS parts in order.
+		 * @param int      $post_id Post ID.
+		 */
+		$parts = array_map( 'strval', (array) apply_filters( 'hexa_page_css', $parts, $post_id ) );
+		return implode( "\n", array_filter( $parts, static fn( string $p ): bool => '' !== $p ) ) . "\n";
 	}
 
 	/** Mark all per-post CSS as outdated; each post is recompiled the next time it is viewed. */
@@ -40,7 +76,7 @@ final class Css_Writer {
 	 */
 	public static function ensure_post( int $post_id ): void {
 		$mode  = (string) get_post_meta( $post_id, self::META_MODE, true );
-		$fresh = self::stamp() === (string) get_post_meta( $post_id, self::META_STAMP, true );
+		$fresh = self::post_stamp( $post_id ) === (string) get_post_meta( $post_id, self::META_STAMP, true );
 		if ( $fresh && ( 'file' !== $mode || is_file( self::post_file( $post_id ) ) ) ) {
 			return;
 		}
@@ -52,7 +88,7 @@ final class Css_Writer {
 		$tree = Storage::load( $post_id );
 		if ( null !== $tree ) {
 			self::write_post( $post_id, Css_Compiler::compile( $tree, (array) Settings::all()['breakpoints'] ) );
-			update_post_meta( $post_id, self::META_STAMP, self::stamp() );
+			update_post_meta( $post_id, self::META_STAMP, self::post_stamp( $post_id ) );
 		}
 		delete_transient( $lock );
 	}
@@ -62,9 +98,13 @@ final class Css_Writer {
 		return rtrim( (string) $u['basedir'], '/\\' ) . '/hxb/css';
 	}
 
+	/**
+	 * Address of the CSS folder in the scheme of the current request: a site whose address is saved
+	 * as http:// but viewed over https:// would otherwise get stylesheets the browser blocks as mixed content.
+	 */
 	public static function url(): string {
 		$u = wp_upload_dir( null, false );
-		return rtrim( (string) $u['baseurl'], '/' ) . '/hxb/css';
+		return set_url_scheme( rtrim( (string) $u['baseurl'], '/' ) . '/hxb/css' );
 	}
 
 	public static function post_file( int $post_id ): string {
@@ -82,6 +122,7 @@ final class Css_Writer {
 	 */
 	public static function write_post( int $post_id, string $css ): string {
 		$file = self::post_file( $post_id );
+		$css  = self::bundle( $post_id, $css );
 
 		if ( '' === $css ) {
 			if ( is_file( $file ) ) {
@@ -137,6 +178,12 @@ final class Css_Writer {
 		$dir = dirname( $file );
 		if ( ! wp_mkdir_p( $dir ) ) {
 			return false;
+		}
+		// Empty index files so servers that list folders do not reveal the post IDs of the stylesheets.
+		foreach ( array( $dir, dirname( $dir ) ) as $folder ) {
+			if ( ! is_file( $folder . '/index.php' ) ) {
+				@file_put_contents( $folder . '/index.php', "<?php\n// Silence is golden.\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents, WordPress.PHP.NoSilencedErrors.Discouraged
+			}
 		}
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 		return false !== @file_put_contents( $file, $css, LOCK_EX );

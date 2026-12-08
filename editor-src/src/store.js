@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import * as T from './tree.js';
 import { cfg, t, widgetById } from './config.js';
-import { cleanNode, height } from './clip.js';
+import { cleanNode, cleanProps, cleanExt, extSections, height } from './clip.js';
 
 const CLIP_KEY = 'hexa_clipboard';
 let memClip = null;
@@ -29,6 +29,18 @@ function writeClip( node ) {
 }
 
 
+
+const STYLE_KEY = 'hexa_style_clip';
+
+function readStyle() {
+	try {
+		const raw = window.localStorage.getItem( STYLE_KEY );
+		const data = raw ? JSON.parse( raw ) : null;
+		return data && data.v === 1 ? data : null;
+	} catch ( e ) {
+		return null;
+	}
+}
 
 const MAX_HISTORY = 100;
 
@@ -65,6 +77,7 @@ export const useStore = create( ( set, get ) => ( {
 	warnings: [],
 	confirmedReplace: false,
 	hasClip: readClip() !== null,
+	hasStyle: readStyle() !== null,
 	tokensRev: 0,
 	savingTokens: false,
 	importOpen: !! cfg.hasContent && ( ( cfg.tree && cfg.tree.root ? cfg.tree.root.length : 0 ) === 0 ),
@@ -266,6 +279,134 @@ export const useStore = create( ( set, get ) => ( {
 			return;
 		}
 		get().addNode( T.cloneWithNewIds( node ) );
+	},
+
+	// --- entrance animation (extension) ----------------------------------------------
+	setAnim( id, anim ) {
+		const s = get();
+		const next = T.updateNode( s.tree, id, ( n ) => {
+			const o = { ...n };
+			if ( anim ) o.anim = anim;
+			else delete o.anim;
+			return o;
+		} );
+		get().commit( next, 'anim:' + id, t( 'h_style' ) + ' · ' + nodeLabel( next, id ) );
+	},
+
+	setExt( id, key, value ) {
+		const s = get();
+		const next = T.updateNode( s.tree, id, ( n ) => {
+			const o = { ...n };
+			if ( value ) o[ key ] = value;
+			else delete o[ key ];
+			return o;
+		} );
+		get().commit( next, 'ext:' + key + ':' + id, t( 'h_style' ) + ' · ' + nodeLabel( next, id ) );
+	},
+
+	// --- copy / paste style (advanced settings) between elements, also across pages ------
+	copyStyle( id ) {
+		const node = T.getNode( get().tree, id );
+		if ( ! node ) return;
+		const props = { ...( node.props || {} ) };
+		delete props.html_id;
+		delete props.tag;
+		try {
+			const ext = {};
+			( ( cfg.extensions && cfg.extensions.sections ) || [] ).forEach( ( sec ) => {
+				if ( node[ sec.key ] ) ext[ sec.key ] = node[ sec.key ];
+			} );
+			window.localStorage.setItem( STYLE_KEY, JSON.stringify( { v: 1, props, responsive: node.responsive || {}, anim: node.anim || null, ext } ) );
+		} catch ( e ) {
+			return;
+		}
+		set( { hasStyle: true } );
+	},
+	pasteStyle( id ) {
+		const style = readStyle();
+		const s = get();
+		const target = T.getNode( s.tree, id );
+		if ( ! style || ! target ) return;
+		const widget = target.type === 'widget';
+		const props = cleanProps( style.props, { widget } );
+		delete props.html_id;
+		delete props.tag;
+		const next = T.updateNode( s.tree, id, ( n ) => {
+			const o = { ...n, props: { ...( n.props || {} ), ...props } };
+			const resp = {};
+			[ 'tablet', 'mobile' ].forEach( ( bp ) => {
+				const p = cleanProps( ( style.responsive || {} )[ bp ], { widget, device: true } );
+				const merged = { ...( ( n.responsive || {} )[ bp ] || {} ), ...p };
+				if ( Object.keys( merged ).length ) resp[ bp ] = merged;
+			} );
+			if ( Object.keys( resp ).length ) o.responsive = resp;
+			else delete o.responsive;
+			const a = style.anim ? cleanNode( { id: 'x', type: 'container', props: {}, anim: style.anim, children: [] } ) : null;
+			if ( a && a.anim ) o.anim = a.anim;
+			extSections( n ).forEach( ( sec ) => {
+				const v = cleanExt( sec, ( style.ext || {} )[ sec.key ] );
+				if ( v ) o[ sec.key ] = v;
+			} );
+			return o;
+		} );
+		get().commit( next, null, t( 'h_style' ) + ' · ' + nodeLabel( next, id ) );
+	},
+
+	// --- import / export of layouts as JSON ------------------------------------------
+	exportJson( onlySelected ) {
+		const s = get();
+		const sel = onlySelected && s.selectedId ? T.getNode( s.tree, s.selectedId ) : null;
+		const data = { version: 2, root: sel ? [ sel ] : s.tree };
+		const blob = new Blob( [ JSON.stringify( data, null, 1 ) ], { type: 'application/json' } );
+		const name = ( ( s.title || 'page' ).toLowerCase().normalize( 'NFD' ).replace( /[\u0300-\u036f]/g, '' ).replace( /[^a-z0-9]+/g, '-' ).replace( /^-|-$/g, '' ) || 'page' ) + ( sel ? '-' + ( sel.name || sel.id ).toLowerCase().replace( /[^a-z0-9]+/g, '-' ) : '' ) + '.hexabuilder.json';
+		const a = document.createElement( 'a' );
+		a.href = URL.createObjectURL( blob );
+		a.download = name;
+		document.body.appendChild( a );
+		a.click();
+		setTimeout( () => {
+			URL.revokeObjectURL( a.href );
+			a.remove();
+		}, 500 );
+	},
+	importJson( text ) {
+		let data;
+		try {
+			data = JSON.parse( text );
+		} catch ( e ) {
+			set( { error: t( 'import_invalid' ) } );
+			return 0;
+		}
+		const list = Array.isArray( data ) ? data : data && Array.isArray( data.root ) ? data.root : data && data.type ? [ data ] : null;
+		const nodes = ( list || [] ).map( ( n ) => cleanNode( n ) ).filter( Boolean ).map( T.cloneWithNewIds );
+		if ( ! nodes.length ) {
+			set( { error: t( 'import_invalid' ) } );
+			return 0;
+		}
+		return get().insertNodes( nodes, t( 'h_imported' ) + ' · ' + nodes.length, false );
+	},
+	/** Insert already cleaned nodes at the top level: after the section holding the selection, or at the end. */
+	insertNodes( list, label, afterSelection = true ) {
+		const s = get();
+		const nodes = list.map( ( n ) => cleanNode( n ) ).filter( Boolean ).map( T.cloneWithNewIds );
+		if ( ! nodes.length ) return 0;
+		const max = ( cfg.limits && cfg.limits.depth ) || 8;
+		if ( nodes.some( ( n ) => height( n ) > max ) ) {
+			set( { error: t( 'paste_too_deep' ) } );
+			return 0;
+		}
+		let at = s.tree.length;
+		if ( afterSelection && s.selectedId ) {
+			const i = s.tree.findIndex( ( n ) => n.id === s.selectedId || T.containsId( n, s.selectedId ) );
+			if ( i > -1 ) at = i + 1;
+		}
+		let next = s.tree;
+		nodes.forEach( ( n, k ) => {
+			next = T.insertAt( next, null, at + k, n );
+		} );
+		get().commit( next, null, label );
+		set( { selectedId: nodes[ 0 ].id, followTick: ( get().followTick || 0 ) + 1 } );
+		return nodes.length;
 	},
 
 	// --- global design tokens ---------------------------------------------------------

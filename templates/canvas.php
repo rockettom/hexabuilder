@@ -7,6 +7,23 @@
  */
 
 defined( 'ABSPATH' ) || exit;
+
+// The content is rendered BEFORE wp_head(), like WordPress's own template-canvas.php, so that scripts,
+// script modules and styles registered while rendering (e.g. by blocks or shortcodes in the page) are
+// printed in the head / import map.
+ob_start();
+while ( have_posts() ) {
+	the_post();
+	$hxb_has_main = false !== stripos( (string) get_post_field( 'post_content' ), '<main' );
+	if ( ! $hxb_has_main ) {
+		echo '<main class="hxb-canvas__main">';
+	}
+	the_content();
+	if ( ! $hxb_has_main ) {
+		echo '</main>';
+	}
+}
+$hxb_content = (string) ob_get_clean();
 ?><!DOCTYPE html>
 <html <?php language_attributes(); ?>>
 <head>
@@ -20,10 +37,7 @@ defined( 'ABSPATH' ) || exit;
 <body <?php body_class( 'hxb-canvas' ); ?>>
 <?php
 wp_body_open();
-while ( have_posts() ) {
-	the_post();
-	the_content();
-}
+echo $hxb_content; // phpcs:ignore WordPress.Security.EscapeOutput -- post content.
 wp_footer();
 ?>
 </body>

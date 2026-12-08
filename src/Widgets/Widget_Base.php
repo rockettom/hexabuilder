@@ -100,6 +100,10 @@ abstract class Widget_Base {
 				case 'url':
 					$clean[ $key ] = esc_url_raw( $value );
 					break;
+				case 'image':
+					$id            = absint( $value );
+					$clean[ $key ] = $id > 0 ? (string) $id : '';
+					break;
 				case 'select':
 					$options       = array_keys( (array) ( $field['options'] ?? array() ) );
 					$clean[ $key ] = in_array( $value, array_map( 'strval', $options ), true ) ? $value : (string) ( $field['default'] ?? '' );

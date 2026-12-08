@@ -77,6 +77,14 @@ final class Settings_Screen {
 		?>
 		<div class="wrap">
 			<h1><?php esc_html_e( 'HexaBuilder - Settings', 'hexabuilder' ); ?></h1>
+			<?php
+			// Not under Settings in the menu, so WordPress does not show these messages by itself.
+			// options.php stores "Settings saved." or our correction messages; show them all.
+			if ( isset( $_GET['settings-updated'] ) && ! get_settings_errors() ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
+				add_settings_error( 'hexa_settings', 'hexa_settings_saved', __( 'Settings saved.', 'hexabuilder' ), 'success' );
+			}
+			settings_errors();
+			?>
 
 			<?php if ( null !== $rebuilt ) : ?>
 				<div class="notice notice-success is-dismissible"><p>

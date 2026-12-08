@@ -6,6 +6,6 @@
 .hxb-btn--l:not(.hxb-btn--theme){font-size:1.125rem;padding:.85em 1.8em}
 .hxb-btn--primary{background:var(--hxb-color-primary,#2563eb);color:#fff}
 .hxb-btn--secondary{background:var(--hxb-color-secondary,#0f172a);color:#fff}
-.hxb-btn--outline{background:transparent;border-color:currentColor;color:var(--hxb-color-primary,#2563eb)}
+.hxb-btn.hxb-btn--outline{background:transparent;border-color:currentColor;color:var(--hxb-color-primary,#2563eb)}
 .hxb-btn--theme.hxb-btn--s{font-size:.875em}
 .hxb-btn--theme.hxb-btn--l{font-size:1.125em}

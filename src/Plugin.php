@@ -28,6 +28,11 @@ final class Plugin {
 		}
 		self::$booted = true;
 
+		// An update copied over FTP or by a deployment tool does not run the activation hook: keep the stored version current.
+		if ( get_option( 'hexa_version' ) !== HEXA_VERSION ) {
+			update_option( 'hexa_version', HEXA_VERSION );
+		}
+
 		add_action( 'init', array( Registry::class, 'init' ), 5 );
 
 		Feature_Gate::init();

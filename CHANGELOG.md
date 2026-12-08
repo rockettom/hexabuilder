@@ -2,6 +2,49 @@
 
 The latest releases are listed in readme.txt. Full history:
 
+## 1.6.1
+
+* Fix: "Full width" pages in block themes (Twenty Twenty-Two to Twenty Twenty-Five) loaded the theme's scripts in the wrong order, so the mobile menu and other interactive blocks did not work. "Canvas" pages are built the same safe way.
+* Fix: the Settings screen now confirms the save and tells you which values were out of range and corrected.
+* Fix: uninstalling with "Delete data" now also removes the remaining internal options.
+* Breadcrumbs: an item without a title is shown as "(no title)" instead of an empty link.
+* Stylesheet folders get an empty index.php, and the stored plugin version is updated after an update copied without activation.
+
+## 1.6.0
+
+* New widgets: Breadcrumbs (home, parent pages or the post's category, current page; optional BreadcrumbList structured data from the real links) and Table of contents (built on the server from the headings of the page when it is viewed; headings get anchors automatically; no script).
+* Developers: filters hexa_builder_post_types, hexa_used_widgets, hexa_css_stamp, hexa_widget_data and actions hexa_enqueue / hexa_enqueue_post; Frontend::enqueue_for() and Frontend::view_html() for other builder posts.
+
+## 1.5.1
+
+* Fix: an element hidden by a script (e.g. the other panel of a switch) stays hidden even when it has a flex or grid layout.
+* Developers: new filters hexa_node_html (final HTML of an element when the layout is saved), hexa_view_html (page HTML on each view), hexa_tree_css (extra CSS for the editor preview, REST route hexa/v1/preview-css) and more field types for extension settings in the editor.
+
+## 1.5.0
+
+* New widgets: Star rating (e.g. 4.5 / 5, SVG, no script), Icon (with optional link and circle or square background), Map (OpenStreetMap or Google Maps; the map loads only after the visitor clicks "Show map").
+* New: copy the style of an element (advanced settings, all devices) and paste it onto another - also on another page.
+* New: export the whole page or the selected element as a JSON file and import such a file into any page (re-validated like a paste).
+* New: repeater items can hold an image.
+* Developers: new filters hexa_node_extra, hexa_node_classes, hexa_page_css and hexa_editor_config.
+
+## 1.4.4
+
+* Fix: "Outline" buttons showed no border (a general button rule overrode the border colour).
+
+## 1.4.3
+
+* Changed: plugin author is now HexaApp (https://hexaapp.org, support@hexaapp.org).
+
+## 1.4.2
+
+* Changed: each page now loads a single stylesheet (base styles, design tokens, the widgets it uses and its layout) instead of one file per widget - fewer render-blocking requests.
+* Fix: the Canvas template wraps the page in a <main> landmark (unless the page already has one), for screen readers.
+
+## 1.4.1
+
+* Fix: page and design-token stylesheets are now loaded over https on sites whose WordPress address is saved as http:// but which are viewed over https:// (browsers blocked them as mixed content, so the page lost its layout). Background images are written without a fixed scheme for the same reason.
+
 ## 1.4.0
 
 * New widgets: Video (YouTube, Vimeo or a media library file; the YouTube/Vimeo player loads only after a click), Gallery (columns per device, lightbox), Social icons, Shortcode (output of other plugins, e.g. contact forms).
