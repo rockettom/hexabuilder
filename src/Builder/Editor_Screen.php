@@ -101,7 +101,10 @@ final class Editor_Screen {
 		wp_print_media_templates();
 	}
 	?>
-	<script type="application/json" id="hxb-config"><?php echo $json; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON with HEX flags. ?></script>
+	<?php
+	// Editor settings as a JSON data block (encoded with the HEX flags, so it cannot close the tag).
+	wp_print_inline_script_tag( $json, array( 'type' => 'application/json', 'id' => 'hxb-config' ) );
+	?>
 	<?php wp_print_scripts( 'hexa-editor' ); ?>
 </body>
 </html>

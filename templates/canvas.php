@@ -14,16 +14,16 @@ defined( 'ABSPATH' ) || exit;
 ob_start();
 while ( have_posts() ) {
 	the_post();
-	$hxb_has_main = false !== stripos( (string) get_post_field( 'post_content' ), '<main' );
-	if ( ! $hxb_has_main ) {
+	$hexabuilder_has_main = false !== stripos( (string) get_post_field( 'post_content' ), '<main' );
+	if ( ! $hexabuilder_has_main ) {
 		echo '<main class="hxb-canvas__main">';
 	}
 	the_content();
-	if ( ! $hxb_has_main ) {
+	if ( ! $hexabuilder_has_main ) {
 		echo '</main>';
 	}
 }
-$hxb_content = (string) ob_get_clean();
+$hexabuilder_content = (string) ob_get_clean();
 ?><!DOCTYPE html>
 <html <?php language_attributes(); ?>>
 <head>
@@ -37,7 +37,7 @@ $hxb_content = (string) ob_get_clean();
 <body <?php body_class( 'hxb-canvas' ); ?>>
 <?php
 wp_body_open();
-echo $hxb_content; // phpcs:ignore WordPress.Security.EscapeOutput -- post content.
+echo $hexabuilder_content; // phpcs:ignore WordPress.Security.EscapeOutput -- post content.
 wp_footer();
 ?>
 </body>

@@ -2,6 +2,12 @@
 
 The latest releases are listed in readme.txt. Full history:
 
+## 1.6.2
+
+* Dev: the editor settings block and the breadcrumbs structured data are printed with wp_print_inline_script_tag() / wp_get_inline_script_tag() instead of hand-written script tags.
+* Template variables use the plugin prefix (hexabuilder_).
+* Plugin URI now points to the plugin page (hexaapp.org/hexabuilder/), different from the author URI.
+
 ## 1.6.1
 
 * Fix: "Full width" pages in block themes (Twenty Twenty-Two to Twenty Twenty-Five) loaded the theme's scripts in the wrong order, so the mobile menu and other interactive blocks did not work. "Canvas" pages are built the same safe way.

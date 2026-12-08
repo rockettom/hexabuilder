@@ -136,14 +136,14 @@ final class Breadcrumbs extends Widget_Base {
 					'item'     => esc_url_raw( $c[1] ),
 				);
 			}
-			$json = '<script type="application/ld+json">' . wp_json_encode(
+			$json = wp_get_inline_script_tag( (string) wp_json_encode(
 				array(
 					'@context'        => 'https://schema.org',
 					'@type'           => 'BreadcrumbList',
 					'itemListElement' => $list,
 				),
 				JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG
-			) . '</script>';
+			), array( 'type' => 'application/ld+json' ) );
 		}
 		return '<nav class="' . esc_attr( $this->classes( 'hxb-w', 'hxb-crumbs', $class ) ) . '" aria-label="' . esc_attr__( 'Breadcrumbs', 'hexabuilder' ) . '"><ol class="hxb-crumbs__list">' . $items . '</ol>' . $json . '</nav>';
 	}

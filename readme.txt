@@ -4,7 +4,7 @@ Tags: page builder, layout, containers, flexbox, grid
 Requires at least: 7.0
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.6.1
+Stable tag: 1.6.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -87,6 +87,11 @@ No other external services are used.
 2. The Widgets screen.
 
 == Changelog ==
+= 1.6.2 =
+* Dev: the editor settings block and the breadcrumbs structured data are printed with wp_print_inline_script_tag() / wp_get_inline_script_tag() instead of hand-written script tags.
+* Template variables use the plugin prefix (hexabuilder_).
+* Plugin URI now points to the plugin page, different from the author URI.
+
 = 1.6.1 =
 * Fix: "Full width" pages in block themes (Twenty Twenty-Two to Twenty Twenty-Five) loaded the theme's scripts in the wrong order, so the mobile menu and other interactive blocks did not work. "Canvas" pages are built the same safe way.
 * Fix: the Settings screen now confirms the save and tells you which values were out of range and corrected.
