@@ -1,0 +1,62 @@
+# Publishes the Free plugin as a GitHub release whenever a new version lands on main.
+# Each release carries two copies of the same ZIP:
+#   hexabuilder.zip            – stable name, used by hexaapp.org:
+#                                https://github.com/rockettom/hexabuilder/releases/latest/download/hexabuilder.zip
+#   hexabuilder-<version>.zip  – versioned copy.
+# If the tag v<version> already exists nothing happens, so ordinary commits without a version bump are skipped.
+name: Release Free
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-free
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read version
+        id: v
+        run: |
+          if [ -d freemius ]; then echo "PRO code found on main – refusing to publish." >&2; exit 1; fi
+          version=$(sed -nE 's/^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*([^[:space:]]+).*/\1/p' hexabuilder.php | head -n1)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Release v$version already exists – nothing to do."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Build ZIP
+        if: steps.v.outputs.exists == 'false'
+        run: |
+          mkdir -p "$RUNNER_TEMP/dist"
+          python3 tools/build-zip.py "$RUNNER_TEMP/dist"
+          cp "$RUNNER_TEMP/dist/hexabuilder-${{ steps.v.outputs.version }}.zip" "$RUNNER_TEMP/dist/hexabuilder.zip"
+
+      - name: Publish release
+        if: steps.v.outputs.exists == 'false'
+        run: |
+          v="${{ steps.v.outputs.version }}"
+          gh release create "v$v" \
+            "$RUNNER_TEMP/dist/hexabuilder.zip" \
+            "$RUNNER_TEMP/dist/hexabuilder-$v.zip" \
+            --target "$GITHUB_SHA" \
+            --title "HexaBuilder $v (Free)" \
+            --notes "Free version $v. Download **hexabuilder.zip** and install it in WordPress under Plugins › Add New › Upload Plugin. Requires WordPress 7.0+ and PHP 8.3+." \
+            --latest
+        env:
+          GH_TOKEN: ${{ github.token }}
