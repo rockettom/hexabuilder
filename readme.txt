@@ -4,7 +4,7 @@ Tags: page builder, layout, containers, flexbox, grid
 Requires at least: 7.0
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.7.1
+Stable tag: 1.7.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -88,6 +88,9 @@ No other external services are used.
 2. The Widgets screen.
 
 == Changelog ==
+= 1.7.2 =
+* Fix: the viewport meta tag is no longer printed twice on block themes (the check added in the previous version did not detect core's tag).
+
 = 1.7.1 =
 * Fix: on block themes (e.g. Twenty Twenty-Five) the Canvas template printed the page title and the viewport meta tag twice; the Wide template printed the viewport tag twice.
 

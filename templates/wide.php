@@ -27,7 +27,7 @@ if ( Theme_Bridge::is_block_theme() ) {
 <html <?php language_attributes(); ?>>
 <head>
 	<meta charset="<?php bloginfo( 'charset' ); ?>">
-	<?php if ( ! has_action( 'wp_head', '_block_template_viewport_meta_tag' ) ) : // Block themes print it in wp_head(). ?>
+	<?php if ( false === has_action( 'wp_head', '_block_template_viewport_meta_tag' ) ) : // Block themes print it in wp_head() (priority 0, so compare with false). ?>
 		<meta name="viewport" content="width=device-width, initial-scale=1">
 	<?php endif; ?>
 	<?php wp_head(); ?>

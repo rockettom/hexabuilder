@@ -2,6 +2,10 @@
 
 The latest releases are listed in readme.txt. Full history:
 
+## 1.7.2
+
+* Fix: the viewport meta tag is no longer printed twice on block themes (the check added in the previous version did not detect core's tag).
+
 ## 1.7.1
 
 * Fix: on block themes (e.g. Twenty Twenty-Five) the Canvas template printed the page title and the viewport meta tag twice; the Wide template printed the viewport tag twice.
