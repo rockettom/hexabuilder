@@ -2,6 +2,10 @@
 
 The latest releases are listed in readme.txt. Full history:
 
+## 1.7.1
+
+* Fix: on block themes (e.g. Twenty Twenty-Five) the Canvas template printed the page title and the viewport meta tag twice; the Wide template printed the viewport tag twice.
+
 ## 1.7.0
 
 * New: icon picker with search and more than 2,000 icons (Lucide, ISC licence) in the Icon, Icon list, Icon box and Timeline widgets. Only the icons used on a page are added to it, as inline SVG; nothing is loaded from external servers. Existing icons and pages keep working.

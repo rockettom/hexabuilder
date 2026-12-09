@@ -4,7 +4,7 @@ Tags: page builder, layout, containers, flexbox, grid
 Requires at least: 7.0
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.7.0
+Stable tag: 1.7.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -88,8 +88,11 @@ No other external services are used.
 2. The Widgets screen.
 
 == Changelog ==
+= 1.7.1 =
+* Fix: on block themes (e.g. Twenty Twenty-Five) the Canvas template printed the page title and the viewport meta tag twice; the Wide template printed the viewport tag twice.
+
 = 1.7.0 =
-* New: icon picker with search and more than 2,000 icons (Lucide, ISC licence) in the Icon, Icon list, Icon box and Timeline widgets. Only the icons used on a page are added to it, as inline SVG; nothing is loaded from external servers. Existing icons and pages keep working.
+* New: icon picker with search and more than 2,000 icons (Lucide, ISC licence) in the Icon and Icon list widgets. Only the icons used on a page are added to it, as inline SVG; nothing is loaded from external servers. Existing icons and pages keep working.
 
 = 1.6.3 =
 * Requirement: the minimum PHP version is now 8.3 (was 8.2). On older PHP the plugin shows a notice and does not load.

@@ -28,8 +28,15 @@ $hexabuilder_content = (string) ob_get_clean();
 <html <?php language_attributes(); ?>>
 <head>
 	<meta charset="<?php bloginfo( 'charset' ); ?>">
-	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<?php if ( ! current_theme_supports( 'title-tag' ) ) : ?>
+	<?php if ( ! has_action( 'wp_head', '_block_template_viewport_meta_tag' ) ) : // Block themes print it in wp_head(). ?>
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+	<?php endif; ?>
+	<?php
+	// Print our own <title> only when WordPress will not: classic themes without title-tag support. Block themes
+	// do not declare that support, but core's template loader hooks _block_template_render_title_tag() to wp_head
+	// even though this file replaces its template, so that hook must be checked too.
+	if ( ! current_theme_supports( 'title-tag' ) && ! has_action( 'wp_head', '_block_template_render_title_tag' ) ) :
+		?>
 		<title><?php echo esc_html( wp_get_document_title() ); ?></title>
 	<?php endif; ?>
 	<?php wp_head(); ?>
