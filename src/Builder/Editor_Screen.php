@@ -148,8 +148,9 @@ final class Editor_Screen {
 				'fields'  => $widget->fields(),
 			);
 			$assets = $widget->assets();
-			if ( ! empty( $assets['css'] ) ) {
-				$css[] = HEXA_URL . 'assets/widgets/' . $assets['css'];
+			$url    = ! empty( $assets['css'] ) && str_ends_with( (string) $assets['css'], '.css' ) ? $widget->asset_url( (string) $assets['css'] ) : '';
+			if ( '' !== $url ) {
+				$css[] = $url;
 			}
 		}
 

@@ -49,8 +49,11 @@ final class Css_Writer {
 		foreach ( Storage::used_widgets( $post_id ) as $widget_id ) {
 			$widget = Registry::get( (string) $widget_id );
 			$assets = $widget ? $widget->assets() : array();
-			if ( ! empty( $assets['css'] ) && 1 === preg_match( '/^[A-Za-z0-9_.-]+\.css$/', $assets['css'] ) ) {
-				$parts[] = $read( HEXA_DIR . 'assets/widgets/' . $assets['css'] );
+			if ( $widget && ! empty( $assets['css'] ) && str_ends_with( (string) $assets['css'], '.css' ) ) {
+				$file = $widget->asset_path( (string) $assets['css'] );
+				if ( '' !== $file ) {
+					$parts[] = $read( $file );
+				}
 			}
 		}
 		$parts[] = trim( $page_css );

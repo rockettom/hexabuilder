@@ -61,12 +61,13 @@ final class Frontend {
 		foreach ( Storage::used_widgets( $post_id ) as $widget_id ) {
 			$widget = Registry::get( (string) $widget_id );
 			$assets = $widget ? $widget->assets() : array();
-			if ( ! empty( $assets['js'] ) && 1 === preg_match( '/^[A-Za-z0-9_.-]+\.js$/', $assets['js'] ) ) {
+			$src    = ( $widget && ! empty( $assets['js'] ) && str_ends_with( (string) $assets['js'], '.js' ) ) ? $widget->asset_url( (string) $assets['js'] ) : '';
+			if ( '' !== $src ) {
 				wp_enqueue_script(
 					'hxb-w-' . sanitize_key( str_replace( '/', '-', (string) $widget_id ) ),
-					HEXA_URL . 'assets/widgets/' . $assets['js'],
+					$src,
 					array(),
-					HEXA_VERSION,
+					$widget->asset_version(),
 					array( 'in_footer' => true, 'strategy' => 'defer' )
 				);
 			}

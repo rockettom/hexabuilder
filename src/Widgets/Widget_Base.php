@@ -55,6 +55,39 @@ abstract class Widget_Base {
 	}
 
 	/**
+	 * Folder and URL the file names of assets() are relative to. Widgets of other plugins
+	 * (HexaAddOns, third parties) override this to point at their own folder.
+	 *
+	 * @return array{dir:string,url:string} Both end with a slash.
+	 */
+	public function asset_base(): array {
+		return array(
+			'dir' => HEXA_DIR . 'assets/widgets/',
+			'url' => HEXA_URL . 'assets/widgets/',
+		);
+	}
+
+	/** Version string added to the URLs of the widget's scripts (cache busting). */
+	public function asset_version(): string {
+		return HEXA_VERSION;
+	}
+
+	/** Full path of an asset file named by assets() (empty when the name is not a plain file name). */
+	final public function asset_path( string $file ): string {
+		return self::asset_name_ok( $file ) ? trailingslashit( (string) ( $this->asset_base()['dir'] ?? '' ) ) . $file : '';
+	}
+
+	/** URL of an asset file named by assets() (empty when the name is not a plain file name). */
+	final public function asset_url( string $file ): string {
+		return self::asset_name_ok( $file ) ? trailingslashit( (string) ( $this->asset_base()['url'] ?? '' ) ) . $file : '';
+	}
+
+	/** Asset names are plain file names (no folders, no "..") ending in .css or .js. */
+	private static function asset_name_ok( string $file ): bool {
+		return 1 === preg_match( '/^[A-Za-z0-9_][A-Za-z0-9_.-]*\.(css|js)$/', $file );
+	}
+
+	/**
 	 * Sanitize untrusted data according to fields().
 	 *
 	 * @param array<string,mixed> $data Raw data.

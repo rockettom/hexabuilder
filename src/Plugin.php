@@ -53,5 +53,10 @@ final class Plugin {
 			\HexaBuilder\Admin\Upgrade::init();
 			Editor_Screen::init();
 		}
+
+		/**
+		 * HexaBuilder is loaded: add-ons hook in here (check HEXA_API_VERSION first).
+		 */
+		do_action( 'hexa_loaded' );
 	}
 }

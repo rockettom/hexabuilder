@@ -62,6 +62,18 @@ final class Widgets_Screen {
 		exit;
 	}
 
+	/** Heading of a widget pack on this screen. */
+	public static function pack_label( string $pack ): string {
+		$label = 'free' === $pack ? __( 'Free widgets', 'hexabuilder' ) : ( 'essentials' === $pack ? 'Essentials' : ucfirst( str_replace( array( '-', '_' ), ' ', $pack ) ) );
+		/**
+		 * Filter the heading of a widget pack (add-ons name their packs here).
+		 *
+		 * @param string $label Heading.
+		 * @param string $pack  Pack slug.
+		 */
+		return (string) apply_filters( 'hexa_pack_label', $label, $pack );
+	}
+
 	public static function render(): void {
 		if ( ! current_user_can( Menu::CAP ) ) {
 			return;
@@ -84,7 +96,7 @@ final class Widgets_Screen {
 				<input type="hidden" name="action" value="hexa_save_widgets">
 				<?php wp_nonce_field( 'hexa_save_widgets' ); ?>
 				<?php foreach ( $groups as $pack => $widgets ) : ?>
-					<h2><?php echo 'free' === $pack ? esc_html__( 'Free widgets', 'hexabuilder' ) : esc_html( ucfirst( (string) $pack ) ); ?></h2>
+					<h2><?php echo esc_html( self::pack_label( (string) $pack ) ); ?></h2>
 					<table class="widefat striped" style="max-width:640px">
 						<tbody>
 						<?php foreach ( $widgets as $widget ) : ?>

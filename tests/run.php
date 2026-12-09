@@ -315,6 +315,30 @@ check( 'gate: pack not in plan may not edit', ! $can( new Fake_Provider( true, $
 check( 'gate: free may not edit premium', ! $can( new Fake_Provider( false, null ) ) );
 check( 'gate: unknown feature denied', ! Feature_Gate::can( 'something' ) );
 
+// Add-on packs (API 1): licensed by the add-on through hexa_can_edit_pack, never by HexaBuilder's licence.
+Feature_Gate::set_provider( new Fake_Provider( true, $NOW + $D, array( 'essentials', 'forms' ) ) );
+check( 'addon gate: add-on pack locked without an answer', ! Feature_Gate::can_edit_pack( 'forms', $NOW ) );
+$GLOBALS['t_filters']['hexa_can_edit_pack'] = array( static fn( $can, $pack ) => 'forms' === $pack ? true : $can );
+check( 'addon gate: add-on unlocks its own pack', Feature_Gate::can_edit_pack( 'forms', $NOW ) );
+check( 'addon gate: other add-on packs stay locked', ! Feature_Gate::can_edit_pack( 'woo', $NOW ) );
+$GLOBALS['t_filters']['hexa_can_edit_pack'] = array( static fn() => 1 );
+check( 'addon gate: only true counts', ! Feature_Gate::can_edit_pack( 'forms', $NOW ) );
+$GLOBALS['t_filters']['hexa_can_edit_pack'] = array( static fn() => true );
+Feature_Gate::set_provider( new Fake_Provider( false, null ) );
+check( 'addon gate: filter cannot unlock essentials', ! Feature_Gate::can_edit_pack( 'essentials', $NOW ) );
+$GLOBALS['t_filters']['hexa_can_edit_pack'] = array();
+if ( ! function_exists( 'trailingslashit' ) ) { function trailingslashit( $s ) { return rtrim( (string) $s, '/\\' ) . '/'; } }
+$aw = new class() extends Widget_Base {
+	public function id(): string { return 'test/addon'; }
+	public function title(): string { return 'Addon'; }
+	public function fields(): array { return array(); }
+	public function render( array $data, string $class ): string { return ''; }
+	public function asset_base(): array { return array( 'dir' => '/x/addon/assets', 'url' => 'https://e.x/addon/assets/' ); }
+};
+check( 'assets: add-on base dir', '/x/addon/assets/form.css' === $aw->asset_path( 'form.css' ) );
+check( 'assets: add-on base url', 'https://e.x/addon/assets/form.js' === $aw->asset_url( 'form.js' ) );
+check( 'assets: no folders or traversal', '' === $aw->asset_path( '../secret.css' ) && '' === $aw->asset_url( 'a/b.js' ) && '' === $aw->asset_path( '.htaccess' ) );
+
 // PRO build only: licence guard and Essentials widgets.
 if ( is_file( __DIR__ . '/../src/Licensing/License_Guard.php' ) ) {
 	require __DIR__ . '/pro_tests.inc.php';

@@ -19,6 +19,9 @@ final class Feature_Gate {
 
 	public const GRACE_DAYS = 14;
 
+	/** Packs sold with the HexaBuilder PRO licence. Any other pack belongs to an add-on plugin. */
+	public const BUILTIN_PACKS = array( 'essentials' );
+
 	private static ?Provider $provider = null;
 
 	/** @var array<string,mixed>|null */
@@ -105,7 +108,13 @@ final class Feature_Gate {
 
 	/** Whether the plan includes a pack (regardless of the licence state). */
 	public static function owns_pack( string $pack ): bool {
-		return 'free' === $pack || in_array( $pack, self::status()['packs'], true );
+		if ( 'free' === $pack ) {
+			return true;
+		}
+		if ( ! in_array( $pack, self::BUILTIN_PACKS, true ) ) {
+			return self::addon_can_edit( $pack );
+		}
+		return in_array( $pack, self::status()['packs'], true );
 	}
 
 	/**
@@ -116,8 +125,26 @@ final class Feature_Gate {
 		if ( 'free' === $pack ) {
 			return true;
 		}
+		if ( ! in_array( $pack, self::BUILTIN_PACKS, true ) ) {
+			return self::addon_can_edit( $pack );
+		}
 		$status = self::status( $now );
 		return in_array( $status['state'], array( 'active', 'grace' ), true ) && in_array( $pack, $status['packs'], true );
+	}
+
+	/**
+	 * Widgets of an add-on pack (HexaAddOns or a third-party plugin) are licensed by that add-on.
+	 * Without an answer they stay locked: they still render and can be removed, never edited.
+	 * The filter is not asked about HexaBuilder's own packs, so it cannot unlock them.
+	 */
+	private static function addon_can_edit( string $pack ): bool {
+		/**
+		 * Whether widgets of an add-on pack may be added or changed.
+		 *
+		 * @param bool   $can  Default false.
+		 * @param string $pack Pack slug returned by the widgets' pack().
+		 */
+		return true === apply_filters( 'hexa_can_edit_pack', false, $pack );
 	}
 
 	/** Generic feature check: "pack:<slug>". Unknown features are denied. */

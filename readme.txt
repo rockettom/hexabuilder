@@ -4,7 +4,7 @@ Tags: page builder, layout, containers, flexbox, grid
 Requires at least: 7.0
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.7.2
+Stable tag: 1.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -88,6 +88,9 @@ No other external services are used.
 2. The Widgets screen.
 
 == Changelog ==
+= 1.8.0 =
+* New for add-on developers (extension API 1): widgets from other plugins can ship their own CSS and JS (Widget_Base::asset_base()), add-ons license their own widget packs (filter hexa_can_edit_pack), name them on the Widgets screen (filter hexa_pack_label) and hook in on the hexa_loaded action after checking HEXA_API_VERSION. Nothing changes for existing pages.
+
 = 1.7.2 =
 * Fix: the viewport meta tag is no longer printed twice on block themes (the check added in the previous version did not detect core's tag).
 
