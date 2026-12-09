@@ -3,7 +3,7 @@
  * Plugin Name:       HexaBuilder
  * Plugin URI:        https://hexaapp.org/hexabuilder/
  * Description:       A fast, container-based page builder for WordPress. Clean HTML, static CSS files, no lock-in of your content.
- * Version:           1.6.2
+ * Version:           1.6.3
  * Requires at least: 7.0
  * Requires PHP:      8.3
  * Author:            HexaApp
@@ -45,7 +45,7 @@ if ( defined( 'HEXA_VERSION' ) ) {
 	return;
 }
 
-define( 'HEXA_VERSION', '1.6.2' );
+define( 'HEXA_VERSION', '1.6.3' );
 define( 'HEXA_FILE', __FILE__ );
 define( 'HEXA_DIR', plugin_dir_path( __FILE__ ) );
 define( 'HEXA_URL', plugin_dir_url( __FILE__ ) );

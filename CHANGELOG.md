@@ -2,6 +2,10 @@
 
 The latest releases are listed in readme.txt. Full history:
 
+## 1.6.3
+
+* Requirement: the minimum PHP version is now 8.3 (was 8.2). On older PHP the plugin shows a notice and does not load.
+
 ## 1.6.2
 
 * Dev: the editor settings block and the breadcrumbs structured data are printed with wp_print_inline_script_tag() / wp_get_inline_script_tag() instead of hand-written script tags.

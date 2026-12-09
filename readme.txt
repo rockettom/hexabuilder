@@ -4,7 +4,7 @@ Tags: page builder, layout, containers, flexbox, grid
 Requires at least: 7.0
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.6.2
+Stable tag: 1.6.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -87,6 +87,9 @@ No other external services are used.
 2. The Widgets screen.
 
 == Changelog ==
+= 1.6.3 =
+* Requirement: the minimum PHP version is now 8.3 (was 8.2). On older PHP the plugin shows a notice and does not load.
+
 = 1.6.2 =
 * Dev: the editor settings block and the breadcrumbs structured data are printed with wp_print_inline_script_tag() / wp_get_inline_script_tag() instead of hand-written script tags.
 * Template variables use the plugin prefix (hexabuilder_).
