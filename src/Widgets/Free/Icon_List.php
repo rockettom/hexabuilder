@@ -34,16 +34,16 @@ final class Icon_List extends Widget_Base {
 				'item_fields' => array(
 					'text' => array( 'type' => 'text', 'label' => __( 'Text', 'hexabuilder' ), 'default' => '' ),
 					'icon' => array(
-						'type'    => 'select',
-						'label'   => __( 'Icon of this item', 'hexabuilder' ),
-						'default' => '',
-						'options' => array( '' => __( 'Default icon', 'hexabuilder' ) ) + Icons::options(),
+						'type'        => 'icon',
+						'label'       => __( 'Icon of this item', 'hexabuilder' ),
+						'default'     => '',
+						'empty_label' => __( 'Default icon', 'hexabuilder' ),
 						'show_if' => array( 'same_icon' => false ),
 					),
 				),
 			),
 			'same_icon' => array( 'type' => 'checkbox', 'label' => __( 'Use the same icon for all items', 'hexabuilder' ), 'default' => true ),
-			'icon'      => array( 'type' => 'select', 'label' => __( 'Icon (default for all items)', 'hexabuilder' ), 'default' => 'check', 'options' => Icons::options() ),
+			'icon'      => array( 'type' => 'icon', 'label' => __( 'Icon (default for all items)', 'hexabuilder' ), 'default' => 'check' ),
 		);
 	}
 

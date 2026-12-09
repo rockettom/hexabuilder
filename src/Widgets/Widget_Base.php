@@ -108,6 +108,14 @@ abstract class Widget_Base {
 					$options       = array_keys( (array) ( $field['options'] ?? array() ) );
 					$clean[ $key ] = in_array( $value, array_map( 'strval', $options ), true ) ? $value : (string) ( $field['default'] ?? '' );
 					break;
+				case 'icon':
+					// A known icon key; an empty value only where the field offers "no icon" (empty_label).
+					if ( Icons::has( $value ) ) {
+						$clean[ $key ] = $value;
+					} else {
+						$clean[ $key ] = isset( $field['empty_label'] ) ? '' : (string) ( $field['default'] ?? '' );
+					}
+					break;
 				default:
 					$clean[ $key ] = sanitize_text_field( $value );
 			}

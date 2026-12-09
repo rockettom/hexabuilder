@@ -1690,3 +1690,32 @@ msgstr[0] "Przebudowano CSS dla %d wpisu."
 msgstr[1] "Przebudowano CSS dla %d wpisów."
 msgstr[2] "Przebudowano CSS dla %d wpisów."
 
+#: src/Builder/Editor_Screen.php
+msgid "Choose icon"
+msgstr "Wybierz ikonę"
+
+#: src/Builder/Editor_Screen.php
+msgid "Search icons (English names, e.g. cart, phone, arrow)"
+msgstr "Szukaj ikon (nazwy angielskie, np. cart, phone, arrow)"
+
+#: src/Builder/Editor_Screen.php
+msgid "Basic"
+msgstr "Podstawowe"
+
+#: src/Builder/Editor_Screen.php
+msgid "All icons (Lucide)"
+msgstr "Wszystkie ikony (Lucide)"
+
+#. translators: %d: number of icons found
+#: src/Builder/Editor_Screen.php
+#, php-format
+msgid "Found: %d"
+msgstr "Znaleziono: %d"
+
+#: src/Builder/Editor_Screen.php
+msgid "Type more letters to narrow down the list."
+msgstr "Wpisz więcej liter, aby zawęzić listę."
+
+#: src/Builder/Editor_Screen.php
+msgid "No icons found."
+msgstr "Nie znaleziono ikon."

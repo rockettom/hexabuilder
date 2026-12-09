@@ -23,7 +23,7 @@ final class Icon extends Widget_Base {
 
 	public function fields(): array {
 		return array(
-			'icon'  => array( 'type' => 'select', 'label' => __( 'Icon', 'hexabuilder' ), 'default' => 'star', 'options' => Icons::options() ),
+			'icon'  => array( 'type' => 'icon', 'label' => __( 'Icon', 'hexabuilder' ), 'default' => 'star' ),
 			'size'  => array(
 				'type'    => 'select',
 				'label'   => __( 'Size', 'hexabuilder' ),

@@ -423,5 +423,20 @@ check( 'map: google needs an address', null === Map::urls( array( 'provider' => 
 $ro = array_keys( ( new Rating() )->fields()['value']['options'] );
 check( 'rating: options keep descending order in JS (non-integer keys)', '5.0' === $ro[0] && '0.0' === end( $ro ) && 11 === count( $ro ) );
 
+// --- Lucide icon set: field type "icon", rendering, old keys.
+use HexaBuilder\Widgets\Icons;
+use HexaBuilder\Widgets\Free\Icon as Icon_W;
+check( 'icons: built-in and Lucide keys known, unknown rejected', Icons::has( 'star' ) && Icons::has( 'lucide:shopping-cart' ) && ! Icons::has( 'lucide:nope' ) && ! Icons::has( 'shopping-cart' ) && ! Icons::has( 'lucide:../x' ) );
+$lsvg = Icons::svg( 'lucide:shopping-cart', 'a"b', 24 );
+check( 'icons: Lucide svg markup, class escaped, no script', str_starts_with( $lsvg, '<svg class="a&quot;b"' ) && str_contains( $lsvg, '<circle' ) && ! str_contains( $lsvg, '<script' ) );
+check( 'icons: stroke width validated', str_contains( Icons::svg( 'star', '', 40, '1.8' ), 'stroke-width="1.8"' ) && str_contains( Icons::svg( 'star', '', 40, '1" onload="x' ), 'stroke-width="2"' ) );
+$iw = new Icon_W();
+check( 'icon field: Lucide key kept, unknown falls back to default', 'lucide:phone' === $iw->sanitize( array( 'icon' => 'lucide:phone' ) )['icon'] && 'star' === $iw->sanitize( array( 'icon' => 'lucide:nope' ) )['icon'] );
+check( 'icon widget renders a Lucide icon', str_contains( $iw->render( $iw->sanitize( array( 'icon' => 'lucide:phone' ) ), '' ), '<svg' ) );
+if ( class_exists( 'HexaBuilder\\Widgets\\Pro\\Icon_Box' ) ) {
+	$ib = new \HexaBuilder\Widgets\Pro\Icon_Box();
+	check( 'icon box: old "none" value becomes empty, old keys still render', '' === $ib->sanitize( array( 'icon' => 'none' ) )['icon'] && str_contains( $ib->render( array( 'icon' => 'gift', 'title' => 'T' ), '' ), 'stroke-width="1.8"' ) && ! str_contains( $ib->render( array( 'icon' => '', 'title' => 'T' ), '' ), '<svg' ) );
+}
+
 echo "\nPassed: {$GLOBALS['t_pass']}  Failed: {$GLOBALS['t_fail']}\n";
 exit( $GLOBALS['t_fail'] ? 1 : 0 );

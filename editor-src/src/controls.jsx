@@ -360,6 +360,8 @@ export function RepeaterControl( { field, value, onChange, parentData } ) {
 						<Field key={ k } label={ f.label }>
 							{ f.type === 'select' ? (
 								<SelectInput value={ item[ k ] ?? f.default ?? '' } options={ Object.entries( f.options || {} ) } onChange={ ( v ) => setItem( i, k, v ) } />
+							) : f.type === 'icon' ? (
+								<IconControl value={ item[ k ] ?? f.default ?? '' } emptyLabel={ f.empty_label } onChange={ ( v ) => setItem( i, k, v ) } />
 							) : f.type === 'richtext' ? (
 								<RichTextControl compact value={ item[ k ] } onChange={ ( v ) => setItem( i, k, v ) } />
 							) : f.type === 'image' ? (
@@ -492,6 +494,106 @@ export function GalleryControl( { value, onChange } ) {
 				</ul>
 			) }
 			<button type="button" className="hxb-btn-ghost" onClick={ pick }>{ ids.length ? t( 'edit_gallery' ) : t( 'choose_images' ) }</button>
+		</div>
+	);
+}
+
+/* ---------- Icon picker (built-in set + bundled Lucide set, assets/icons/lucide.js) ---------- */
+
+const LUCIDE = 'lucide:';
+const lucideIcons = ( window.hexaIcons && window.hexaIcons.icons ) || {};
+const lucideNames = Object.keys( lucideIcons );
+
+/** Inner SVG markup of an icon key (bundled, trusted data) or ''. */
+export function iconMarkup( key ) {
+	if ( ! key ) return '';
+	if ( key.startsWith( LUCIDE ) ) {
+		const it = lucideIcons[ key.slice( LUCIDE.length ) ];
+		return it ? it[ 0 ] : '';
+	}
+	return ( cfg.icons && cfg.icons[ key ] ) || '';
+}
+
+export function IconSvg( { name, size = 20 } ) {
+	const inner = iconMarkup( name );
+	if ( ! inner ) return null;
+	return (
+		<svg viewBox="0 0 24 24" width={ size } height={ size } fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" dangerouslySetInnerHTML={ { __html: inner } } />
+	);
+}
+
+const iconLabel = ( key ) => ( key.startsWith( LUCIDE ) ? key.slice( LUCIDE.length ) : key ).replace( /-/g, ' ' );
+const MAX_RESULTS = 240;
+
+function searchIcons( query ) {
+	const q = query.trim().toLowerCase();
+	if ( ! q ) return lucideNames;
+	const words = q.split( /\s+/ );
+	const byName = [];
+	const byTag = [];
+	lucideNames.forEach( ( n ) => {
+		const tags = lucideIcons[ n ][ 1 ] || '';
+		if ( words.every( ( w ) => n.includes( w ) ) ) byName.push( n );
+		else if ( words.every( ( w ) => n.includes( w ) || tags.includes( w ) ) ) byTag.push( n );
+	} );
+	return byName.concat( byTag );
+}
+
+/** Field type "icon": a button showing the current icon, opening a searchable picker. */
+export function IconControl( { value, onChange, emptyLabel } ) {
+	const [ open, setOpen ] = useState( false );
+	const [ query, setQuery ] = useState( '' );
+	const builtin = Object.keys( cfg.icons || {} );
+	const found = open ? searchIcons( query ) : [];
+	const q = query.trim().toLowerCase();
+	const basic = builtin.filter( ( k ) => ! q || k.includes( q ) );
+	const pick = ( key ) => {
+		onChange( key );
+		setOpen( false );
+	};
+	const tile = ( key, label ) => (
+		<button
+			type="button"
+			key={ key || '__none' }
+			className={ cx( 'hxb-iconpick__tile', value === key && 'is-current' ) }
+			title={ label }
+			aria-label={ label }
+			aria-pressed={ value === key }
+			onClick={ () => pick( key ) }
+		>
+			{ key ? <IconSvg name={ key } size={ 22 } /> : <span className="hxb-iconpick__none">∅</span> }
+		</button>
+	);
+	return (
+		<div className="hxb-iconpick">
+			<button type="button" className="hxb-iconpick__current" onClick={ () => setOpen( ! open ) } aria-expanded={ open }>
+				{ iconMarkup( value ) ? <IconSvg name={ value } size={ 22 } /> : <span className="hxb-iconpick__none">∅</span> }
+				<span>{ iconMarkup( value ) ? iconLabel( value ) : emptyLabel || t( 'icon_choose' ) }</span>
+			</button>
+			{ open && (
+				<div className="hxb-iconpick__panel" role="dialog" aria-label={ t( 'icon_choose' ) }>
+					<div className="hxb-iconpick__head">
+						<input type="search" autoFocus value={ query } placeholder={ t( 'icon_search' ) } onChange={ ( e ) => setQuery( e.target.value ) } onKeyDown={ ( e ) => e.key === 'Escape' && setOpen( false ) } />
+						<button type="button" className="hxb-link" onClick={ () => setOpen( false ) }>{ t( 'close' ) }</button>
+					</div>
+					<div className="hxb-iconpick__body">
+						{ ( emptyLabel || basic.length > 0 ) && <p className="hxb-iconpick__group">{ t( 'icon_builtin' ) }</p> }
+						<div className="hxb-iconpick__grid">
+							{ emptyLabel !== undefined && ! q && tile( '', emptyLabel ) }
+							{ basic.map( ( k ) => tile( k, iconLabel( k ) ) ) }
+						</div>
+						<p className="hxb-iconpick__group">
+							{ t( 'icon_all' ) } · { t( 'icon_found' ).replace( '%d', found.length ) }
+						</p>
+						{ found.length === 0 ? (
+							<p className="hxb-hint">{ t( 'icon_none_found' ) }</p>
+						) : (
+							<div className="hxb-iconpick__grid">{ found.slice( 0, MAX_RESULTS ).map( ( n ) => tile( LUCIDE + n, iconLabel( n ) ) ) }</div>
+						) }
+						{ found.length > MAX_RESULTS && <p className="hxb-hint">{ t( 'icon_more' ) }</p> }
+					</div>
+				</div>
+			) }
 		</div>
 	);
 }

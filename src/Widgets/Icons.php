@@ -3,8 +3,14 @@ namespace HexaBuilder\Widgets;
 
 defined( 'ABSPATH' ) || exit;
 
-/** Built-in 24x24 stroke icons (original simple paths) shared by widgets. */
+/**
+ * Icons shared by widgets: the original built-in set (plain keys such as "star")
+ * and the bundled Lucide set (keys "lucide:<name>", assets/icons/lucide.php, ISC licence).
+ * Only the icons used on a page are printed, as inline SVG.
+ */
 final class Icons {
+
+	public const LUCIDE = 'lucide:';
 
 	private const PATHS = array(
 		'check'  => 'M5 12.5l4.5 4.5L19 7.5',
@@ -19,10 +25,29 @@ final class Icons {
 		'arrow'  => 'M5 12h14M13 6l6 6-6 6',
 		'plus'   => 'M12 5v14M5 12h14',
 		'x'      => 'M6 6l12 12M18 6L6 18',
+		'users'  => 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3.5 19a5.5 5.5 0 0 1 11 0M16 5.3a3 3 0 0 1 0 5.4M17.5 14a5 5 0 0 1 3 5',
+		'gift'   => 'M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-1-3-5-3.5-5-1.2C7 7 9 7 12 7zm0 0c1-3 5-3.5 5-1.2C17 7 15 7 12 7z',
+		'chart'  => 'M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6',
 	);
 
-	/** @return array<string,string> key => label, for select fields. */
-	public static function options(): array {
+	/** Keys of the original set offered by the older select fields (kept for saved layouts). */
+	private const BASIC = array( 'check', 'star', 'heart', 'bolt', 'shield', 'clock', 'mail', 'phone', 'pin', 'arrow', 'plus', 'x' );
+
+	/** @var array<string,string>|null Lucide name => inner SVG markup. */
+	private static ?array $lucide = null;
+
+	/** @return array<string,string> Lucide name => inner SVG markup (bundled file, loaded once per request). */
+	private static function lucide(): array {
+		if ( null === self::$lucide ) {
+			$file         = dirname( __DIR__, 2 ) . '/assets/icons/lucide.php';
+			$data         = is_readable( $file ) ? include $file : array();
+			self::$lucide = is_array( $data ) ? $data : array();
+		}
+		return self::$lucide;
+	}
+
+	/** @return array<string,string> key => label of the original set (all keys, for the editor picker). */
+	public static function builtin(): array {
 		$out = array();
 		foreach ( array_keys( self::PATHS ) as $key ) {
 			$out[ $key ] = ucfirst( $key );
@@ -30,15 +55,36 @@ final class Icons {
 		return $out;
 	}
 
+	/** @return array<string,string> key => inner SVG markup of the original set (for the editor picker). */
+	public static function builtin_markup(): array {
+		return array_map( static fn( $d ) => '<path d="' . esc_attr( $d ) . '"/>', self::PATHS );
+	}
+
+	/** @return array<string,string> key => label, for select fields (original basic set). */
+	public static function options(): array {
+		return array_intersect_key( self::builtin(), array_flip( self::BASIC ) );
+	}
+
 	public static function has( string $key ): bool {
-		return isset( self::PATHS[ $key ] );
+		if ( isset( self::PATHS[ $key ] ) ) {
+			return true;
+		}
+		if ( str_starts_with( $key, self::LUCIDE ) ) {
+			return isset( self::lucide()[ substr( $key, strlen( self::LUCIDE ) ) ] );
+		}
+		return false;
 	}
 
 	/** Inline SVG markup (empty for an unknown key). */
-	public static function svg( string $key, string $class = '', int $size = 20 ): string {
-		if ( ! isset( self::PATHS[ $key ] ) ) {
+	public static function svg( string $key, string $class = '', int $size = 20, string $stroke = '2' ): string {
+		if ( isset( self::PATHS[ $key ] ) ) {
+			$inner = '<path d="' . esc_attr( self::PATHS[ $key ] ) . '"/>';
+		} elseif ( self::has( $key ) ) {
+			$inner = self::lucide()[ substr( $key, strlen( self::LUCIDE ) ) ]; // Bundled, generated markup (escaped by tools/build-icons.py).
+		} else {
 			return '';
 		}
-		return '<svg class="' . esc_attr( $class ) . '" viewBox="0 0 24 24" width="' . (int) $size . '" height="' . (int) $size . '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="' . esc_attr( self::PATHS[ $key ] ) . '"/></svg>';
+		$stroke = preg_match( '/^\d(\.\d+)?$/', $stroke ) ? $stroke : '2';
+		return '<svg class="' . esc_attr( $class ) . '" viewBox="0 0 24 24" width="' . (int) $size . '" height="' . (int) $size . '" fill="none" stroke="currentColor" stroke-width="' . $stroke . '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . $inner . '</svg>';
 	}
 }

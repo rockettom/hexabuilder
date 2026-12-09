@@ -68,7 +68,9 @@ final class Editor_Screen {
 
 		wp_register_style( 'hexa-editor', HEXA_URL . 'assets/editor/editor.css', array(), HEXA_VERSION );
 		// React comes from WordPress (script handles "react", "react-dom", "react-jsx-runtime").
-		wp_register_script( 'hexa-editor', HEXA_URL . 'assets/editor/editor.js', array( 'react', 'react-dom', 'react-jsx-runtime' ), HEXA_VERSION, true );
+		// Bundled Lucide icon set for the icon picker (data only, editor screen only).
+		wp_register_script( 'hexa-icons', HEXA_URL . 'assets/icons/lucide.js', array(), HEXA_VERSION, true );
+		wp_register_script( 'hexa-editor', HEXA_URL . 'assets/editor/editor.js', array( 'react', 'react-dom', 'react-jsx-runtime', 'hexa-icons' ), HEXA_VERSION, true );
 
 		// Media library (image picker) for users who may upload files.
 		$media = current_user_can( 'upload_files' );
@@ -169,6 +171,7 @@ final class Editor_Screen {
 			'license'        => array_merge( Feature_Gate::status(), array( 'account_url' => Feature_Gate::account_url() ) ),
 			'disabledWidgets' => array_values( (array) ( $settings['disabled_widgets'] ?? array() ) ),
 			'schema'         => Css_Compiler::schema(),
+			'icons'          => \HexaBuilder\Widgets\Icons::builtin_markup(),
 			'widgetKeys'     => Css_Compiler::WIDGET_KEYS,
 			'desktopOnly'    => Css_Compiler::DESKTOP_ONLY,
 			'limits'         => array( 'depth' => \HexaBuilder\Builder\Tree::MAX_DEPTH, 'nodes' => \HexaBuilder\Builder\Tree::MAX_NODES ),
@@ -274,6 +277,15 @@ final class Editor_Screen {
 			'tpl_canvas'      => __( 'Canvas (no header or footer)', 'hexabuilder' ),
 			'containers'      => __( 'Containers', 'hexabuilder' ),
 			'add_item'        => __( 'Add item', 'hexabuilder' ),
+			'icon_choose'     => __( 'Choose icon', 'hexabuilder' ),
+			'icon_search'     => __( 'Search icons (English names, e.g. cart, phone, arrow)', 'hexabuilder' ),
+			'icon_builtin'    => __( 'Basic', 'hexabuilder' ),
+			'icon_all'        => __( 'All icons (Lucide)', 'hexabuilder' ),
+			/* translators: %d: number of icons found */
+			'icon_found'      => __( 'Found: %d', 'hexabuilder' ),
+			'icon_more'       => __( 'Type more letters to narrow down the list.', 'hexabuilder' ),
+			'icon_none_found' => __( 'No icons found.', 'hexabuilder' ),
+			'close'           => __( 'Close', 'hexabuilder' ),
 			/* translators: %d: item number */
 			'item_n'          => __( 'Item %d', 'hexabuilder' ),
 			'locked_widget'   => __( 'Premium widget: requires an active licence', 'hexabuilder' ),

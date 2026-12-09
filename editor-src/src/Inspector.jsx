@@ -3,7 +3,7 @@ import { cfg, t, widgetById } from './config.js';
 import { useStore } from './store.js';
 import { extSections } from './clip.js';
 import * as T from './tree.js';
-import { Field, TextInput, SelectInput, ValidatedInput, ColorInput, ImageControl, MediaUrlControl, GalleryControl, RepeaterControl, RichTextControl, MediaFileControl, showIf } from './controls.jsx';
+import { Field, TextInput, SelectInput, ValidatedInput, ColorInput, ImageControl, MediaUrlControl, GalleryControl, RepeaterControl, RichTextControl, MediaFileControl, IconControl, showIf } from './controls.jsx';
 
 const SECTIONS = [
 	[ 'section_layout', [ 'tag', 'display', 'direction', 'wrap', 'justify', 'align', 'gap', 'columns' ] ],
@@ -257,6 +257,9 @@ function WidgetInspector( { node } ) {
 				switch ( f.type ) {
 					case 'select':
 						control = <SelectInput value={ v ?? f.default } options={ Object.entries( f.options || {} ) } onChange={ set } />;
+						break;
+					case 'icon':
+						control = <IconControl value={ v ?? f.default } emptyLabel={ f.empty_label } onChange={ set } />;
 						break;
 					case 'checkbox':
 						control = (

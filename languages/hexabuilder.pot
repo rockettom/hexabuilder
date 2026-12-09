@@ -1688,3 +1688,32 @@ msgid_plural "CSS rebuilt for %d posts."
 msgstr[0] ""
 msgstr[1] ""
 
+#: src/Builder/Editor_Screen.php
+msgid "Choose icon"
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgid "Search icons (English names, e.g. cart, phone, arrow)"
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgid "Basic"
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgid "All icons (Lucide)"
+msgstr ""
+
+#. translators: %d: number of icons found
+#: src/Builder/Editor_Screen.php
+#, php-format
+msgid "Found: %d"
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgid "Type more letters to narrow down the list."
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgid "No icons found."
+msgstr ""
