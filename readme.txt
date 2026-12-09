@@ -4,7 +4,7 @@ Tags: page builder, layout, containers, flexbox, grid
 Requires at least: 7.0
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.6.3
+Stable tag: 1.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,6 +27,7 @@ HexaBuilder builds pages from nested flexbox / CSS Grid containers and widgets.
 * Advanced settings for every widget and container: margin, width, alignment, typography, border, corner radius, shadow, opacity, hide on desktop / tablet / mobile, extra CSS class and anchor ID - compiled to safe, whitelisted CSS
 * Copy and paste a style between elements, import and export layouts as JSON files
 * Rich text editing (bold, lists, links, headings, alignment) in text fields
+* Icon picker: more than 2,000 searchable icons from Lucide (https://lucide.dev, ISC licence, bundled in assets/icons - no external requests)
 * Change history panel, renameable layers, move arrows for containers
 * Theme integration: inherits theme fonts, uses the theme colour palette as design tokens, follows the theme's content width
 * Import: convert existing block-editor or classic content into containers and widgets (with a backup of the original)
@@ -87,6 +88,9 @@ No other external services are used.
 2. The Widgets screen.
 
 == Changelog ==
+= 1.7.0 =
+* New: icon picker with search and more than 2,000 icons (Lucide, ISC licence) in the Icon, Icon list, Icon box and Timeline widgets. Only the icons used on a page are added to it, as inline SVG; nothing is loaded from external servers. Existing icons and pages keep working.
+
 = 1.6.3 =
 * Requirement: the minimum PHP version is now 8.3 (was 8.2). On older PHP the plugin shows a notice and does not load.
 

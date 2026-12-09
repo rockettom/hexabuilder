@@ -2,6 +2,10 @@
 
 The latest releases are listed in readme.txt. Full history:
 
+## 1.7.0
+
+* New: icon picker with search and more than 2,000 icons (Lucide, ISC licence) in the Icon, Icon list, Icon box and Timeline widgets. Only the icons used on a page are added to it, as inline SVG; nothing is loaded from external servers. Existing icons and pages keep working.
+
 ## 1.6.3
 
 * Requirement: the minimum PHP version is now 8.3 (was 8.2). On older PHP the plugin shows a notice and does not load.
