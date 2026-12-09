@@ -34,6 +34,9 @@ if os.path.exists(target):
 with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED) as z:
     for d, dirs, files in os.walk(ROOT):
         rel = os.path.relpath(d, ROOT)
+        # Never walk into the output folder when it lies inside the plugin (e.g. "dist" in CI):
+        # the ZIP would try to pack itself while it grows and the build would never finish.
+        dirs[:] = [x for x in dirs if os.path.abspath(os.path.join(d, x)) != OUT]
         dirs[:] = sorted(x for x in dirs if not (rel == '.' and x in SKIP_DIRS) and not (rel == '.' and x == 'languages' and not pro) and x != 'node_modules' and not x.startswith('.git'))
         for f in sorted(files):
             if f in SKIP_FILES and rel == '.':
