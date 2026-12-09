@@ -5,7 +5,7 @@
  * Description:       A fast, container-based page builder for WordPress. Clean HTML, static CSS files, no lock-in of your content.
  * Version:           1.6.2
  * Requires at least: 7.0
- * Requires PHP:      8.2
+ * Requires PHP:      8.3
  * Author:            HexaApp
  * Author URI:        https://hexaapp.org
  * License:           GPL-2.0-or-later
@@ -50,11 +50,11 @@ define( 'HEXA_FILE', __FILE__ );
 define( 'HEXA_DIR', plugin_dir_path( __FILE__ ) );
 define( 'HEXA_URL', plugin_dir_url( __FILE__ ) );
 
-if ( version_compare( PHP_VERSION, '8.2', '<' ) ) {
+if ( version_compare( PHP_VERSION, '8.3', '<' ) ) {
 	add_action(
 		'admin_notices',
 		static function () {
-			echo '<div class="notice notice-error"><p>HexaBuilder requires PHP 8.2 or newer.</p></div>';
+			echo '<div class="notice notice-error"><p>HexaBuilder requires PHP 8.3 or newer.</p></div>';
 		}
 	);
 	return;
