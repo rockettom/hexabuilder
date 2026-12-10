@@ -1,7 +1,7 @@
 <?php
 // Run inside a WordPress install with the plugin active: php tests/rest_render_test.php <path-to-wp-load.php>
 // Regression test: the editor's server preview route must render widgets (a missing import once broke it).
-require $argv[1] ?? 'wp-load.php';
+require $argv[1] ?? (getenv('HEXA_WP_LOAD') ?: 'wp-load.php');
 wp_set_current_user( 1 );
 $r = new WP_REST_Request( 'POST', '/hexa/v1/render' );
 $r->set_header( 'content-type', 'application/json' );

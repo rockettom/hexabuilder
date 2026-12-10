@@ -1,6 +1,6 @@
 <?php
 // Integration checks for the 1.8.0 / 1.5.0 widgets: empty data, hostile data, previews. Run: php tests/widgets180_test.php /path/to/wp-load.php
-require $argv[1];
+require $argv[1] ?? (getenv('HEXA_WP_LOAD') ?: 'wp-load.php');
 use HexaBuilder\Widgets\Registry;
 $fail = 0;
 $ok   = function ( $name, $cond ) use ( &$fail ) {

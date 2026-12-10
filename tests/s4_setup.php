@@ -1,5 +1,5 @@
 <?php
-define('WP_ADMIN', true); require '/home/claude/wptest/wp/wp-load.php'; wp_set_current_user(1);
+define('WP_ADMIN', true); require getenv('HEXA_WP_LOAD') ?: '/home/claude/wptest/wp/wp-load.php'; wp_set_current_user(1);
 use HexaBuilder\Builder\Storage;
 update_option('hexa_settings', \HexaBuilder\Core\Settings::sanitize(array('post_types'=>array('page','post'),'disabled_widgets'=>array('hxb/divider'))));
 $id=wp_insert_post(['post_type'=>'page','post_status'=>'publish','post_title'=>'S4','post_content'=>'x']);

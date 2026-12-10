@@ -1,6 +1,6 @@
 import { chromium } from 'playwright-core';
-const BASE='http://127.0.0.1:8099'; let fails=0; const ok=(n,c,d='')=>{console.log((c?'ok    ':'FAIL  ')+n+(c?'':' '+d)); if(!c) fails++;};
-const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']}); const page=await (await b.newContext({viewport:{width:1400,height:900}})).newPage();
+const BASE = process.env.HEXA_BASE || 'http://127.0.0.1:8099'; let fails=0; const ok=(n,c,d='')=>{console.log((c?'ok    ':'FAIL  ')+n+(c?'':' '+d)); if(!c) fails++;};
+const b=await chromium.launch({executablePath: process.env.HEXA_CHROME || undefined,args:['--no-sandbox']}); const page=await (await b.newContext({viewport:{width:1400,height:900}})).newPage();
 const errs=[]; page.on('pageerror',e=>errs.push(String(e)));
 await page.goto(BASE+'/wp-login.php'); await page.fill('#user_login','admin'); await page.fill('#user_pass','admin123'); await page.click('#wp-submit');
 await page.goto(BASE+'/wp-admin/admin.php?page=hexa-editor&post='+(process.env.S4_ID||133)+''); await page.waitForSelector('.hxb-tab');

@@ -1,6 +1,6 @@
 <?php
 // New widgets and container background in a real WordPress: php tests/widgets170_test.php <path-to-wp-load.php>
-require $argv[1] ?? 'wp-load.php';
+require $argv[1] ?? (getenv('HEXA_WP_LOAD') ?: 'wp-load.php');
 wp_set_current_user( 1 );
 use HexaBuilder\Widgets\Registry;
 use HexaBuilder\Builder\Storage;

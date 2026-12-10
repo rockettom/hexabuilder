@@ -1,6 +1,6 @@
 <?php
 // Security regression test (run inside a WP install): php tests/security_test.php <path-to-wp-load.php>
-require $argv[1] ?? 'wp-load.php'; wp_set_current_user(1);
+require $argv[1] ?? (getenv('HEXA_WP_LOAD') ?: 'wp-load.php'); wp_set_current_user(1);
 $id=wp_insert_post(['post_type'=>'page','post_status'=>'publish','post_title'=>'SEC','post_content'=>'x']);
 $evil=['css_class'=>'ok a;}body{display:none} x"onmouseover=alert(1)','html_id'=>'x"><script>alert(1)</script>','bg_color'=>'red;}body{background:url(javascript:alert(1))','radius'=>'1px;}*{','font_size'=>'expression(alert(1))'];
 $tree=['root'=>[['id'=>'c1','type'=>'container','props'=>$evil,'responsive'=>['mobile'=>$evil],'children'=>[

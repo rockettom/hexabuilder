@@ -2,11 +2,11 @@ import { chromium } from 'playwright-core';
 import { readFileSync } from 'node:fs';
 
 const ID = readFileSync( 'e2e_id.txt', 'utf8' ).trim();
-const BASE = 'http://127.0.0.1:8099';
+const BASE = process.env.HEXA_BASE || 'http://127.0.0.1:8099';
 let fail = 0;
 const ok = ( name, cond, detail = '' ) => { if ( cond ) console.log( 'ok   ', name ); else { fail++; console.log( 'FAIL ', name, detail ); } };
 
-const browser = await chromium.launch( { executablePath: '/usr/bin/google-chrome', args: [ '--no-sandbox' ], headless: true } );
+const browser = await chromium.launch( { executablePath: process.env.HEXA_CHROME || undefined, args: [ '--no-sandbox' ], headless: true } );
 const ctx = await browser.newContext( { viewport: { width: 1500, height: 900 } } );
 const page = await ctx.newPage();
 const errors = [];

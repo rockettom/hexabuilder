@@ -1,6 +1,6 @@
 <?php
 define('WP_ADMIN', true);
-require '/home/claude/wptest/wp/wp-load.php';
+require getenv('HEXA_WP_LOAD') ?: '/home/claude/wptest/wp/wp-load.php';
 use HexaBuilder\Core\{Settings,Site_Health};
 wp_set_current_user(1);
 function chk($n,$c){ echo ($c?'ok    ':'FAIL  ').$n."\n"; }
@@ -32,10 +32,16 @@ require_once ABSPATH.'wp-admin/includes/user.php'; wp_delete_user($u);
 // renders screen
 require_once ABSPATH.'wp-admin/includes/template.php'; wp_set_current_user(1); ob_start(); \HexaBuilder\Admin\Widgets_Screen::render(); $h=ob_get_clean();
 chk('screen lists widgets and PRO packs', str_contains($h,'hxb/divider') && str_contains($h,'Essentials') && !str_contains($h,'WooCommerce') && !str_contains($h,'href="http'));
-// uninstall cleanup
+// uninstall cleanup: runs the real uninstall.php; DELETES ALL HexaBuilder data (layouts, settings) of this site.
+if ( '1' !== getenv( 'HEXA_TEST_DESTRUCTIVE' ) ) {
+	echo "skip  uninstall cleanup (destructive: run with HEXA_TEST_DESTRUCTIVE=1 on a throw-away site)\n";
+	exit( 0 );
+}
 update_post_meta(1,'_hexa_template','canvas'); update_post_meta(1,'_hexa_css_stamp','x'); update_option('hexa_css_epoch','5'); set_transient('hexa_css_lock_9',1,60);
 $s=get_option('hexa_settings'); $s['delete_data']=1; update_option('hexa_settings',$s);
-\HexaBuilder\Core\Uninstaller::run(); wp_cache_flush();
+define( 'WP_UNINSTALL_PLUGIN', plugin_basename( HEXA_FILE ) );
+include HEXA_DIR . 'uninstall.php';
+wp_cache_flush();
 global $wpdb;
 chk('uninstall removed template/stamp meta', 0===(int)$wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE meta_key IN ('_hexa_template','_hexa_css_stamp')"));
 chk('uninstall removed epoch+lock+settings', false===get_option('hexa_css_epoch') && false===get_transient('hexa_css_lock_9') && false===get_option('hexa_settings'));

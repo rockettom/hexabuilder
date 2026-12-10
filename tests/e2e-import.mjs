@@ -1,8 +1,8 @@
 import { chromium } from 'playwright-core';
 import { readFileSync } from 'node:fs';
-const BASE='http://127.0.0.1:8099', ID=readFileSync('imp_id.txt','utf8').trim();
+const BASE = process.env.HEXA_BASE || 'http://127.0.0.1:8099', ID=readFileSync('imp_id.txt','utf8').trim();
 let fails=0; const ok=(n,c,d='')=>{console.log((c?'ok    ':'FAIL  ')+n+(c?'':' '+d)); if(!c) fails++;};
-const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const b=await chromium.launch({executablePath: process.env.HEXA_CHROME || undefined,args:['--no-sandbox']});
 const ctx=await b.newContext({viewport:{width:1400,height:900}}); const page=await ctx.newPage();
 const errs=[]; page.on('pageerror',e=>errs.push(String(e))); const dialogs=[]; page.on('dialog',d=>{dialogs.push(d.message()); d.accept();});
 await page.goto(BASE+'/wp-login.php'); await page.fill('#user_login','admin'); await page.fill('#user_pass','admin123'); await page.click('#wp-submit');

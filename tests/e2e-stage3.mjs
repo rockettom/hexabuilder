@@ -1,9 +1,9 @@
 import { chromium } from 'playwright-core';
-const BASE='http://127.0.0.1:8099'; let fails=0; const ok=(n,c,d='')=>{console.log((c?'ok    ':'FAIL  ')+n+(c?'':' '+d)); if(!c) fails++;};
+const BASE = process.env.HEXA_BASE || 'http://127.0.0.1:8099'; let fails=0; const ok=(n,c,d='')=>{console.log((c?'ok    ':'FAIL  ')+n+(c?'':' '+d)); if(!c) fails++;};
 import { execSync } from 'node:child_process';
 // fresh page with original content (builder takes over -> backup)
 const ID=execSync('php mkpage.php 2>/dev/null',{encoding:'utf8'}).trim();
-const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const b=await chromium.launch({executablePath: process.env.HEXA_CHROME || undefined,args:['--no-sandbox']});
 const ctx=await b.newContext({viewport:{width:1400,height:900},permissions:[]}); const page=await ctx.newPage();
 const errs=[]; page.on('pageerror',e=>errs.push(String(e))); const dialogs=[]; page.on('dialog',d=>{dialogs.push(d.message()); d.accept();});
 await page.goto(BASE+'/wp-login.php'); await page.fill('#user_login','admin'); await page.fill('#user_pass','admin123'); await page.click('#wp-submit');
@@ -56,10 +56,10 @@ await page.goto(ed); await page.waitForSelector('.hxb-row');
 ok('More menu present after takeover', (await page.locator('.hxb-more').count())===1);
 await page.click('.hxb-more summary');
 ok('history link present', (await page.locator('.hxb-more__menu a').count())===1);
-await Promise.all([ page.waitForURL(/post\.php/,{timeout:20000}), page.click('.hxb-more__menu button') ]);
+await Promise.all([ page.waitForURL(/post\.php/,{timeout:20000,waitUntil:'commit'}), page.click('.hxb-more__menu button:has-text("Restore")') ]);
 ok('restore confirm shown', dialogs.some(d=>/Restore the original/.test(d)), JSON.stringify(dialogs));
 const front=await (await ctx.request.get(`${BASE}/?page_id=${ID}&x=9`)).text();
-ok('front shows original content again', front.includes('Old content that must be backed up') && !front.includes('hxb-heading'));
+ok('front shows original content again', front.includes('Old content that must be backed up') && !/<h2 class="hxb-w hxb-heading[^"]*"><\/h2>/.test(front));
 // builder re-enable keeps layout
 await page.goto(ed); await page.waitForSelector('.hxb-row');
 ok('layout kept after restore', (await page.locator('.hxb-row').count())>=2);

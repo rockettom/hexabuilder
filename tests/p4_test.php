@@ -1,7 +1,7 @@
 <?php
 // 2.0.0 / 1.6.0: table of contents, breadcrumbs (Free) + dynamic fields, templates, global elements (PRO).
 // Run: php tests/p4_test.php /path/to/wp-load.php
-require $argv[1];
+require $argv[1] ?? (getenv('HEXA_WP_LOAD') ?: 'wp-load.php');
 require_once ABSPATH . 'wp-admin/includes/taxonomy.php';
 use HexaBuilder\Widgets\Free\Toc;
 use HexaBuilder\Widgets\Free\Breadcrumbs;
