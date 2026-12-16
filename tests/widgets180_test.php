@@ -10,11 +10,16 @@ $ok   = function ( $name, $cond ) use ( &$fail ) {
 	}
 };
 $evil = '"><script>alert(1)</script><img src=x onerror=alert(1)>';
-foreach ( array( 'hxb/rating', 'hxb/icon', 'hxb/map', 'hexa/slider', 'hexa/price-switch', 'hexa/counter', 'hexa/team', 'hexa/logos' ) as $id ) {
+// Free since 1.9.0 (PRO 2.3.0): the hexa/ IDs are kept so existing pages keep their content.
+$free = array( 'hexa/accordion', 'hexa/tabs', 'hexa/testimonial', 'hexa/icon-box', 'hexa/slider', 'hexa/progress', 'hexa/counter' );
+foreach ( array( 'hxb/rating', 'hxb/icon', 'hxb/map', 'hexa/accordion', 'hexa/tabs', 'hexa/testimonial', 'hexa/icon-box', 'hexa/slider', 'hexa/price-switch', 'hexa/counter', 'hexa/team', 'hexa/logos' ) as $id ) {
 	$w = Registry::get( $id );
 	if ( ! $w ) {
-		$ok( "$id registered", str_starts_with( $id, 'hxb/' ) ? false : ! class_exists( 'HexaBuilder\\Widgets\\Pro\\Counter' ) );
+		$ok( "$id registered", str_starts_with( $id, 'hxb/' ) || in_array( $id, $free, true ) ? false : ! class_exists( 'HexaBuilder\\Widgets\\Pro\\Team' ) );
 		continue;
+	}
+	if ( in_array( $id, $free, true ) ) {
+		$ok( "$id is a free widget", 'free' === $w->pack() && str_starts_with( get_class( $w ), 'HexaBuilder\\Widgets\\Free\\' ) );
 	}
 	$clean = $w->sanitize( array() );
 	$out   = $w->render( $clean, 'hxb-x' ) . $w->render( $clean, 'hxb-x hxb-preview' );

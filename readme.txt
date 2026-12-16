@@ -4,7 +4,7 @@ Tags: page builder, layout, containers, flexbox, grid
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.8.0
+Stable tag: 1.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,7 +22,7 @@ HexaBuilder builds pages from nested flexbox / CSS Grid containers and widgets.
 * No external requests and no tracking in the free version
 
 * Visual editor: layers tree with drag & drop, properties panel, live preview, Desktop / Tablet / Mobile editing, undo / redo, copy & paste
-* Widgets (19): Heading, Text, Button, Image, Spacer, Divider, Icon list, Numbers, Notice, Quote, Video, Gallery, Social icons, Shortcode, Star rating, Icon, Map, Breadcrumbs, Table of contents (switch them on or off under HexaBuilder > Widgets)
+* Widgets (26): Heading, Text, Button, Image, Spacer, Divider, Icon list, Numbers, Notice, Quote, Video, Gallery, Social icons, Shortcode, Star rating, Icon, Map, Breadcrumbs, Table of contents, Accordion / FAQ (with FAQ structured data), Tabs, Testimonial, Icon box, Slider, Progress bars, Animated numbers (switch them on or off under HexaBuilder > Widgets)
 * Container backgrounds: image, gradient and colour overlay, set per device; ready-made Hero and Call to action sections
 * Advanced settings for every widget and container: margin, width, alignment, typography, border, corner radius, shadow, opacity, hide on desktop / tablet / mobile, extra CSS class and anchor ID - compiled to safe, whitelisted CSS
 * Copy and paste a style between elements, import and export layouts as JSON files
@@ -89,6 +89,9 @@ No other external services are used.
 3. The Widgets screen: switch widgets on or off for the editor.
 
 == Changelog ==
+= 1.9.0 =
+* New in the free version: 7 widgets that were PRO until now - Accordion / FAQ (with FAQ structured data), Tabs, Testimonial, Icon box, Slider (image carousel with keyboard control and a pause button), Progress bars and Animated numbers. Pages made with them in HexaBuilder PRO keep their content: the widget IDs did not change.
+
 = 1.8.0 =
 * New for add-on developers (extension API 1): widgets from other plugins can ship their own CSS and JS (Widget_Base::asset_base()), add-ons license their own widget packs (filter hexa_can_edit_pack), name them on the Widgets screen (filter hexa_pack_label) and hook in on the hexa_loaded action after checking HEXA_API_VERSION. Nothing changes for existing pages.
 

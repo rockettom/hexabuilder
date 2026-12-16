@@ -1,0 +1,9 @@
+.hxb-ibox{display:flex;flex-direction:column;gap:.5em;min-width:0}
+.hxb-ibox.hxb-align-center{align-items:center;text-align:center}
+.hxb-ibox__icon{color:var(--hxb-color-primary,#2563eb);flex:none}
+.hxb-ibox__title{margin:0;font-size:1.15em}
+.hxb-ibox__title a{color:inherit;text-decoration:none}
+.hxb-ibox__title a:hover{text-decoration:underline}
+.hxb-ibox__text{margin:0;opacity:.85}
+.hxb-ibox__text p{margin:0 0 .6em}
+.hxb-ibox__text>:last-child{margin-bottom:0}

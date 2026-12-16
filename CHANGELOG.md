@@ -2,6 +2,10 @@
 
 The latest releases are listed in readme.txt. Full history:
 
+## 1.9.0
+
+* New in the free version: 7 widgets that were PRO until now - Accordion / FAQ (with FAQ structured data), Tabs, Testimonial, Icon box, Slider (image carousel with keyboard control and a pause button), Progress bars and Animated numbers. Pages made with them in HexaBuilder PRO keep their content: the widget IDs did not change.
+
 ## 1.8.0
 
 * New for add-on developers (extension API 1): widgets from other plugins can ship their own CSS and JS (Widget_Base::asset_base()), add-ons license their own widget packs (filter hexa_can_edit_pack), name them on the Widgets screen (filter hexa_pack_label) and hook in on the hexa_loaded action after checking HEXA_API_VERSION. Nothing changes for existing pages.

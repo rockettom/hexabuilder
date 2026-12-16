@@ -18,6 +18,13 @@ use HexaBuilder\Widgets\Free\Icon;
 use HexaBuilder\Widgets\Free\Map;
 use HexaBuilder\Widgets\Free\Breadcrumbs;
 use HexaBuilder\Widgets\Free\Toc;
+use HexaBuilder\Widgets\Free\Accordion;
+use HexaBuilder\Widgets\Free\Tabs;
+use HexaBuilder\Widgets\Free\Testimonial;
+use HexaBuilder\Widgets\Free\Icon_Box;
+use HexaBuilder\Widgets\Free\Slider;
+use HexaBuilder\Widgets\Free\Progress;
+use HexaBuilder\Widgets\Free\Counter;
 use HexaBuilder\Widgets\Free\Video;
 use HexaBuilder\Widgets\Free\Gallery;
 use HexaBuilder\Widgets\Free\Social_Icons;
@@ -40,7 +47,8 @@ final class Registry {
 		}
 		self::$ready = true;
 
-		$widgets = array( new Heading(), new Text(), new Button(), new Image(), new Spacer(), new Divider(), new Icon_List(), new Stats(), new Notice(), new Quote(), new Video(), new Gallery(), new Social_Icons(), new Shortcode(), new Rating(), new Icon(), new Map(), new Breadcrumbs(), new Toc() );
+		$widgets = array( new Heading(), new Text(), new Button(), new Image(), new Spacer(), new Divider(), new Icon_List(), new Stats(), new Notice(), new Quote(), new Video(), new Gallery(), new Social_Icons(), new Shortcode(), new Rating(), new Icon(), new Map(), new Breadcrumbs(), new Toc(),
+			new Accordion(), new Tabs(), new Testimonial(), new Icon_Box(), new Slider(), new Progress(), new Counter() );
 		/**
 		 * Filter the list of registered widget instances.
 		 *

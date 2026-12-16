@@ -1719,3 +1719,279 @@ msgstr "Wpisz więcej liter, aby zawęzić listę."
 #: src/Builder/Editor_Screen.php
 msgid "No icons found."
 msgstr "Nie znaleziono ikon."
+
+#: src/Widgets/Free/Accordion.php
+msgid "First question"
+msgstr "Pierwsze pytanie"
+
+#: src/Widgets/Free/Accordion.php
+msgid "The answer goes here."
+msgstr "Tutaj wpisz odpowiedź."
+
+#: src/Widgets/Free/Accordion.php
+msgid "Second question"
+msgstr "Drugie pytanie"
+
+#: src/Widgets/Free/Accordion.php
+msgid "Open the first item"
+msgstr "Otwórz pierwszy element"
+
+#: src/Widgets/Free/Accordion.php
+msgid "Only one item open at a time"
+msgstr "Tylko jeden element otwarty naraz"
+
+#: src/Widgets/Free/Accordion.php
+msgid "Add FAQ structured data (JSON-LD). Use on one accordion per page."
+msgstr "Dodaj dane strukturalne FAQ (JSON-LD). Używaj w jednym akordeonie na stronę."
+
+#: src/Widgets/Free/Tabs.php
+msgid "Tab one"
+msgstr "Zakładka pierwsza"
+
+#: src/Widgets/Free/Tabs.php
+msgid "Content of the first tab."
+msgstr "Treść pierwszej zakładki."
+
+#: src/Widgets/Free/Tabs.php
+msgid "Tab two"
+msgstr "Zakładka druga"
+
+#: src/Widgets/Free/Tabs.php
+msgid "Content of the second tab."
+msgstr "Treść drugiej zakładki."
+
+#: src/Widgets/Free/Tabs.php
+msgid "Horizontal"
+msgstr "Poziomo"
+
+#: src/Widgets/Free/Tabs.php
+msgid "Vertical"
+msgstr "Pionowo"
+
+#: src/Widgets/Free/Testimonial.php
+msgid "Name"
+msgstr "Imię i nazwisko"
+
+#: src/Widgets/Free/Testimonial.php
+msgid "Role or company"
+msgstr "Rola lub firma"
+
+#: src/Widgets/Free/Testimonial.php
+msgid "Photo"
+msgstr "Zdjęcie"
+
+#: src/Widgets/Free/Testimonial.php
+msgid "Rating"
+msgstr "Ocena"
+
+#: src/Widgets/Free/Testimonial.php
+msgid "No rating"
+msgstr "Brak oceny"
+
+#: src/Widgets/Free/Testimonial.php
+msgid "Rated %d out of 5"
+msgstr "Ocena %d na 5"
+
+#: src/Widgets/Free/Icon_Box.php
+msgid "No icon"
+msgstr "Brak ikony"
+
+#: src/Widgets/Free/Slider.php
+msgid "Slider"
+msgstr "Slider"
+
+#: src/Widgets/Free/Slider.php
+msgid "Slides"
+msgstr "Slajdy"
+
+#: src/Widgets/Free/Slider.php
+msgid "Button label"
+msgstr "Etykieta przycisku"
+
+#: src/Widgets/Free/Slider.php
+msgid "Button link"
+msgstr "Link przycisku"
+
+#: src/Widgets/Free/Slider.php
+msgid "Name for screen readers"
+msgstr "Nazwa dla czytników ekranu"
+
+#: src/Widgets/Free/Slider.php
+msgid "Autoplay"
+msgstr "Automatyczne przewijanie"
+
+#: src/Widgets/Free/Slider.php
+msgid "Off"
+msgstr "Wyłączone"
+
+#: src/Widgets/Free/Slider.php
+msgid "Every 4 s"
+msgstr "Co 4 s"
+
+#: src/Widgets/Free/Slider.php
+msgid "Every 6 s"
+msgstr "Co 6 s"
+
+#: src/Widgets/Free/Slider.php
+msgid "Every 9 s"
+msgstr "Co 9 s"
+
+#: src/Widgets/Free/Slider.php
+msgid "Darken images under the text"
+msgstr "Przyciemnij zdjęcia pod tekstem"
+
+#: src/Widgets/Free/Slider.php
+msgid "Text position"
+msgstr "Położenie tekstu"
+
+#: src/Widgets/Free/Slider.php
+msgid "Add slides with images in the properties"
+msgstr "Dodaj slajdy ze zdjęciami we właściwościach"
+
+#: src/Widgets/Free/Slider.php
+msgid "slide"
+msgstr "slajd"
+
+#: src/Widgets/Free/Slider.php
+msgid "%1$d of %2$d"
+msgstr "%1$d z %2$d"
+
+#: src/Widgets/Free/Slider.php
+msgid "carousel"
+msgstr "karuzela"
+
+#: src/Widgets/Free/Slider.php
+msgid "Previous slide"
+msgstr "Poprzedni slajd"
+
+#: src/Widgets/Free/Slider.php
+msgid "Next slide"
+msgstr "Następny slajd"
+
+#: src/Widgets/Free/Slider.php
+msgid "Go to slide %d"
+msgstr "Przejdź do slajdu %d"
+
+#: src/Widgets/Free/Slider.php
+msgid "Pause slides"
+msgstr "Wstrzymaj slajdy"
+
+#: src/Widgets/Free/Slider.php
+msgid "Play slides"
+msgstr "Wznów slajdy"
+
+#: src/Widgets/Free/Progress.php
+msgid "Progress bars"
+msgstr "Paski postępu"
+
+#: src/Widgets/Free/Progress.php
+msgid "Bars"
+msgstr "Paski"
+
+#: src/Widgets/Free/Progress.php
+msgid "Design"
+msgstr "Projektowanie"
+
+#: src/Widgets/Free/Progress.php
+msgid "Development"
+msgstr "Programowanie"
+
+#: src/Widgets/Free/Progress.php
+msgid "Marketing"
+msgstr "Marketing"
+
+#: src/Widgets/Free/Progress.php
+msgid "Percent (0-100)"
+msgstr "Procent (0-100)"
+
+#: src/Widgets/Free/Progress.php
+msgid "Show the percentage"
+msgstr "Pokaż procent"
+
+#: src/Widgets/Free/Progress.php
+msgid "Fill when scrolled into view"
+msgstr "Wypełnij po pojawieniu się na ekranie"
+
+#: src/Widgets/Free/Progress.php
+msgid "Bar height"
+msgstr "Wysokość paska"
+
+#: src/Widgets/Free/Progress.php
+msgid "%d%%"
+msgstr "%d%%"
+
+#: src/Widgets/Free/Counter.php
+msgid "Animated numbers"
+msgstr "Animowane liczby"
+
+#: src/Widgets/Free/Counter.php
+msgid "Happy clients"
+msgstr "Zadowolonych klientów"
+
+#: src/Widgets/Free/Counter.php
+msgid "Number (e.g. 1250 or 4.8)"
+msgstr "Liczba (np. 1250 lub 4,8)"
+
+#: src/Widgets/Free/Counter.php
+msgid "Before the number (e.g. $)"
+msgstr "Przed liczbą (np. $)"
+
+#: src/Widgets/Free/Counter.php
+msgid "After the number (e.g. + or %)"
+msgstr "Po liczbie (np. + lub %)"
+
+#: src/Widgets/Free/Counter.php
+msgid "Counting time"
+msgstr "Czas liczenia"
+
+#: src/Admin/Widgets_Screen.php
+msgid "Price switch"
+msgstr "Przełącznik cen"
+
+#: src/Admin/Widgets_Screen.php
+msgid "Comparison table"
+msgstr "Tabela porównawcza"
+
+#: src/Admin/Widgets_Screen.php
+msgid "Team member"
+msgstr "Członek zespołu"
+
+#: src/Admin/Widgets_Screen.php
+msgid "Logo strip"
+msgstr "Pasek logotypów"
+
+#: src/Admin/Widgets_Screen.php
+msgid "Timeline"
+msgstr "Oś czasu"
+
+#: src/Admin/Widgets_Screen.php
+msgid "Steps"
+msgstr "Kroki"
+
+#: src/Admin/Widgets_Screen.php
+msgid "Table"
+msgstr "Tabela"
+
+#: src/Admin/Widgets_Screen.php
+msgid "Countdown"
+msgstr "Odliczanie"
+
+#: src/Admin/Widgets_Screen.php
+msgid "Before / after"
+msgstr "Przed / po"
+
+#: src/Admin/Widgets_Screen.php
+msgid "Image hotspots"
+msgstr "Punkty na obrazie"
+
+#: src/Admin/Widgets_Screen.php
+msgid "Content switcher"
+msgstr "Przełącznik treści"
+
+#: src/Admin/Widgets_Screen.php
+msgid "Show more text"
+msgstr "Tekst z „Pokaż więcej”"
+
+#: src/Admin/Widgets_Screen.php
+msgid "Search box"
+msgstr "Wyszukiwarka"

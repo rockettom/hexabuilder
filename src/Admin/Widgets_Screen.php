@@ -29,7 +29,7 @@ final class Widgets_Screen {
 			'essentials'  => array(
 				'title'   => __( 'Essentials', 'hexabuilder' ),
 				'desc'    => __( 'Everyday content blocks.', 'hexabuilder' ),
-				'widgets' => array( __( 'Accordion / FAQ', 'hexabuilder' ), __( 'Tabs', 'hexabuilder' ), __( 'Pricing plan', 'hexabuilder' ), __( 'Testimonial', 'hexabuilder' ), __( 'Icon box', 'hexabuilder' ), __( 'Posts grid', 'hexabuilder' ) ),
+				'widgets' => array( __( 'Pricing plan', 'hexabuilder' ), __( 'Price switch', 'hexabuilder' ), __( 'Posts grid', 'hexabuilder' ), __( 'Comparison table', 'hexabuilder' ), __( 'Team member', 'hexabuilder' ), __( 'Logo strip', 'hexabuilder' ), __( 'Timeline', 'hexabuilder' ), __( 'Steps', 'hexabuilder' ), __( 'Table', 'hexabuilder' ), __( 'Countdown', 'hexabuilder' ), __( 'Before / after', 'hexabuilder' ), __( 'Image hotspots', 'hexabuilder' ), __( 'Content switcher', 'hexabuilder' ), __( 'Show more text', 'hexabuilder' ), __( 'Search box', 'hexabuilder' ) ),
 			),
 		);
 	}

@@ -339,11 +339,15 @@ check( 'assets: add-on base dir', '/x/addon/assets/form.css' === $aw->asset_path
 check( 'assets: add-on base url', 'https://e.x/addon/assets/form.js' === $aw->asset_url( 'form.js' ) );
 check( 'assets: no folders or traversal', '' === $aw->asset_path( '../secret.css' ) && '' === $aw->asset_url( 'a/b.js' ) && '' === $aw->asset_path( '.htaccess' ) );
 
+// Widgets moved from PRO to Free in 1.9.0 (both builds).
+require __DIR__ . '/free_widgets_190.inc.php';
+
 // PRO build only: licence guard and Essentials widgets.
 if ( is_file( __DIR__ . '/../src/Licensing/License_Guard.php' ) ) {
 	require __DIR__ . '/pro_tests.inc.php';
 } else {
-	check( 'free build: no PRO widgets registered', ! Registry::get( 'hexa/tabs' ) && ! class_exists( 'HexaBuilder\\Widgets\\Pro\\Tabs' ) );
+	check( 'free build: no PRO widgets registered', ! Registry::get( 'hexa/pricing' ) && ! class_exists( 'HexaBuilder\\Widgets\\Pro\\Pricing_Table' ) );
+	check( 'free build: the 7 widgets moved from PRO are registered', Registry::get( 'hexa/tabs' ) && Registry::get( 'hexa/accordion' ) && Registry::get( 'hexa/testimonial' ) && Registry::get( 'hexa/icon-box' ) && Registry::get( 'hexa/slider' ) && Registry::get( 'hexa/progress' ) && Registry::get( 'hexa/counter' ) );
 }
 
 // --- Free widgets added in 1.4.0 / 1.1.0: icon list, numbers, notice, quote.
@@ -457,8 +461,8 @@ check( 'icons: stroke width validated', str_contains( Icons::svg( 'star', '', 40
 $iw = new Icon_W();
 check( 'icon field: Lucide key kept, unknown falls back to default', 'lucide:phone' === $iw->sanitize( array( 'icon' => 'lucide:phone' ) )['icon'] && 'star' === $iw->sanitize( array( 'icon' => 'lucide:nope' ) )['icon'] );
 check( 'icon widget renders a Lucide icon', str_contains( $iw->render( $iw->sanitize( array( 'icon' => 'lucide:phone' ) ), '' ), '<svg' ) );
-if ( class_exists( 'HexaBuilder\\Widgets\\Pro\\Icon_Box' ) ) {
-	$ib = new \HexaBuilder\Widgets\Pro\Icon_Box();
+if ( class_exists( 'HexaBuilder\\Widgets\\Free\\Icon_Box' ) ) {
+	$ib = new \HexaBuilder\Widgets\Free\Icon_Box();
 	check( 'icon box: old "none" value becomes empty, old keys still render', '' === $ib->sanitize( array( 'icon' => 'none' ) )['icon'] && str_contains( $ib->render( array( 'icon' => 'gift', 'title' => 'T' ), '' ), 'stroke-width="1.8"' ) && ! str_contains( $ib->render( array( 'icon' => '', 'title' => 'T' ), '' ), '<svg' ) );
 }
 

@@ -17,7 +17,7 @@ php tests/prepare.php     Resets the settings and creates the pages/images the e
                           because the tests change the pages they use.
 php tests/run.php         PHP unit tests (no WordPress needed): Css_Compiler, Tree, Renderer, widgets, licence gate.
 node tests/js-parity.mjs  Editor JS CSS compiler must match the PHP compiler on tests/fixtures.
-php tests/security_test.php, rest_render_test.php, widgets170_test.php, widgets180_test.php, p4_test.php
+php tests/security_test.php, rest_render_test.php, widgets170_test.php, widgets180_test.php, moved_widgets_test.php, p4_test.php
                           (WP) hostile data, REST permissions, rendering of widgets, templates.
 php tests/s4_test.php     (WP) Site Health, Widgets screen save/permissions; with HEXA_TEST_DESTRUCTIVE=1 also uninstall.php.
 node tests/e2e.mjs        End-to-end test of the visual editor.

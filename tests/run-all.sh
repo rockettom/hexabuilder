@@ -31,6 +31,7 @@ run "security"                        php security_test.php
 run "REST + render"                   php rest_render_test.php
 run "widgets 1.7"                     php widgets170_test.php
 run "widgets 1.8"                     php widgets180_test.php
+run "widgets moved from PRO (1.9.0)"  php moved_widgets_test.php
 run "p4 (templates/globals)"          php p4_test.php
 prep
 run "stage 4 (site health, widgets)"  php s4_test.php
