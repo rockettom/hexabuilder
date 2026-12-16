@@ -1,0 +1,70 @@
+# Uploads the Free plugin to the WordPress.org plugin directory (SVN: plugins.svn.wordpress.org/hexabuilder).
+#
+# Runs:
+#   - by hand: Actions › "Deploy to WordPress.org" › Run workflow (dry run is ON by default – untick it to upload);
+#   - automatically from "Release Free" after a new version is released on GitHub.
+#
+# Needs two repository secrets (Settings › Secrets and variables › Actions):
+#   SVN_USERNAME – WordPress.org username of a committer (e.g. hexaapp), case-sensitive, not the e-mail;
+#   SVN_PASSWORD – the separate SVN password from https://profiles.wordpress.org/me/profile/edit/group/3/?screen=svn-password
+# Without them the job only checks the package and stops.
+#
+# What goes to WordPress.org: exactly the ZIP that tools/build-zip.py builds and checks (no PRO code,
+# no tests/tools), plus the directory page assets from .wordpress-org/ (banners, icons, screenshots).
+name: Deploy to WordPress.org
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run (show the changes, do not upload)'
+        type: boolean
+        default: true
+  workflow_call:
+    inputs:
+      dry_run:
+        type: boolean
+        default: false
+    secrets:
+      SVN_USERNAME:
+        required: false
+      SVN_PASSWORD:
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-wporg
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # Optional: add required reviewers to this environment (Settings › Environments) to approve every upload.
+    environment: wordpress-org
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and check the Free package
+        run: |
+          if [ -d freemius ]; then echo "PRO code found on main – refusing to deploy." >&2; exit 1; fi
+          mkdir -p "$RUNNER_TEMP/dist"
+          python3 tools/build-zip.py "$RUNNER_TEMP/dist"
+          cd "$RUNNER_TEMP/dist" && unzip -q hexabuilder-*.zip
+
+      - name: Install Subversion
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq subversion rsync
+
+      - name: Upload to WordPress.org
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+        run: |
+          if [ -z "$SVN_USERNAME" ] || [ -z "$SVN_PASSWORD" ]; then
+            echo "::warning::SVN_USERNAME / SVN_PASSWORD secrets are not set – package checked, nothing uploaded."
+            exit 0
+          fi
+          tools/deploy-wporg.sh "$RUNNER_TEMP/dist/hexabuilder" .wordpress-org

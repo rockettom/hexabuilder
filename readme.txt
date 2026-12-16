@@ -1,5 +1,5 @@
 === HexaBuilder ===
-Contributors: tmzaappl
+Contributors: hexaapp
 Tags: page builder, layout, containers, flexbox, grid
 Requires at least: 7.0
 Tested up to: 7.2
@@ -84,8 +84,9 @@ No other external services are used.
 
 == Screenshots ==
 
-1. The visual editor with the layers tree, the canvas and the properties panel.
-2. The Widgets screen.
+1. The visual editor: layers tree, live canvas and the properties panel of a grid container.
+2. The Add panel with ready-made containers, sections and widgets.
+3. The Widgets screen: switch widgets on or off for the editor.
 
 == Changelog ==
 = 1.8.0 =

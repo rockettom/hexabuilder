@@ -4,6 +4,7 @@
 #                                https://github.com/rockettom/hexabuilder/releases/latest/download/hexabuilder.zip
 #   hexabuilder-<version>.zip  – versioned copy.
 # If the tag v<version> already exists nothing happens, so ordinary commits without a version bump are skipped.
+# After a new release the same package is uploaded to WordPress.org (deploy-wporg.yml).
 name: Release Free
 
 on:
@@ -22,6 +23,8 @@ jobs:
   release:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    outputs:
+      created: ${{ steps.v.outputs.exists == 'false' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -60,3 +63,12 @@ jobs:
             --latest
         env:
           GH_TOKEN: ${{ github.token }}
+
+  # A new version was released on GitHub: upload the same package to WordPress.org.
+  wordpress-org:
+    needs: release
+    if: needs.release.outputs.created == 'true'
+    uses: ./.github/workflows/deploy-wporg.yml
+    with:
+      dry_run: false
+    secrets: inherit
