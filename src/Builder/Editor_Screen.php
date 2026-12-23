@@ -8,6 +8,7 @@ use HexaBuilder\Core\Settings;
 use HexaBuilder\Licensing\Feature_Gate;
 use HexaBuilder\Core\Theme_Bridge;
 use HexaBuilder\Widgets\Registry;
+use HexaBuilder\Widgets\Widget_Groups;
 
 /**
  * Full-screen visual editor WITHOUT the WordPress admin menu.
@@ -143,6 +144,7 @@ final class Editor_Screen {
 				'id'      => $widget->id(),
 				'title'   => $widget->title(),
 				'pack'    => $widget->pack(),
+				'group'   => Widget_Groups::of( $widget ),
 				'dynamic' => $widget->is_dynamic(),
 				'preview' => $widget->preview_mode(),
 				'fields'  => $widget->fields(),
@@ -169,6 +171,8 @@ final class Editor_Screen {
 			'hasContent'     => ! $enabled && '' !== trim( (string) $post->post_content ),
 			'template'       => Storage::template( $post->ID ),
 			'widgets'        => $widgets,
+			'groups'         => Widget_Groups::labels(),
+			'menu'           => array(), // Extensions: items of the "More" menu, array( 'label' => ..., 'event' => name of the DOM event sent to document ).
 			'license'        => array_merge( Feature_Gate::status(), array( 'account_url' => Feature_Gate::account_url() ) ),
 			'disabledWidgets' => array_values( (array) ( $settings['disabled_widgets'] ?? array() ) ),
 			'schema'         => Css_Compiler::schema(),
@@ -193,14 +197,14 @@ final class Editor_Screen {
 			'historyUrl'     => self::history_url( $post ),
 			'viewUrl'        => (string) ( 'publish' === $post->post_status ? get_permalink( $post ) : get_preview_post_link( $post ) ),
 			'i18n'           => self::strings(),
-		);		/**
+		);
+		/**
 		 * Filter the editor configuration (extensions add their own keys).
 		 *
 		 * @param array<string,mixed> $config Configuration.
 		 * @param \WP_Post            $post   Edited post.
 		 */
 		return (array) apply_filters( 'hexa_editor_config', $config, $post );
-
 	}
 
 	/** @return array<string,string> */
@@ -295,6 +299,10 @@ final class Editor_Screen {
 			'lic_manage'      => __( 'Renew or manage licence', 'hexabuilder' ),
 			'lic_locked_note' => __( 'This premium widget is read-only. You can move or delete it.', 'hexabuilder' ),
 			'widgets'         => __( 'Widgets', 'hexabuilder' ),
+			'widget_search'   => __( 'Search widgets', 'hexabuilder' ),
+			'widget_none'     => __( 'No widgets found.', 'hexabuilder' ),
+			'widget_off'      => __( 'Unavailable widget', 'hexabuilder' ),
+			'widget_off_note' => __( 'The plugin or module of this widget is switched off. The widget stays in the layout and works again after you switch it back on. You can move, rename or delete it.', 'hexabuilder' ),
 			'container'       => __( 'Container', 'hexabuilder' ),
 			'preset_1'        => __( '1 column', 'hexabuilder' ),
 			'preset_2'        => __( '2 columns', 'hexabuilder' ),

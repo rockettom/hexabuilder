@@ -1995,3 +1995,47 @@ msgstr "Tekst z „Pokaż więcej”"
 #: src/Admin/Widgets_Screen.php
 msgid "Search box"
 msgstr "Wyszukiwarka"
+
+#: src/Builder/Editor_Screen.php
+msgid "Search widgets"
+msgstr "Szukaj widgetów"
+
+#: src/Builder/Editor_Screen.php
+msgid "No widgets found."
+msgstr "Nie znaleziono widgetów."
+
+#: src/Builder/Editor_Screen.php
+msgid "Unavailable widget"
+msgstr "Niedostępny widget"
+
+#: src/Builder/Editor_Screen.php
+msgid "The plugin or module of this widget is switched off. The widget stays in the layout and works again after you switch it back on. You can move, rename or delete it."
+msgstr "Wtyczka lub moduł tego widgetu jest wyłączony. Widget zostaje w układzie i zadziała po ponownym włączeniu. Możesz go przesunąć, zmienić mu nazwę lub usunąć."
+
+#: src/Widgets/Widget_Groups.php
+msgid "Basics"
+msgstr "Podstawowe"
+
+#: src/Widgets/Widget_Groups.php
+msgid "Pictures and media"
+msgstr "Zdjęcia i multimedia"
+
+#: src/Widgets/Widget_Groups.php
+msgid "Content blocks"
+msgstr "Bloki treści"
+
+#: src/Widgets/Widget_Groups.php
+msgid "Forms and contact"
+msgstr "Formularze i kontakt"
+
+#: src/Widgets/Widget_Groups.php
+msgid "Posts and site"
+msgstr "Wpisy i witryna"
+
+#: src/Widgets/Widget_Groups.php
+msgid "Shop and payments"
+msgstr "Sklep i płatności"
+
+#: src/Widgets/Widget_Groups.php
+msgid "Other"
+msgstr "Inne"

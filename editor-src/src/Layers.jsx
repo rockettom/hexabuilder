@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { t, cx, widgetById } from './config.js';
+import { t, cx, widgetById, isOff } from './config.js';
 import { useStore } from './store.js';
 import * as T from './tree.js';
 
@@ -14,7 +14,7 @@ function labelOf( node ) {
 	const w = widgetById[ node.widget ];
 	const d = node.data || {};
 	const raw = String( d.text || d.content || '' ).replace( /<[^>]*>/g, '' ).trim();
-	return ( w ? w.title : node.widget ) + ( raw ? ' · ' + raw.slice( 0, 22 ) : '' );
+	return ( w ? w.title : t( 'widget_off' ) + ' · ' + node.widget ) + ( raw ? ' · ' + raw.slice( 0, 22 ) : '' );
 }
 
 function Row( { node, depth } ) {
@@ -118,7 +118,7 @@ function Row( { node, depth } ) {
 				) }
 				<span className="hxb-row__actions">
 					<button type="button" title={ t( 'rename' ) } aria-label={ t( 'rename' ) } onClick={ ( e ) => { e.stopPropagation(); startEdit(); } }>✎</button>
-					<button type="button" title={ t( 'duplicate' ) } aria-label={ t( 'duplicate' ) } onClick={ ( e ) => { e.stopPropagation(); duplicateNode( node.id ); } }>⧉</button>
+					{ ! isOff( node ) && <button type="button" title={ t( 'duplicate' ) } aria-label={ t( 'duplicate' ) } onClick={ ( e ) => { e.stopPropagation(); duplicateNode( node.id ); } }>⧉</button> }
 					<button type="button" title={ t( 'delete' ) } aria-label={ t( 'delete' ) } onClick={ ( e ) => { e.stopPropagation(); removeNode( node.id ); } }>✕</button>
 				</span>
 			</div>

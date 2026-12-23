@@ -1,5 +1,5 @@
 import React from 'react';
-import { cfg, t, widgetById } from './config.js';
+import { cfg, t, widgetById, isOff } from './config.js';
 import { useStore } from './store.js';
 import { extSections } from './clip.js';
 import * as T from './tree.js';
@@ -242,7 +242,7 @@ function AdvancedSections( { node } ) {
 function WidgetInspector( { node } ) {
 	const setData = useStore( ( s ) => s.setData );
 	const w = widgetById[ node.widget ];
-	if ( ! w ) return null;
+	if ( ! w ) return <div className="hxb-section"><p className="hxb-lic-note" role="note">{ t( 'widget_off_note' ) }</p></div>;
 	const data = node.data || {};
 	return (
 		<div className="hxb-section">
@@ -309,7 +309,8 @@ export function Inspector() {
 	const hasStyle = useStore( ( s ) => s.hasStyle );
 	const node = selectedId ? T.getNode( tree, selectedId ) : null;
 	if ( ! node ) return <p className="hxb-empty">{ t( 'select_hint' ) }</p>;
-	const locked = node.type === 'widget' && !! ( widgetById[ node.widget ] || {} ).locked;
+	const off = isOff( node );
+	const locked = off || ( node.type === 'widget' && !! ( widgetById[ node.widget ] || {} ).locked );
 	const title = node.type === 'container' ? t( 'container' ) : ( widgetById[ node.widget ] || {} ).title || node.widget;
 	const pos = T.siblingPos( tree, node.id ) || { index: 0, count: 1 };
 	return (
@@ -321,7 +322,7 @@ export function Inspector() {
 					<button type="button" title={ t( 'move_down' ) + ' (Alt+↓)' } aria-label={ t( 'move_down' ) } onClick={ () => moveBy( node.id, 1 ) } disabled={ pos.index >= pos.count - 1 }>↓</button>
 					<button type="button" title={ t( 'copy' ) + ' (Ctrl+C)' } aria-label={ t( 'copy' ) } onClick={ () => copyNode( node.id ) } disabled={ locked }>⎘</button>
 					<button type="button" title={ t( 'paste' ) + ' (Ctrl+V)' } aria-label={ t( 'paste' ) } onClick={ pasteNode } disabled={ ! hasClip }>📋</button>
-					<button type="button" title={ t( 'copy_style' ) } aria-label={ t( 'copy_style' ) } onClick={ () => copyStyle( node.id ) }>🖌</button>
+					<button type="button" title={ t( 'copy_style' ) } aria-label={ t( 'copy_style' ) } onClick={ () => copyStyle( node.id ) } disabled={ off }>🖌</button>
 					<button type="button" title={ t( 'paste_style' ) } aria-label={ t( 'paste_style' ) } onClick={ () => pasteStyle( node.id ) } disabled={ ! hasStyle || locked }>🎨</button>
 					<button type="button" title={ t( 'duplicate' ) } aria-label={ t( 'duplicate' ) } onClick={ () => duplicateNode( node.id ) } disabled={ locked }>⧉</button>
 					<button type="button" title={ t( 'delete' ) } aria-label={ t( 'delete' ) } onClick={ () => removeNode( node.id ) }>✕</button>

@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import * as T from './tree.js';
-import { cfg, t, widgetById } from './config.js';
+import { cfg, t, widgetById, isOff } from './config.js';
 import { cleanNode, cleanProps, cleanExt, extSections, height } from './clip.js';
 
 const CLIP_KEY = 'hexa_clipboard';
@@ -197,7 +197,7 @@ export const useStore = create( ( set, get ) => ( {
 		const s = get();
 		const node = T.getNode( s.tree, id );
 		const loc = T.locate( s.tree, id );
-		if ( ! node || ! loc ) return;
+		if ( ! node || ! loc || isOff( node ) ) return;
 		const copy = T.cloneWithNewIds( node );
 		get().commit( T.insertAt( s.tree, loc.parentId, loc.index + 1, copy ), null, t( 'h_duplicated' ) + ' · ' + nodeLabel( s.tree, id ) );
 		set( { selectedId: copy.id } );
@@ -258,11 +258,12 @@ export const useStore = create( ( set, get ) => ( {
 	// --- clipboard (shared between pages through localStorage) ----------------------
 	copyNode( id ) {
 		const node = T.getNode( get().tree, id );
-		if ( ! node ) return;
+		if ( ! node || isOff( node ) ) return;
 		writeClip( node );
 		set( { hasClip: true } );
 	},
 	cutNode( id ) {
+		if ( isOff( T.getNode( get().tree, id ) ) ) return;
 		get().copyNode( id );
 		get().removeNode( id );
 	},

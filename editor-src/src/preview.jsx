@@ -125,7 +125,7 @@ const CLIENT = { 'hxb/heading': Heading, 'hxb/text': Text, 'hxb/button': Button 
 export function WidgetView( { node } ) {
 	const c = useCommon( node.id );
 	const w = widgetById[ node.widget ];
-	if ( ! w ) return null;
+	if ( ! w ) return <div className="hxb-ed-server" { ...c.props }><div className="hxb-ed-emptyw">{ t( 'widget_off' ) }: { node.name || node.widget }</div></div>;
 	const Comp = w.preview === 'client' ? CLIENT[ node.widget ] : null;
 	// Extension data that changes the widget's content (e.g. dynamic fields) is previewed by the server.
 	return Comp && ! serverExt( node ) ? <Comp node={ node } c={ c } /> : <ServerPreview node={ node } c={ c } />;

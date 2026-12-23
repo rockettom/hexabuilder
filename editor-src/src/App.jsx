@@ -128,6 +128,12 @@ function TopBar() {
 								file.text().then( ( txt ) => importJson( txt ) );
 							} } />
 						</label>
+						{ ( Array.isArray( cfg.menu ) ? cfg.menu : [] ).map( ( item ) => (
+							<button key={ item.event } type="button" onClick={ ( e ) => {
+								e.currentTarget.closest( 'details' ).open = false;
+								document.dispatchEvent( new CustomEvent( item.event ) );
+							} }>{ item.label }</button>
+						) ) }
 						{ cfg.historyUrl && <a href={ cfg.historyUrl } target="_blank" rel="noopener noreferrer">{ t( 'history' ) } ↗</a> }
 						{ cfg.hasBackup && <button type="button" onClick={ restoreOriginal }>{ t( 'restore_orig' ) }</button> }
 					</div>
