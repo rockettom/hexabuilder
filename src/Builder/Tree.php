@@ -28,16 +28,32 @@ final class Tree {
 	 * Sanitize an untrusted tree. Unknown keys, unknown widgets and invalid
 	 * values are dropped; each removal adds a warning.
 	 *
-	 * @param array<string,mixed> $input    Untrusted tree.
-	 * @param array<int,string>   $warnings Warnings (by reference).
+	 * With the stored tree of the same post, widgets and element settings that belong to a plugin or module
+	 * which is switched off now are kept exactly as stored (they can be moved, renamed and removed, not added
+	 * or changed), so they work again when it is switched back on.
+	 *
+	 * @param array<string,mixed>      $input    Untrusted tree.
+	 * @param array<int,string>        $warnings Warnings (by reference).
+	 * @param array<string,mixed>|null $stored   Tree stored for this post.
 	 * @return array<string,mixed>
 	 */
-	public static function sanitize( array $input, array &$warnings = array() ): array {
+	public static function sanitize( array $input, array &$warnings = array(), ?array $stored = null ): array {
 		$ctx   = array(
 			'count'   => 0,
 			'ids'     => array(),
 			'anchors' => array(),
+			'stored'  => array(),
 		);
+		if ( null !== $stored ) {
+			Css_Compiler::walk(
+				(array) ( $stored['root'] ?? array() ),
+				static function ( array $node ) use ( &$ctx ): void {
+					if ( is_string( $node['id'] ?? null ) ) {
+						$ctx['stored'][ $node['id'] ] = $node;
+					}
+				}
+			);
+		}
 		$root  = array();
 		$nodes = $input['root'] ?? array();
 		if ( ! is_array( $nodes ) ) {
@@ -117,13 +133,25 @@ final class Tree {
 				}
 			}
 			$out['children'] = $children;
-			return self::extend( $out, $node );
+			return self::extend( $out, $node, $ctx['stored'][ $id ] ?? array() );
 		}
 
 		if ( 'widget' === $type ) {
 			$widget_id = is_string( $node['widget'] ?? null ) ? $node['widget'] : '';
 			$widget    = Registry::get( $widget_id );
 			if ( null === $widget ) {
+				$kept = $ctx['stored'][ $id ] ?? array();
+				if ( '' !== $widget_id && 'widget' === ( $kept['type'] ?? '' ) && ( $kept['widget'] ?? '' ) === $widget_id ) {
+					unset( $kept['name'] );
+					$name = self::name( $node['name'] ?? '' );
+					if ( '' !== $name ) {
+						$kept['name'] = $name;
+					}
+					if ( is_array( $kept['props'] ?? null ) ) {
+						$kept['props'] = self::unique_anchor( $kept['props'], $ctx, $warnings, $path );
+					}
+					return $kept;
+				}
 				$warnings[] = sprintf( '%s: unknown widget "%s" removed.', $path, $widget_id );
 				return null;
 			}
@@ -157,21 +185,25 @@ final class Tree {
 			if ( $responsive ) {
 				$out['responsive'] = $responsive;
 			}
-			return self::extend( $out, $node );
+			return self::extend( $out, $node, $ctx['stored'][ $id ] ?? array() );
 		}
 
 		$warnings[] = $path . ': unknown node type, removed.';
 		return null;
 	}
 
+	/** Node keys handled by the core. */
+	private const CORE_KEYS = array( 'id', 'type', 'widget', 'name', 'props', 'data', 'responsive', 'children' );
+
 	/**
 	 * Lets extensions keep their own sanitized node keys. Core keys cannot be replaced.
 	 *
-	 * @param array<string,mixed> $out Sanitized node.
-	 * @param array<string,mixed> $raw Raw node.
+	 * @param array<string,mixed> $out    Sanitized node.
+	 * @param array<string,mixed> $raw    Raw node.
+	 * @param array<string,mixed> $stored The same node as stored now (empty when new).
 	 * @return array<string,mixed>
 	 */
-	private static function extend( array $out, array $raw ): array {
+	private static function extend( array $out, array $raw, array $stored = array() ): array {
 		if ( ! function_exists( 'apply_filters' ) ) {
 			return $out;
 		}
@@ -185,6 +217,12 @@ final class Tree {
 		$extra = apply_filters( 'hexa_node_extra', array(), $raw, $out );
 		foreach ( is_array( $extra ) ? $extra : array() as $key => $value ) {
 			if ( is_string( $key ) && ! array_key_exists( $key, $out ) && 1 === preg_match( '/^[a-z_]{1,20}$/', $key ) ) {
+				$out[ $key ] = $value;
+			}
+		}
+		// Settings nobody handles now (their module is switched off): kept while they are the same as stored.
+		foreach ( array_diff_key( $stored, $out, array_flip( self::CORE_KEYS ) ) as $key => $value ) {
+			if ( array_key_exists( $key, $raw ) && $raw[ $key ] == $value ) { // phpcs:ignore Universal.Operators.StrictComparisons.LooseEqual -- key order may differ.
 				$out[ $key ] = $value;
 			}
 		}

@@ -94,7 +94,7 @@ final class Storage {
 		}
 
 		$warnings = array();
-		$tree     = Tree::sanitize( $raw, $warnings );
+		$tree     = Tree::sanitize( $raw, $warnings, self::load( $post_id ) );
 		$html     = Renderer::render( $tree, false );
 		$settings = Settings::all();
 		$css      = Css_Compiler::compile( $tree, (array) $settings['breakpoints'] );

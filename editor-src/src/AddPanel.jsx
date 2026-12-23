@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { cfg, t, widgetById } from './config.js';
 import { useStore } from './store.js';
 import { uid } from './tree.js';
@@ -86,10 +86,51 @@ function clean( node ) {
 	return node;
 }
 
-export function AddPanel() {
+// Case and accents do not matter in the search ("zdjecie" finds "Zdjęcie").
+const plain = ( s ) => String( s ).toLowerCase().replace( /ł/g, 'l' ).normalize( 'NFD' ).replace( /[\u0300-\u036f]/g, '' );
+
+function WidgetTile( { w } ) {
 	const addNode = useStore( ( s ) => s.addNode );
 	return (
+		<button
+			type="button"
+			className={ w.locked ? 'hxb-tile is-locked' : 'hxb-tile' }
+			disabled={ !! w.locked }
+			title={ w.locked ? t( 'locked_widget' ) : undefined }
+			onClick={ () => addNode( { id: uid(), type: 'widget', widget: w.id, data: defaultsFor( widgetById[ w.id ] ) } ) }
+		>
+			{ w.locked && <span aria-hidden="true">{ '\u{1F512} ' }</span> }
+			{ w.title }
+			{ w.dynamic && <small>{ t( 'dynamic' ) }</small> }
+		</button>
+	);
+}
+
+export function AddPanel() {
+	const addNode = useStore( ( s ) => s.addNode );
+	const [ query, setQuery ] = useState( '' );
+	const groups = cfg.groups || {};
+	const widgets = cfg.widgets.filter( ( w ) => ! ( cfg.disabledWidgets || [] ).includes( w.id ) );
+	const words = plain( query ).split( /\s+/ ).filter( Boolean );
+	const search = (
+		<input type="search" className="hxb-add__search" value={ query } placeholder={ t( 'widget_search' ) } aria-label={ t( 'widget_search' ) } onChange={ ( e ) => setQuery( e.target.value ) } />
+	);
+	if ( words.length ) {
+		const found = widgets.filter( ( w ) => {
+			const text = plain( w.title + ' ' + w.id + ' ' + ( groups[ w.group ] || '' ) );
+			return words.every( ( x ) => text.includes( x ) );
+		} );
+		return (
+			<div className="hxb-add">
+				{ search }
+				<div className="hxb-grid">{ found.map( ( w ) => <WidgetTile key={ w.id } w={ w } /> ) }</div>
+				<p className="hxb-add__none" role="status">{ found.length ? '' : t( 'widget_none' ) }</p>
+			</div>
+		);
+	}
+	return (
 		<div className="hxb-add">
+			{ search }
 			<h3>{ t( 'containers' ) }</h3>
 			<div className="hxb-grid">
 				{ PRESETS.map( ( p ) => (
@@ -98,23 +139,15 @@ export function AddPanel() {
 					</button>
 				) ) }
 			</div>
-			<h3>{ t( 'widgets' ) }</h3>
-			<div className="hxb-grid">
-				{ cfg.widgets.filter( ( w ) => ! ( cfg.disabledWidgets || [] ).includes( w.id ) ).map( ( w ) => (
-					<button
-						key={ w.id }
-						type="button"
-						className={ w.locked ? 'hxb-tile is-locked' : 'hxb-tile' }
-						disabled={ !! w.locked }
-						title={ w.locked ? t( 'locked_widget' ) : undefined }
-						onClick={ () => addNode( { id: uid(), type: 'widget', widget: w.id, data: defaultsFor( widgetById[ w.id ] ) } ) }
-					>
-						{ w.locked && <span aria-hidden="true">{ '\u{1F512} ' }</span> }
-						{ w.title }
-						{ w.dynamic && <small>{ t( 'dynamic' ) }</small> }
-					</button>
-				) ) }
-			</div>
+			{ Object.keys( groups ).map( ( g ) => {
+				const list = widgets.filter( ( w ) => w.group === g );
+				return list.length > 0 && (
+					<details key={ g } className="hxb-add__group" open>
+						<summary>{ groups[ g ] } <span>{ list.length }</span></summary>
+						<div className="hxb-grid">{ list.map( ( w ) => <WidgetTile key={ w.id } w={ w } /> ) }</div>
+					</details>
+				);
+			} ) }
 		</div>
 	);
 }

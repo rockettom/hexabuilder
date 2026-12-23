@@ -32,7 +32,14 @@ final class Css_Writer {
 
 	/** Stamp of one post's stylesheet; extensions add what else it depends on (e.g. global elements). */
 	public static function post_stamp( int $post_id ): string {
-		return (string) apply_filters( 'hexa_css_stamp', self::stamp(), $post_id );
+		$stamp = self::stamp();
+		// Widgets that are not available now have no CSS in the file: rebuild it when they come back.
+		$used = get_post_meta( $post_id, Storage::META_USED, true );
+		$off  = array_filter( is_array( $used ) ? $used : array(), static fn( $id ): bool => null === Registry::get( (string) $id ) );
+		if ( $off ) {
+			$stamp .= ':off' . substr( md5( implode( ',', $off ) ), 0, 8 );
+		}
+		return (string) apply_filters( 'hexa_css_stamp', $stamp, $post_id );
 	}
 
 	/**

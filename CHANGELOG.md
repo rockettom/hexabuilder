@@ -2,6 +2,12 @@
 
 The latest releases are listed in readme.txt. Full history:
 
+## 1.10.0
+
+* Fix: widgets and settings of a switched-off plugin or module (e.g. a HexaAddOns module) are no longer removed when the page is saved. They stay in the layout, the editor shows them as "Unavailable widget", and they work again after the module is switched back on.
+* New: search and groups in the Add panel.
+* For add-on developers: filter hexa_widget_group (group of a widget in the Add panel) and the "menu" key of hexa_editor_config (items of the "More" menu).
+
 ## 1.9.0
 
 * New in the free version: 7 widgets that were PRO until now - Accordion / FAQ (with FAQ structured data), Tabs, Testimonial, Icon box, Slider (image carousel with keyboard control and a pause button), Progress bars and Animated numbers. Pages made with them in HexaBuilder PRO keep their content: the widget IDs did not change.

@@ -62,7 +62,9 @@ final class Renderer {
 		if ( 'widget' === ( $node['type'] ?? '' ) ) {
 			$widget = Registry::get( (string) ( $node['widget'] ?? '' ) );
 			if ( null === $widget ) {
-				return '';
+				// Its plugin or module is switched off: nothing is shown, but the saved page keeps the place,
+				// so the widget is back as soon as it is available again.
+				return $with_dynamic ? '' : '<!--hxb:dyn id="' . $id . '"-->';
 			}
 			if ( $widget->is_dynamic() && ! $with_dynamic ) {
 				return '<!--hxb:dyn id="' . $id . '"-->';

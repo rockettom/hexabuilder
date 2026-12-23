@@ -1993,3 +1993,47 @@ msgstr ""
 #: src/Admin/Widgets_Screen.php
 msgid "Search box"
 msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgid "Search widgets"
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgid "No widgets found."
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgid "Unavailable widget"
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgid "The plugin or module of this widget is switched off. The widget stays in the layout and works again after you switch it back on. You can move, rename or delete it."
+msgstr ""
+
+#: src/Widgets/Widget_Groups.php
+msgid "Basics"
+msgstr ""
+
+#: src/Widgets/Widget_Groups.php
+msgid "Pictures and media"
+msgstr ""
+
+#: src/Widgets/Widget_Groups.php
+msgid "Content blocks"
+msgstr ""
+
+#: src/Widgets/Widget_Groups.php
+msgid "Forms and contact"
+msgstr ""
+
+#: src/Widgets/Widget_Groups.php
+msgid "Posts and site"
+msgstr ""
+
+#: src/Widgets/Widget_Groups.php
+msgid "Shop and payments"
+msgstr ""
+
+#: src/Widgets/Widget_Groups.php
+msgid "Other"
+msgstr ""
