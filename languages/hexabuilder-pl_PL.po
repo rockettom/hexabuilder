@@ -2039,3 +2039,179 @@ msgstr "Sklep i płatności"
 #: src/Widgets/Widget_Groups.php
 msgid "Other"
 msgstr "Inne"
+
+#: src/Admin/Widgets_Screen.php
+msgid "Turn the group on"
+msgstr "Włącz grupę"
+
+#: src/Admin/Widgets_Screen.php
+msgid "Turn the group off"
+msgstr "Wyłącz grupę"
+
+#: src/Admin/Widgets_Screen.php
+msgid "A widget that is switched off only disappears from the \"Add\" panel. Pages that use it keep working."
+msgstr "Wyłączony widget znika tylko z panelu „Dodaj”. Strony, które go używają, działają dalej."
+
+#: src/Admin/Widgets_Screen.php
+msgid "Plugin"
+msgstr "Wtyczka"
+
+#: src/Admin/Settings_Screen.php
+msgid "Used by every page built with HexaBuilder. The same colours can be changed in the editor, on the Style tab."
+msgstr "Używane na każdej stronie zbudowanej w HexaBuilderze. Te same kolory zmienisz też w edytorze, w zakładce „Style”."
+
+#: src/Admin/Settings_Screen.php
+msgid "Lengths such as 16px or 1rem."
+msgstr "Długości, np. 16px lub 1rem."
+
+#: src/Widgets/Widget_Groups.php
+msgid "Other plugins"
+msgstr "Inne wtyczki"
+
+#: src/Core/Settings.php
+msgid "Page background"
+msgstr "Tło strony"
+
+#: src/Core/Settings.php
+msgid "Small gap"
+msgstr "Mały odstęp"
+
+#: src/Core/Settings.php
+msgid "Medium gap"
+msgstr "Średni odstęp"
+
+#: src/Core/Settings.php
+msgid "Large gap"
+msgstr "Duży odstęp"
+
+#: src/Builder/Editor_Screen.php
+msgid "Page layout"
+msgstr "Układ strony"
+
+#: src/Builder/Editor_Screen.php
+msgid "Loading icons..."
+msgstr "Wczytuję ikony..."
+
+#: src/Builder/Editor_Screen.php
+msgid "Something is set in this group"
+msgstr "W tej grupie coś jest ustawione"
+
+#: src/Builder/Editor_Screen.php
+msgid "Plain block"
+msgstr "Zwykły blok"
+
+#: src/Builder/Editor_Screen.php
+msgid "Section"
+msgstr "Sekcja"
+
+#: src/Builder/Editor_Screen.php
+msgid "Header"
+msgstr "Nagłówek strony"
+
+#: src/Builder/Editor_Screen.php
+msgid "Footer"
+msgstr "Stopka"
+
+#: src/Builder/Editor_Screen.php
+msgid "Navigation"
+msgstr "Nawigacja"
+
+#: src/Builder/Editor_Screen.php
+msgid "Side panel"
+msgstr "Panel boczny"
+
+#: src/Builder/Editor_Screen.php
+msgid "Main content"
+msgstr "Główna treść"
+
+#: src/Builder/Editor_Screen.php
+msgid "Article"
+msgstr "Artykuł"
+
+#: src/Builder/Editor_Screen.php
+msgid "Flexible (row or column)"
+msgstr "Elastyczny (rząd lub kolumna)"
+
+#: src/Builder/Editor_Screen.php
+msgid "Grid"
+msgstr "Siatka"
+
+#: src/Builder/Editor_Screen.php
+msgid "Side by side"
+msgstr "Obok siebie"
+
+#: src/Builder/Editor_Screen.php
+msgid "One under another"
+msgstr "Jeden pod drugim"
+
+#: src/Builder/Editor_Screen.php
+msgid "Side by side, reversed"
+msgstr "Obok siebie, odwrotnie"
+
+#: src/Builder/Editor_Screen.php
+msgid "One under another, reversed"
+msgstr "Jeden pod drugim, odwrotnie"
+
+#: src/Builder/Editor_Screen.php
+msgid "At the start"
+msgstr "Na początku"
+
+#: src/Builder/Editor_Screen.php
+msgid "At the end"
+msgstr "Na końcu"
+
+#: src/Builder/Editor_Screen.php
+msgid "Spread to the edges"
+msgstr "Rozsuń do krawędzi"
+
+#: src/Builder/Editor_Screen.php
+msgid "Even space around"
+msgstr "Równe odstępy wokół"
+
+#: src/Builder/Editor_Screen.php
+msgid "Equal gaps everywhere"
+msgstr "Wszędzie równe odstępy"
+
+#: src/Builder/Editor_Screen.php
+msgid "Stretch"
+msgstr "Rozciągnij"
+
+#: src/Builder/Editor_Screen.php
+msgid "Along the text line"
+msgstr "Do linii tekstu"
+
+#: src/Builder/Editor_Screen.php
+msgid "Justified"
+msgstr "Wyjustowany"
+
+#: src/Builder/Editor_Screen.php
+msgid "Regular"
+msgstr "Zwykła"
+
+#: src/Builder/Editor_Screen.php
+msgid "Medium weight"
+msgstr "Średnia"
+
+#: src/Builder/Editor_Screen.php
+msgid "Semi-bold"
+msgstr "Półgruba"
+
+#: src/Builder/Editor_Screen.php
+msgid "Solid line"
+msgstr "Ciągła"
+
+#: src/Builder/Editor_Screen.php
+msgid "Small shadow"
+msgstr "Mały cień"
+
+#: src/Builder/Editor_Screen.php
+msgid "Medium shadow"
+msgstr "Średni cień"
+
+#: src/Builder/Editor_Screen.php
+msgid "Large shadow"
+msgstr "Duży cień"
+
+#: hexabuilder.php
+msgid "HexaBuilder Free and HexaBuilder PRO cannot run together. The Free version is switched off while PRO is active - reload this page."
+msgstr "HexaBuilder Free i HexaBuilder PRO nie mogą działać razem. Wersja Free jest wyłączona, dopóki aktywne jest PRO - odśwież tę stronę."

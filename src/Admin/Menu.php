@@ -12,8 +12,19 @@ final class Menu {
 
 	public static function init(): void {
 		add_action( 'admin_menu', array( self::class, 'register' ) );
+		add_action( 'admin_enqueue_scripts', array( self::class, 'assets' ) );
 		Settings_Screen::init();
 		Widgets_Screen::init();
+	}
+
+	/** Styles and script of the Settings and Widgets screens (loaded nowhere else). */
+	public static function assets(): void {
+		$page = isset( $_GET['page'] ) ? sanitize_key( (string) wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only picks the screen.
+		if ( ! in_array( $page, array( 'hexa-settings', 'hexa-widgets' ), true ) ) {
+			return;
+		}
+		wp_enqueue_style( 'hexa-admin', HEXA_URL . 'assets/admin/admin.css', array(), HEXA_VERSION );
+		wp_enqueue_script( 'hexa-admin', HEXA_URL . 'assets/admin/admin.js', array(), HEXA_VERSION, true );
 	}
 
 	public static function register(): void {

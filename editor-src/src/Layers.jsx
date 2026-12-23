@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { t, cx, widgetById, isOff } from './config.js';
+import { cfg, t, cx, widgetById, isOff } from './config.js';
+import { Ico, WidgetIcon, containerIcon } from './icons.jsx';
 import { useStore } from './store.js';
 import * as T from './tree.js';
 
@@ -8,8 +9,9 @@ let dragId = null;
 function labelOf( node ) {
 	if ( node.name ) return node.name;
 	if ( node.type === 'container' ) {
-		const p = node.props || {};
-		return t( 'container' ) + ' · ' + ( p.tag || 'div' ) + ( p.display ? ' ' + p.display : '' );
+		// "Section", "Header", "Footer"...; a plain block is simply a container.
+		const tag = ( node.props || {} ).tag;
+		return ( tag && tag !== 'div' && cfg.i18n[ 'o_' + tag ] ) || t( 'container' );
 	}
 	const w = widgetById[ node.widget ];
 	const d = node.data || {};
@@ -92,9 +94,11 @@ function Row( { node, depth } ) {
 						toggleCollapsed( node.id );
 					} }
 				>
-					{ collapsed ? '▸' : '▾' }
+					<Ico name={ collapsed ? 'chevron-right' : 'chevron-down' } size={ 14 } />
 				</button>
-				<span className={ cx( 'hxb-row__icon', isContainer ? 'is-container' : 'is-widget' ) } />
+				<span className={ cx( 'hxb-row__icon', isContainer ? 'is-container' : 'is-widget' ) }>
+					{ isContainer ? <Ico name={ containerIcon( node ) } size={ 15 } /> : <WidgetIcon id={ node.widget } size={ 15 } /> }
+				</span>
 				{ editing ? (
 					<input
 						className="hxb-row__rename"
@@ -117,9 +121,9 @@ function Row( { node, depth } ) {
 					<span className="hxb-row__label" title={ t( 'rename_hint' ) } onDoubleClick={ ( e ) => { e.stopPropagation(); startEdit(); } }>{ labelOf( node ) }</span>
 				) }
 				<span className="hxb-row__actions">
-					<button type="button" title={ t( 'rename' ) } aria-label={ t( 'rename' ) } onClick={ ( e ) => { e.stopPropagation(); startEdit(); } }>✎</button>
-					{ ! isOff( node ) && <button type="button" title={ t( 'duplicate' ) } aria-label={ t( 'duplicate' ) } onClick={ ( e ) => { e.stopPropagation(); duplicateNode( node.id ); } }>⧉</button> }
-					<button type="button" title={ t( 'delete' ) } aria-label={ t( 'delete' ) } onClick={ ( e ) => { e.stopPropagation(); removeNode( node.id ); } }>✕</button>
+					<button type="button" title={ t( 'rename' ) } aria-label={ t( 'rename' ) } onClick={ ( e ) => { e.stopPropagation(); startEdit(); } }><Ico name="pencil" size={ 14 } /></button>
+					{ ! isOff( node ) && <button type="button" title={ t( 'duplicate' ) } aria-label={ t( 'duplicate' ) } onClick={ ( e ) => { e.stopPropagation(); duplicateNode( node.id ); } }><Ico name="copy-plus" size={ 14 } /></button> }
+					<button type="button" title={ t( 'delete' ) } aria-label={ t( 'delete' ) } onClick={ ( e ) => { e.stopPropagation(); removeNode( node.id ); } }><Ico name="trash" size={ 14 } /></button>
 				</span>
 			</div>
 			{ isContainer && ! collapsed && ( node.children || [] ).length > 0 && (

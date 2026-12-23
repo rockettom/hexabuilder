@@ -275,7 +275,7 @@ $m = new ReflectionMethod( \HexaBuilder\Core\Settings::class, 'sanitize_disabled
 $m->setAccessible( true );
 check( 'sanitize_disabled dedupes and cleans', $m->invoke( null, array( 'hxb/image', 'hxb/image', '', 'hxb/Spacer' ) ) === array( 'hxb/image', 'hxb/spacer' ) );
 check( 'sanitize_disabled handles non-array', $m->invoke( null, 'hxb/image' ) === array( 'hxb/image' ) );
-check( 'only existing PRO packs listed (no planned ones)', array_keys( \HexaBuilder\Admin\Widgets_Screen::pro_packs() ) === array( 'essentials' ) );
+check( 'PRO widgets listed on the Widgets screen, no pack names', count( \HexaBuilder\Admin\Widgets_Screen::pro_widgets() ) === 15 && isset( \HexaBuilder\Admin\Widgets_Screen::pro_widgets()['hexa/pricing'] ) );
 check( 'defaults: no widgets disabled', \HexaBuilder\Core\Settings::defaults()['disabled_widgets'] === array() && ! array_key_exists( 'dev_screen', \HexaBuilder\Core\Settings::defaults() ) );
 
 // --- Stage 5: licence states and guard ----------------------------------------------------------

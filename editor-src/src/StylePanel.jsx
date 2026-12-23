@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { cfg, t } from './config.js';
+import { cfg, t, tokenLabel } from './config.js';
 import { useStore } from './store.js';
 import { isColor, isLength } from './css.js';
 
@@ -26,7 +26,7 @@ export function StylePanel() {
 
 	const onSave = async () => {
 		const res = await saveTokens( draft );
-		if ( res ) setMsg( res.rejected.length ? t( 'style_rejected' ) + ' ' + res.rejected.join( ', ' ) : t( 'style_saved' ) );
+		if ( res ) setMsg( res.rejected.length ? t( 'style_rejected' ) + ' ' + res.rejected.map( tokenLabel ).join( ', ' ) : t( 'style_saved' ) );
 	};
 
 	const group = ( title, items ) =>
@@ -35,13 +35,14 @@ export function StylePanel() {
 				<h4>{ title }</h4>
 				{ items.map( ( [ n ] ) => (
 					<div className="hxb-field" key={ n }>
-						<div className="hxb-field__head"><label>{ n }</label></div>
+						<div className="hxb-field__head"><label title={ 'token:' + n }>{ tokenLabel( n ) }</label></div>
 						<div className="hxb-tokrow">
 							{ isColorToken( n ) && isColor( draft[ n ] || '' ) && /^#([0-9a-f]{6})$/i.test( draft[ n ] ) && (
-								<input type="color" value={ draft[ n ] } disabled={ ! canManage } onChange={ ( e ) => setDraft( { ...draft, [ n ]: e.target.value } ) } aria-label={ n } />
+								<input type="color" value={ draft[ n ] } disabled={ ! canManage } onChange={ ( e ) => setDraft( { ...draft, [ n ]: e.target.value } ) } aria-label={ tokenLabel( n ) } />
 							) }
 							<input
 								type="text"
+								aria-label={ tokenLabel( n ) }
 								value={ draft[ n ] ?? '' }
 								disabled={ ! canManage }
 								className={ valid( n, draft[ n ] ?? '' ) ? '' : 'is-invalid' }

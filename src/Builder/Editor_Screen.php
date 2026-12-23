@@ -9,6 +9,7 @@ use HexaBuilder\Licensing\Feature_Gate;
 use HexaBuilder\Core\Theme_Bridge;
 use HexaBuilder\Widgets\Registry;
 use HexaBuilder\Widgets\Widget_Groups;
+use HexaBuilder\Widgets\Widget_Icons;
 
 /**
  * Full-screen visual editor WITHOUT the WordPress admin menu.
@@ -69,9 +70,7 @@ final class Editor_Screen {
 
 		wp_register_style( 'hexa-editor', HEXA_URL . 'assets/editor/editor.css', array(), HEXA_VERSION );
 		// React comes from WordPress (script handles "react", "react-dom", "react-jsx-runtime").
-		// Bundled Lucide icon set for the icon picker (data only, editor screen only).
-		wp_register_script( 'hexa-icons', HEXA_URL . 'assets/icons/lucide.js', array(), HEXA_VERSION, true );
-		wp_register_script( 'hexa-editor', HEXA_URL . 'assets/editor/editor.js', array( 'react', 'react-dom', 'react-jsx-runtime', 'hexa-icons' ), HEXA_VERSION, true );
+		wp_register_script( 'hexa-editor', HEXA_URL . 'assets/editor/editor.js', array( 'react', 'react-dom', 'react-jsx-runtime' ), HEXA_VERSION, true );
 
 		// Media library (image picker) for users who may upload files.
 		$media = current_user_can( 'upload_files' );
@@ -145,6 +144,7 @@ final class Editor_Screen {
 				'title'   => $widget->title(),
 				'pack'    => $widget->pack(),
 				'group'   => Widget_Groups::of( $widget ),
+				'icon'    => Widget_Icons::of( $widget ),
 				'dynamic' => $widget->is_dynamic(),
 				'preview' => $widget->preview_mode(),
 				'fields'  => $widget->fields(),
@@ -177,10 +177,12 @@ final class Editor_Screen {
 			'disabledWidgets' => array_values( (array) ( $settings['disabled_widgets'] ?? array() ) ),
 			'schema'         => Css_Compiler::schema(),
 			'icons'          => \HexaBuilder\Widgets\Icons::builtin_markup(),
+			'iconsUrl'       => HEXA_URL . 'assets/icons/lucide.js?ver=' . HEXA_VERSION, // Full icon set, loaded by the editor when it is needed.
 			'widgetKeys'     => Css_Compiler::WIDGET_KEYS,
 			'desktopOnly'    => Css_Compiler::DESKTOP_ONLY,
 			'limits'         => array( 'depth' => \HexaBuilder\Builder\Tree::MAX_DEPTH, 'nodes' => \HexaBuilder\Builder\Tree::MAX_NODES ),
 			'tokens'         => (array) $settings['tokens'],
+			'tokenLabels'    => Settings::token_labels(),
 			'themeTokens'    => ! empty( $settings['theme_integration'] ) ? array_keys( Theme_Bridge::tokens() ) : array(),
 			'canManage'      => current_user_can( Menu::CAP ),
 			'breakpoints'    => (array) $settings['breakpoints'],
@@ -276,7 +278,7 @@ final class Editor_Screen {
 			'desktop'         => __( 'Desktop', 'hexabuilder' ),
 			'tablet'          => __( 'Tablet', 'hexabuilder' ),
 			'mobile'          => __( 'Mobile', 'hexabuilder' ),
-			'template'        => __( 'Template', 'hexabuilder' ),
+			'template'        => __( 'Page layout', 'hexabuilder' ),
 			'tpl_default'     => __( 'Theme default', 'hexabuilder' ),
 			'tpl_wide'        => __( 'Full width (theme header and footer)', 'hexabuilder' ),
 			'tpl_canvas'      => __( 'Canvas (no header or footer)', 'hexabuilder' ),
@@ -288,6 +290,7 @@ final class Editor_Screen {
 			'icon_all'        => __( 'All icons (Lucide)', 'hexabuilder' ),
 			/* translators: %d: number of icons found */
 			'icon_found'      => __( 'Found: %d', 'hexabuilder' ),
+			'icon_loading'    => __( 'Loading icons...', 'hexabuilder' ),
 			'icon_more'       => __( 'Type more letters to narrow down the list.', 'hexabuilder' ),
 			'icon_none_found' => __( 'No icons found.', 'hexabuilder' ),
 			'close'           => __( 'Close', 'hexabuilder' ),
@@ -333,6 +336,9 @@ final class Editor_Screen {
 			'section_typo'    => __( 'Typography', 'hexabuilder' ),
 			'section_border'  => __( 'Border and effects', 'hexabuilder' ),
 			'section_visibility' => __( 'Visibility', 'hexabuilder' ),
+			'section_used'    => __( 'Something is set in this group', 'hexabuilder' ),
+			'yes'             => __( 'Yes', 'hexabuilder' ),
+			'no'              => __( 'No', 'hexabuilder' ),
 			'section_attrs'   => __( 'Attributes', 'hexabuilder' ),
 			'p_margin'        => __( 'Margin', 'hexabuilder' ),
 			'p_width'         => __( 'Width', 'hexabuilder' ),
@@ -389,6 +395,39 @@ final class Editor_Screen {
 			'o_bottom'        => __( 'Bottom', 'hexabuilder' ),
 			'o_left'          => __( 'Left', 'hexabuilder' ),
 			'o_right'         => __( 'Right', 'hexabuilder' ),
+			'o_div'           => __( 'Plain block', 'hexabuilder' ),
+			'o_section'       => __( 'Section', 'hexabuilder' ),
+			'o_header'        => __( 'Header', 'hexabuilder' ),
+			'o_footer'        => __( 'Footer', 'hexabuilder' ),
+			'o_nav'           => __( 'Navigation', 'hexabuilder' ),
+			'o_aside'         => __( 'Side panel', 'hexabuilder' ),
+			'o_main'          => __( 'Main content', 'hexabuilder' ),
+			'o_article'       => __( 'Article', 'hexabuilder' ),
+			'o_flex'          => __( 'Flexible (row or column)', 'hexabuilder' ),
+			'o_grid'          => __( 'Grid', 'hexabuilder' ),
+			'o_row'           => __( 'Side by side', 'hexabuilder' ),
+			'o_column'        => __( 'One under another', 'hexabuilder' ),
+			'o_row-reverse'   => __( 'Side by side, reversed', 'hexabuilder' ),
+			'o_column-reverse' => __( 'One under another, reversed', 'hexabuilder' ),
+			'o_start'         => __( 'At the start', 'hexabuilder' ),
+			'o_end'           => __( 'At the end', 'hexabuilder' ),
+			'o_between'       => __( 'Spread to the edges', 'hexabuilder' ),
+			'o_around'        => __( 'Even space around', 'hexabuilder' ),
+			'o_evenly'        => __( 'Equal gaps everywhere', 'hexabuilder' ),
+			'o_stretch'       => __( 'Stretch', 'hexabuilder' ),
+			'o_baseline'      => __( 'Along the text line', 'hexabuilder' ),
+			'o_justify'       => __( 'Justified', 'hexabuilder' ),
+			'o_normal'        => __( 'Regular', 'hexabuilder' ),
+			'o_medium'        => __( 'Medium weight', 'hexabuilder' ),
+			'o_semibold'      => __( 'Semi-bold', 'hexabuilder' ),
+			'o_bold'          => __( 'Bold', 'hexabuilder' ),
+			'o_solid'         => __( 'Solid line', 'hexabuilder' ),
+			'o_dashed'        => __( 'Dashed', 'hexabuilder' ),
+			'o_dotted'        => __( 'Dotted', 'hexabuilder' ),
+			'o_none'          => __( 'None', 'hexabuilder' ),
+			'o_sm'            => __( 'Small shadow', 'hexabuilder' ),
+			'o_md'            => __( 'Medium shadow', 'hexabuilder' ),
+			'o_lg'            => __( 'Large shadow', 'hexabuilder' ),
 			'bg_bad_image'    => __( 'Choose an image from the media library of this site.', 'hexabuilder' ),
 			'p_text_color'    => __( 'Text color', 'hexabuilder' ),
 			'p_grow'          => __( 'Grow', 'hexabuilder' ),
@@ -398,7 +437,6 @@ final class Editor_Screen {
 			'confirm_leave'   => __( 'You have unsaved changes. Leave anyway?', 'hexabuilder' ),
 			'server_preview'  => __( 'Server preview...', 'hexabuilder' ),
 			'warnings'        => __( 'Some values were adjusted while saving:', 'hexabuilder' ),
-			'dynamic'         => __( 'Dynamic', 'hexabuilder' ),
 			'edit_html_hint'  => __( 'Basic HTML is allowed.', 'hexabuilder' ),
 			'lock_lost'       => __( 'Another user may have taken over editing.', 'hexabuilder' ),
 			'dismiss'         => __( 'Dismiss', 'hexabuilder' ),

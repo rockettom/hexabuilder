@@ -45,4 +45,34 @@ final class Widget_Groups {
 		$group = apply_filters( 'hexa_widget_group', $group, $widget );
 		return is_string( $group ) && isset( self::labels()[ $group ] ) ? $group : 'other';
 	}
+
+	/** @return array<string,string> Plugin => label, in the order of the tabs of the Widgets screen. */
+	public static function sources(): array {
+		return array(
+			'hexabuilder' => 'HexaBuilder',
+			'hexaaddons'  => 'HexaAddOns',
+			'other'       => __( 'Other plugins', 'hexabuilder' ),
+		);
+	}
+
+	/** Plugin a widget comes from, told by the namespace of its ID. */
+	public static function source( Widget_Base $widget ): string {
+		$map = array(
+			'hxb'  => 'hexabuilder',
+			'hexa' => 'hexabuilder',
+			'hxa'  => 'hexaaddons',
+		);
+		return $map[ strstr( $widget->id(), '/', true ) ] ?? 'other';
+	}
+
+	/** Whether the widget belongs to a paid edition (shown as a "PRO" label). */
+	public static function is_pro( Widget_Base $widget ): bool {
+		/**
+		 * Whether a widget gets the "PRO" label.
+		 *
+		 * @param bool        $pro    Default: every HexaBuilder widget outside the free pack.
+		 * @param Widget_Base $widget Widget.
+		 */
+		return (bool) apply_filters( 'hexa_widget_is_pro', 'hexabuilder' === self::source( $widget ) && 'free' !== $widget->pack(), $widget );
+	}
 }

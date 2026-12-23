@@ -1,5 +1,7 @@
 import React from 'react';
-import { cfg, t, widgetById, isOff } from './config.js';
+import { cfg, t, widgetById, isOff, optionLabel } from './config.js';
+import { Ico, WidgetIcon, containerIcon } from './icons.jsx';
+import { Section } from './Section.jsx';
 import { useStore } from './store.js';
 import { extSections } from './clip.js';
 import * as T from './tree.js';
@@ -37,6 +39,9 @@ const inherited = ( node, device ) => {
 	return {};
 };
 
+/** Whether any of these settings has its own value on the current device. */
+const isUsed = ( node, device, names ) => names.some( ( n ) => own( node, device )[ n ] !== undefined );
+
 function PropControl( { node, name, device } ) {
 	const setProp = useStore( ( s ) => s.setProp );
 	const spec = cfg.schema[ name ];
@@ -46,6 +51,7 @@ function PropControl( { node, name, device } ) {
 	const overridden = value !== undefined;
 	const effective = { ...inh, ...o };
 	const placeholder = inh[ name ] !== undefined ? String( inh[ name ] ) : '';
+	const inheritedLabel = ( text ) => ( placeholder ? t( 'inherited' ) + ': ' + text : '—' );
 	const commit = ( v ) => setProp( node.id, name, v );
 	const type = spec[ 0 ];
 	const label = t( 'p_' + name );
@@ -56,8 +62,8 @@ function PropControl( { node, name, device } ) {
 		control = (
 			<SelectInput
 				value={ value }
-				options={ spec[ 1 ].map( ( v ) => [ v, t( 'o_' + v ) === 'o_' + v ? v : t( 'o_' + v ) ] ) }
-				emptyLabel={ placeholder ? t( 'inherited' ) + ': ' + placeholder : '—' }
+				options={ spec[ 1 ].map( ( v ) => [ v, name === 'tag' ? optionLabel( v ) + ' (' + v + ')' : optionLabel( v ) ] ) }
+				emptyLabel={ inheritedLabel( optionLabel( placeholder ) ) }
 				onChange={ ( v ) => commit( v || undefined ) }
 			/>
 		);
@@ -65,8 +71,8 @@ function PropControl( { node, name, device } ) {
 		control = (
 			<SelectInput
 				value={ value === undefined ? '' : String( value ) }
-				options={ [ [ 'true', 'true' ], [ 'false', 'false' ] ] }
-				emptyLabel={ placeholder ? t( 'inherited' ) + ': ' + placeholder : '—' }
+				options={ [ [ 'true', t( 'yes' ) ], [ 'false', t( 'no' ) ] ] }
+				emptyLabel={ inheritedLabel( placeholder === 'true' ? t( 'yes' ) : t( 'no' ) ) }
 				onChange={ ( v ) => commit( v === '' ? undefined : v === 'true' ) }
 			/>
 		);
@@ -95,14 +101,13 @@ function ContainerInspector( { node } ) {
 	return (
 		<>
 			{ device !== 'desktop' && <p className="hxb-device-note">{ t( 'editing_for' ) } <strong>{ t( device ) }</strong></p> }
-			{ SECTIONS.map( ( [ title, names ] ) => {
+			{ SECTIONS.map( ( [ title, names ], i ) => {
 				const shown = names.filter( ( n ) => ! ( DESKTOP_ONLY.includes( n ) && device !== 'desktop' ) );
 				if ( ! shown.length ) return null;
 				return (
-					<section key={ title } className="hxb-section">
-						<h4>{ t( title ) }</h4>
+					<Section key={ title } id={ 'c-' + title } title={ t( title ) } used={ isUsed( node, device, shown ) } first={ i === 0 }>
 						{ shown.map( ( n ) => <PropControl key={ device + n } node={ node } name={ n } device={ device } /> ) }
-					</section>
+					</Section>
 				);
 			} ) }
 			{ device === 'desktop' && <AnimSection node={ node } /> }
@@ -135,8 +140,7 @@ function AnimSection( { node } ) {
 		setAnim( node.id, next.type ? next : null );
 	};
 	return (
-		<section className="hxb-section">
-			<h4>{ s.section }</h4>
+		<Section id="anim" title={ s.section } used={ !! a.type }>
 			<Field label={ s.type }>
 				<SelectInput value={ a.type || '' } disabled={ disabled } options={ [ [ '', s.none ], ...Object.entries( ext.types || {} ) ] } onChange={ ( v ) => set( { type: v } ) } />
 			</Field>
@@ -151,7 +155,7 @@ function AnimSection( { node } ) {
 				</>
 			) }
 			<p className="hxb-hint">{ s.note }</p>
-		</section>
+		</Section>
 	);
 }
 
@@ -190,8 +194,7 @@ function ExtSections( { node } ) {
 			setExt( node.id, sec.key, Object.keys( next ).length ? next : null );
 		};
 		return (
-			<section key={ sec.key } className="hxb-section">
-				<h4>{ sec.title }</h4>
+			<Section key={ sec.key } id={ 'x-' + sec.key } title={ sec.title } used={ Object.keys( v ).length > 0 }>
 				<fieldset className="hxb-ext-fs" disabled={ ! sec.enabled }>
 					{ ( sec.fields || [] ).filter( ( f ) => extShown( f, v ) ).map( ( f ) => {
 						let control;
@@ -212,7 +215,7 @@ function ExtSections( { node } ) {
 					} ) }
 				</fieldset>
 				{ sec.note && <p className="hxb-hint">{ sec.note }</p> }
-			</section>
+			</Section>
 		);
 	} );
 }
@@ -227,10 +230,9 @@ function AdvancedSections( { node } ) {
 				const shown = names.filter( ( n ) => ! ( DESKTOP_ONLY.includes( n ) && device !== 'desktop' ) && ! skipFor( node, n ) );
 				if ( ! shown.length ) return null;
 				return (
-					<section key={ title } className="hxb-section">
-						<h4>{ t( title ) }</h4>
+					<Section key={ title } id={ 'w-' + title } title={ t( title ) } used={ isUsed( node, device, shown ) }>
 						{ shown.map( ( n ) => <PropControl key={ device + n } node={ node } name={ n } device={ device } /> ) }
-					</section>
+					</Section>
 				);
 			} ) }
 			{ device === 'desktop' && <AnimSection node={ node } /> }
@@ -316,16 +318,16 @@ export function Inspector() {
 	return (
 		<div className="hxb-inspector">
 			<div className="hxb-inspector__head">
-				<strong>{ title }</strong>
+				<strong title={ title }>{ node.type === 'container' ? <Ico name={ containerIcon( node ) } /> : <WidgetIcon id={ node.widget } /> }<span>{ title }</span></strong>
 				<span className="hxb-inspector__actions">
-					<button type="button" title={ t( 'move_up' ) + ' (Alt+↑)' } aria-label={ t( 'move_up' ) } onClick={ () => moveBy( node.id, -1 ) } disabled={ pos.index < 1 }>↑</button>
-					<button type="button" title={ t( 'move_down' ) + ' (Alt+↓)' } aria-label={ t( 'move_down' ) } onClick={ () => moveBy( node.id, 1 ) } disabled={ pos.index >= pos.count - 1 }>↓</button>
-					<button type="button" title={ t( 'copy' ) + ' (Ctrl+C)' } aria-label={ t( 'copy' ) } onClick={ () => copyNode( node.id ) } disabled={ locked }>⎘</button>
-					<button type="button" title={ t( 'paste' ) + ' (Ctrl+V)' } aria-label={ t( 'paste' ) } onClick={ pasteNode } disabled={ ! hasClip }>📋</button>
-					<button type="button" title={ t( 'copy_style' ) } aria-label={ t( 'copy_style' ) } onClick={ () => copyStyle( node.id ) } disabled={ off }>🖌</button>
-					<button type="button" title={ t( 'paste_style' ) } aria-label={ t( 'paste_style' ) } onClick={ () => pasteStyle( node.id ) } disabled={ ! hasStyle || locked }>🎨</button>
-					<button type="button" title={ t( 'duplicate' ) } aria-label={ t( 'duplicate' ) } onClick={ () => duplicateNode( node.id ) } disabled={ locked }>⧉</button>
-					<button type="button" title={ t( 'delete' ) } aria-label={ t( 'delete' ) } onClick={ () => removeNode( node.id ) }>✕</button>
+					<button type="button" title={ t( 'move_up' ) + ' (Alt+↑)' } aria-label={ t( 'move_up' ) } onClick={ () => moveBy( node.id, -1 ) } disabled={ pos.index < 1 }><Ico name="arrow-up" size={ 15 } /></button>
+					<button type="button" title={ t( 'move_down' ) + ' (Alt+↓)' } aria-label={ t( 'move_down' ) } onClick={ () => moveBy( node.id, 1 ) } disabled={ pos.index >= pos.count - 1 }><Ico name="arrow-down" size={ 15 } /></button>
+					<button type="button" title={ t( 'copy' ) + ' (Ctrl+C)' } aria-label={ t( 'copy' ) } onClick={ () => copyNode( node.id ) } disabled={ locked }><Ico name="copy" size={ 15 } /></button>
+					<button type="button" title={ t( 'paste' ) + ' (Ctrl+V)' } aria-label={ t( 'paste' ) } onClick={ pasteNode } disabled={ ! hasClip }><Ico name="clipboard-paste" size={ 15 } /></button>
+					<button type="button" title={ t( 'copy_style' ) } aria-label={ t( 'copy_style' ) } onClick={ () => copyStyle( node.id ) } disabled={ off }><Ico name="paintbrush" size={ 15 } /></button>
+					<button type="button" title={ t( 'paste_style' ) } aria-label={ t( 'paste_style' ) } onClick={ () => pasteStyle( node.id ) } disabled={ ! hasStyle || locked }><Ico name="paint-roller" size={ 15 } /></button>
+					<button type="button" title={ t( 'duplicate' ) } aria-label={ t( 'duplicate' ) } onClick={ () => duplicateNode( node.id ) } disabled={ locked }><Ico name="copy-plus" size={ 15 } /></button>
+					<button type="button" title={ t( 'delete' ) } aria-label={ t( 'delete' ) } onClick={ () => removeNode( node.id ) }><Ico name="trash" size={ 15 } /></button>
 				</span>
 			</div>
 			{ node.type === 'container' ? <ContainerInspector node={ node } /> : <WidgetInspector node={ node } /> }
