@@ -271,3 +271,7 @@ button:disabled{opacity:.45;cursor:default}
 .hxb-narrow p{margin:0 0 18px;color:#475569;line-height:1.5}
 .hxb-narrow .hxb-btn-ghost{background:#fff;color:#0f172a}
 .hxb-narrow a,.hxb-narrow button{display:inline-flex;margin:4px;text-decoration:none}
+.hxb-code{font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre;overflow:auto;tab-size:2}
+.hxb-slotctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.hxb-slotctl>span{flex:1 0 100%;font-size:12px}
+.hxb-slotnote{padding:10px 14px 0}

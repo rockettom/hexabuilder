@@ -14,6 +14,9 @@ use HexaBuilder\Widgets\Registry;
  */
 final class Renderer {
 
+	/** Place of a slot's elements in the HTML of a widget, see Widget_Base::slot_marker(). */
+	private const SLOT_PATTERN = '/<!--hxb:slot ([a-z0-9_]{1,24})-->/';
+
 	private const DYN_PATTERN = '/<!--hxb:dyn id="([a-z0-9_]{1,24})"-->/';
 
 	/**
@@ -81,10 +84,40 @@ final class Renderer {
 				$filtered = apply_filters( 'hexa_widget_data', $data, $node, $with_dynamic );
 				$data     = is_array( $filtered ) ? $widget->sanitize( $filtered ) : $data;
 			}
-			return self::node_html( self::decorate( $widget->render( $data, $class ), $id, (array) ( $node['props'] ?? array() ), self::node_classes( $node ) ), $node, $with_dynamic );
+			$html = self::decorate( $widget->render( $data, $class ), $id, (array) ( $node['props'] ?? array() ), self::node_classes( $node ) );
+			return self::node_html( self::fill_slots( $html, $node, $with_dynamic ), $node, $with_dynamic );
 		}
 
 		return '';
+	}
+
+	/**
+	 * Put the elements kept inside a widget (e.g. in the items of Tabs) in their places.
+	 *
+	 * @param string              $html         Widget HTML with slot markers.
+	 * @param array<string,mixed> $node         Widget node.
+	 * @param bool                $with_dynamic Render dynamic widgets.
+	 */
+	private static function fill_slots( string $html, array $node, bool $with_dynamic ): string {
+		if ( ! str_contains( $html, '<!--hxb:slot ' ) ) {
+			return $html;
+		}
+		$children = array_column( (array) ( $node['children'] ?? array() ), null, 'slot' );
+		$filled   = preg_replace_callback(
+			self::SLOT_PATTERN,
+			static function ( array $m ) use ( &$children, $with_dynamic ): string {
+				$child = $children[ $m[1] ] ?? null;
+				unset( $children[ $m[1] ] );
+				return is_array( $child ) ? self::render_node( $child, $with_dynamic ) : '';
+			},
+			$html
+		);
+		return is_string( $filled ) ? $filled : $html;
+	}
+
+	/** Slot markers as empty elements, for the editor preview: the editor draws the elements inside them itself. */
+	public static function preview_slots( string $html ): string {
+		return (string) preg_replace( self::SLOT_PATTERN, '<div class="hxb-ed-slot" data-hxb-slot="$1"></div>', $html );
 	}
 
 	/**

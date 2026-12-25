@@ -48,6 +48,13 @@ function labelOf( node ) {
 	return kind + ( text ? ' · ' + short( text ) : '' );
 }
 
+/** A container inside a widget is named after its tab or section. */
+function slotTitle( owner, node ) {
+	const at = node.slot ? T.slotItem( owner, widgetById[ owner.widget ], node.slot ) : null;
+	if ( ! at ) return '';
+	return short( plain( at.item.title || at.item.label ) ) || t( 'item_n' ).replace( '%d', at.index + 1 );
+}
+
 /** Keyboard in the tree: arrows move and open or close, Enter selects (WAI-ARIA tree pattern). */
 function onTreeKey( e, node, hasChildren, collapsed, { select, toggleCollapsed } ) {
 	if ( e.target !== e.currentTarget || e.altKey || e.ctrlKey || e.metaKey ) return;
@@ -75,7 +82,7 @@ function onTreeKey( e, node, hasChildren, collapsed, { select, toggleCollapsed }
 	e.stopPropagation();
 }
 
-function Row( { node, depth, first } ) {
+function Row( { node, depth, first, title } ) {
 	const noneSelected = useStore( ( s ) => ! s.selectedId );
 	const selected = useStore( ( s ) => s.selectedId === node.id );
 	const collapsed = useStore( ( s ) => !! s.collapsed[ node.id ] );
@@ -93,7 +100,8 @@ function Row( { node, depth, first } ) {
 	const [ zone, setZone ] = useState( null );
 	const ref = useRef( null );
 	const isContainer = node.type === 'container';
-	const hasChildren = isContainer && ( node.children || [] ).length > 0;
+	const hasChildren = ( node.children || [] ).length > 0;
+	const label = title && ! node.name ? title : labelOf( node );
 
 	const zoneFor = ( e ) => {
 		const r = ref.current.getBoundingClientRect();
@@ -122,7 +130,7 @@ function Row( { node, depth, first } ) {
 			aria-level={ depth + 1 }
 			aria-selected={ selected }
 			aria-expanded={ hasChildren ? ! collapsed : undefined }
-			aria-label={ labelOf( node ) }
+			aria-label={ label }
 			tabIndex={ selected || ( first && noneSelected ) ? 0 : -1 }
 			onKeyDown={ ( e ) => onTreeKey( e, node, hasChildren, collapsed, { select, toggleCollapsed } ) }
 		>
@@ -130,7 +138,7 @@ function Row( { node, depth, first } ) {
 				ref={ ref }
 				className={ cx( 'hxb-row', selected && 'is-selected', zone && 'drop-' + zone ) }
 				style={ { paddingLeft: 8 + depth * 14 } }
-				draggable={ ! editing }
+				draggable={ ! editing && ! node.slot }
 				onClick={ () => select( node.id ) }
 				onDragStart={ ( e ) => {
 					dragId = node.id;
@@ -151,7 +159,7 @@ function Row( { node, depth, first } ) {
 			>
 				<button
 					type="button"
-					className={ cx( 'hxb-caret', ! isContainer && 'is-hidden' ) }
+					className={ cx( 'hxb-caret', ! isContainer && ! hasChildren && 'is-hidden' ) }
 					aria-label={ t( collapsed ? 'expand' : 'collapse' ) }
 					tabIndex={ -1 }
 					onClick={ ( e ) => {
@@ -170,7 +178,7 @@ function Row( { node, depth, first } ) {
 						autoFocus
 						value={ draft }
 						maxLength={ 60 }
-						placeholder={ labelOf( { ...node, name: '' } ) }
+						placeholder={ title || labelOf( { ...node, name: '' } ) }
 						aria-label={ t( 'rename' ) }
 						onChange={ ( e ) => setDraft( e.target.value ) }
 						onClick={ ( e ) => e.stopPropagation() }
@@ -183,17 +191,17 @@ function Row( { node, depth, first } ) {
 						onBlur={ () => finishEdit( true ) }
 					/>
 				) : (
-					<span className="hxb-row__label" title={ t( 'rename_hint' ) } onDoubleClick={ ( e ) => { e.stopPropagation(); startEdit(); } }>{ labelOf( node ) }</span>
+					<span className="hxb-row__label" title={ t( 'rename_hint' ) } onDoubleClick={ ( e ) => { e.stopPropagation(); startEdit(); } }>{ label }</span>
 				) }
 				<span className="hxb-row__actions">
 					<button type="button" title={ t( 'rename' ) } aria-label={ t( 'rename' ) } onClick={ ( e ) => { e.stopPropagation(); startEdit(); } }><Ico name="pencil" size={ 14 } /></button>
-					{ ! isOff( node ) && <button type="button" title={ t( 'duplicate' ) } aria-label={ t( 'duplicate' ) } onClick={ ( e ) => { e.stopPropagation(); duplicateNode( node.id ); } }><Ico name="copy-plus" size={ 14 } /></button> }
+					{ ! isOff( node ) && ! node.slot && <button type="button" title={ t( 'duplicate' ) } aria-label={ t( 'duplicate' ) } onClick={ ( e ) => { e.stopPropagation(); duplicateNode( node.id ); } }><Ico name="copy-plus" size={ 14 } /></button> }
 					<button type="button" title={ t( 'delete' ) } aria-label={ t( 'delete' ) } onClick={ ( e ) => { e.stopPropagation(); removeNode( node.id ); } }><Ico name="trash" size={ 14 } /></button>
 				</span>
 			</div>
 			{ hasChildren && ! collapsed && (
 				<ul role="group">
-					{ node.children.map( ( c ) => <Row key={ c.id } node={ c } depth={ depth + 1 } /> ) }
+					{ node.children.map( ( c ) => <Row key={ c.id } node={ c } depth={ depth + 1 } title={ slotTitle( node, c ) } /> ) }
 				</ul>
 			) }
 		</li>

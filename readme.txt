@@ -4,7 +4,7 @@ Tags: page builder, layout, containers, flexbox, grid
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.13.0
+Stable tag: 1.14.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,7 +22,7 @@ HexaBuilder builds pages from nested flexbox / CSS Grid containers and widgets.
 * No external requests and no tracking in the free version
 
 * Visual editor: layers tree with drag & drop, properties panel, live preview, Desktop / Tablet / Mobile editing, undo / redo, copy & paste
-* Widgets (26): Heading, Text, Button, Image, Spacer, Divider, Icon list, Numbers, Notice, Quote, Video, Gallery, Social icons, Shortcode, Star rating, Icon, Map, Breadcrumbs, Table of contents, Accordion / FAQ (with FAQ structured data), Tabs, Testimonial, Icon box, Slider, Progress bars, Animated numbers (switch them on or off under HexaBuilder > Widgets)
+* Widgets (29): Heading, Text, Button (with an icon), Image, Image box, Image carousel, HTML, Spacer, Divider, Icon list, Numbers, Notice, Quote, Video, Gallery, Social icons, Shortcode, Star rating, Icon, Map, Breadcrumbs, Table of contents, Accordion / FAQ (with FAQ structured data) and Tabs with any elements inside, Testimonial, Icon box, Slider, Progress bars, Animated numbers (switch them on or off under HexaBuilder > Widgets)
 * Container backgrounds: image, gradient and colour overlay, set per device; ready-made Hero and Call to action sections
 * Advanced settings for every widget and container: margin, width, alignment, typography, border, corner radius, shadow, opacity, hide on desktop / tablet / mobile, extra CSS class and anchor ID - compiled to safe, whitelisted CSS
 * Copy and paste a style between elements, import and export layouts as JSON files
@@ -89,6 +89,14 @@ No other external services are used.
 3. The Widgets screen: search, groups and switches for every widget.
 
 == Changelog ==
+= 1.14.0 =
+* New widget: Image box: a picture, a heading and a text in one element, with the picture above, on the left or on the right and an optional link.
+* New widget: Image carousel: several pictures side by side (a different number on desktop, tablet and phone), with arrows, dots, swiping, optional autoplay with a pause button and a lightbox.
+* New widget: HTML: your own code on the page. Scripts, styles and embedded frames are kept only for people who are allowed to add them (the unfiltered_html right in WordPress); for everyone else the code is cleaned on save.
+* New: Tabs and Accordion / FAQ can hold any elements - pictures, buttons, columns, other widgets - under the text of each item.
+* New: Button: an icon before or after the text.
+* Developers: field types `code` and `slot` (a place for elements inside a widget item), Widget_Base::guard() for checks that depend on who saves, and `uses` in assets() for widgets that share the CSS and JS of another widget.
+
 = 1.13.0 =
 * New: padding and margin can be set for each side separately (top, bottom, left, right). One common value stays the default; the sides are under "Each side separately" and work per device too.
 

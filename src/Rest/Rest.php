@@ -219,7 +219,7 @@ final class Rest {
 		$data     = is_array( $filtered ) ? $widget->sanitize( $filtered ) : $data;
 		$html     = Renderer::decorate( $widget->render( $data, 'hxb-preview' ), $id, $props );
 		remove_filter( 'hexa_render_context_post_id', $context_cb );
-		return new WP_REST_Response( array( 'html' => $html ) );
+		return new WP_REST_Response( array( 'html' => Renderer::preview_slots( $html ) ) );
 	}
 
 	/**

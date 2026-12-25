@@ -29,7 +29,7 @@ body{font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(
 .hxb-ed-emptyw{padding:18px;text-align:center;color:#64748b;font:14px system-ui,sans-serif;border:1px dashed #94a3b8;min-height:56px;box-sizing:border-box}
 .hxb-ed-ph{opacity:.45;font-style:italic}
 .hxb-ed-empty-state{padding:80px 24px;text-align:center;color:#64748b;font:15px system-ui,sans-serif}
-.hxb-ed-server{display:contents}
+.hxb-ed-server,.hxb-ed-slot{display:contents}
 `;
 
 function buildSrcDoc() {

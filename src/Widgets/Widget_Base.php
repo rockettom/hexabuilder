@@ -9,6 +9,8 @@ defined( 'ABSPATH' ) || exit;
  *
  * Field spec: [ 'type' => text|textarea|richtext|url|select|checkbox|image (attachment id),
  *               |repeater (list of items; needs 'item_fields' and optional 'max_items'),
+ *               |code (raw HTML code; the widget itself decides in guard() who may save it),
+ *               |slot (only in 'item_fields': the item can hold other elements, see child_slots()),
  *               'label' => string, 'default' => mixed, 'options' => [..],
  *               'translatable' => bool ]
  */
@@ -48,7 +50,9 @@ abstract class Widget_Base {
 	/**
 	 * Widget-specific front-end assets, relative to assets/widgets/.
 	 *
-	 * @return array{css?:string}
+	 * "uses" names other widgets whose assets this one shares (IDs).
+	 *
+	 * @return array{css?:string,js?:string,uses?:string[]}
 	 */
 	public function assets(): array {
 		return array();
@@ -130,6 +134,12 @@ abstract class Widget_Base {
 				case 'richtext':
 					$clean[ $key ] = wp_kses_post( $value );
 					break;
+				case 'code':
+					$clean[ $key ] = wp_check_invalid_utf8( $value );
+					break;
+				case 'slot':
+					$clean[ $key ] = 1 === preg_match( '/^[a-z0-9_]{1,24}$/', $value ) ? $value : '';
+					break;
 				case 'url':
 					$clean[ $key ] = esc_url_raw( $value );
 					break;
@@ -178,6 +188,69 @@ abstract class Widget_Base {
 			}
 		}
 		return $out;
+	}
+
+	/**
+	 * Keys of the places of this widget that can hold other elements: the values of the "slot" fields of its
+	 * repeaters. The elements are containers in the node's "children", each with the key of its place in "slot".
+	 * render() marks where they go with slot_marker().
+	 *
+	 * @param array<string,mixed> $data Sanitized data.
+	 * @return string[]
+	 */
+	final public function child_slots( array $data ): array {
+		$slots = array();
+		foreach ( $this->fields() as $key => $field ) {
+			foreach ( 'repeater' === ( $field['type'] ?? '' ) ? (array) ( $field['item_fields'] ?? array() ) : array() as $name => $sub ) {
+				if ( 'slot' === ( $sub['type'] ?? '' ) ) {
+					$slots = array_merge( $slots, array_column( array_filter( (array) ( $data[ $key ] ?? array() ), 'is_array' ), $name ) );
+				}
+			}
+		}
+		return array_values( array_unique( array_filter( $slots, static fn( $slot ): bool => is_string( $slot ) && '' !== $slot ) ) );
+	}
+
+	/**
+	 * Items of the "items" repeater that have a title. In the editor an item that already holds elements is
+	 * shown also before it gets one, under its number.
+	 *
+	 * @param array<string,mixed> $data    Widget data.
+	 * @param string              $title   Name of the title field.
+	 * @param bool                $preview Editor preview.
+	 * @return array<int,array<string,mixed>>
+	 */
+	protected function shown_items( array $data, string $title, bool $preview ): array {
+		$items = array();
+		foreach ( array_values( (array) ( $data['items'] ?? array() ) ) as $n => $item ) {
+			if ( ! is_array( $item ) ) {
+				continue;
+			}
+			if ( $preview && '' === trim( (string) ( $item[ $title ] ?? '' ) ) && '' !== (string) ( $item['slot'] ?? '' ) ) {
+				/* translators: %d: item number */
+				$item[ $title ] = sprintf( __( 'Item %d', 'hexabuilder' ), $n + 1 );
+			}
+			if ( '' !== trim( (string) ( $item[ $title ] ?? '' ) ) ) {
+				$items[] = $item;
+			}
+		}
+		return $items;
+	}
+
+	/** Place of the elements of a slot in the widget's HTML; the renderer puts them there. */
+	protected function slot_marker( string $slot ): string {
+		return 1 === preg_match( '/^[a-z0-9_]{1,24}$/', $slot ) ? '<!--hxb:slot ' . $slot . '-->' : '';
+	}
+
+	/**
+	 * Last check of data sent by the current user, when a layout is saved or checked. Unlike sanitize(), it
+	 * does not run when a page is shown, so it may depend on what the user is allowed to do.
+	 *
+	 * @param array<string,mixed> $data   Sanitized data.
+	 * @param array<string,mixed> $stored Data stored for the same element now (empty when it is new).
+	 * @return array<string,mixed>
+	 */
+	public function guard( array $data, array $stored ): array {
+		return $data;
 	}
 
 	/** Join CSS classes, skipping empty ones. */

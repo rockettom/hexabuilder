@@ -3,6 +3,7 @@
 // the preview. The server stays the final authority.
 import { cfg, widgetById } from './config.js';
 import { validate } from './css.js';
+import { slotFields } from './tree.js';
 
 const MAX_DEPTH = ( cfg.limits && cfg.limits.depth ) || 8;
 const MAX_NODES = 500;
@@ -57,6 +58,8 @@ function cleanFields( fields, raw ) {
 			out[ key ] = Object.prototype.hasOwnProperty.call( field.options || {}, v ) ? v : field.default;
 		} else if ( field.type === 'url' ) {
 			out[ key ] = v === '' || SAFE_URL.test( v.trim() ) ? v.trim() : '';
+		} else if ( field.type === 'slot' ) {
+			out[ key ] = ID_RE.test( v ) ? v : '';
 		} else if ( field.type === 'image' ) {
 			out[ key ] = /^\d{1,10}$/.test( v ) ? v : '';
 		} else {
@@ -133,6 +136,13 @@ export function cleanNode( node, depth = 1, ctx = { n: 0 } ) {
 		const wa = cleanAnim( node.anim );
 		if ( wa ) w.anim = wa;
 		copyExt( node, w );
+		const free = new Set( Object.entries( slotFields( widget ) ).flatMap( ( [ key, name ] ) => ( w.data[ key ] || [] ).map( ( i ) => i[ name ] ) ).filter( Boolean ) );
+		const inside = ( Array.isArray( node.children ) ? node.children : [] ).map( ( ch ) => {
+			// One container for each place the widget offers.
+			const c = ch && ch.type === 'container' && free.delete( ch.slot ) ? cleanNode( ch, depth + 1, ctx ) : null;
+			return c && { ...c, slot: ch.slot };
+		} ).filter( Boolean );
+		if ( inside.length ) w.children = inside;
 		return w;
 	}
 	if ( node.type === 'container' ) {
@@ -153,8 +163,8 @@ export function cleanNode( node, depth = 1, ctx = { n: 0 } ) {
 	return null;
 }
 
-/** Number of nesting levels in a subtree (a lone widget = 1). */
+/** Number of nesting levels in a subtree (a widget without elements inside = 1). */
 export function height( node ) {
-	if ( ! node || node.type !== 'container' || ! node.children || ! node.children.length ) return 1;
+	if ( ! node || ! node.children || ! node.children.length ) return 1;
 	return 1 + Math.max( ...node.children.map( height ) );
 }

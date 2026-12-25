@@ -1,7 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { cfg, t, cx, widgetById } from './config.js';
 import { sanitizeHtml, autop } from './sanitize.js';
 import { useStore } from './store.js';
+import { IconSvg, useLucide } from './controls.jsx';
 
 const serverCache = new Map();
 
@@ -55,9 +57,12 @@ function Button( { node, c } ) {
 	const d = node.data || {};
 	const style = [ 'primary', 'secondary', 'outline', 'theme' ].includes( d.style ) ? d.style : 'primary';
 	const size = [ 's', 'm', 'l' ].includes( d.size ) ? d.size : 'm';
+	useLucide( String( d.icon || '' ).startsWith( 'lucide:' ) );
+	const icon = d.icon ? <IconSvg name={ d.icon } className="hxb-btn__icon" /> : null;
+	const label = d.text || widgetById[ node.widget ].title;
 	return (
 		<a
-			className={ cx( 'hxb-w', 'hxb-btn', 'hxb-btn--' + style, 'hxb-btn--' + size, style === 'theme' ? 'wp-element-button button' : '', 'hxb-' + node.id, ( node.props || {} ).css_class, edClass( c ) ) }
+			className={ cx( 'hxb-w', 'hxb-btn', 'hxb-btn--' + style, 'hxb-btn--' + size, style === 'theme' ? 'wp-element-button button' : '', icon && 'hxb-btn--icon', 'hxb-' + node.id, ( node.props || {} ).css_class, edClass( c ) ) }
 			href="#"
 			{ ...c.props }
 			onClick={ ( e ) => {
@@ -65,7 +70,7 @@ function Button( { node, c } ) {
 				c.props.onClick( e );
 			} }
 		>
-			{ d.text || widgetById[ node.widget ].title }
+			{ icon ? <>{ d.icon_pos !== 'after' && icon }<span>{ label }</span>{ d.icon_pos === 'after' && icon }</> : label }
 		</a>
 	);
 }
@@ -84,6 +89,15 @@ function ServerPreview( { node, c } ) {
 	const ext = serverExt( node );
 	const key = JSON.stringify( [ node.widget, node.data, node.id, ( node.props || {} ).css_class, ext ] );
 	const [ html, setHtml ] = useState( serverCache.get( key ) ?? null );
+	// Places for the elements kept inside the widget (e.g. in a tab): the server marks them, the editor fills them.
+	const box = useRef( null );
+	const [ places, setPlaces ] = useState( {} );
+	const inside = node.children || [];
+	useLayoutEffect( () => {
+		const found = {};
+		if ( inside.length && box.current ) box.current.querySelectorAll( '[data-hxb-slot]' ).forEach( ( el ) => { found[ el.dataset.hxbSlot ] = el; } );
+		setPlaces( found );
+	}, [ html, inside.length ] );
 
 	useEffect( () => {
 		if ( serverCache.has( key ) ) {
@@ -115,7 +129,8 @@ function ServerPreview( { node, c } ) {
 
 	return (
 		<div className="hxb-ed-server" { ...c.props }>
-			{ html === null ? <span className="hxb-ed-ph">{ t( 'server_preview' ) }</span> : html === '' ? <div className="hxb-ed-emptyw">{ widgetById[ node.widget ].title }</div> : <div style={ { display: 'contents' } } dangerouslySetInnerHTML={ { __html: html } } /> }
+			{ html === null ? <span className="hxb-ed-ph">{ t( 'server_preview' ) }</span> : html === '' ? <div className="hxb-ed-emptyw">{ widgetById[ node.widget ].title }</div> : <div ref={ box } style={ { display: 'contents' } } dangerouslySetInnerHTML={ { __html: html } } /> }
+			{ inside.map( ( ch ) => places[ ch.slot ] && createPortal( <NodeView node={ ch } />, places[ ch.slot ], ch.id ) ) }
 		</div>
 	);
 }

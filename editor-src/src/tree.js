@@ -90,10 +90,30 @@ export function insertAt( nodes, parentId, index, node ) {
 	return updateNode( nodes, parentId, ( p ) => ( { ...p, children: put( p.children || [] ) } ) );
 }
 
+/** Names of the "slot" fields in the items of a widget's repeaters: { items: 'slot' } for Tabs and Accordion. */
+export function slotFields( widget ) {
+	const out = {};
+	Object.entries( ( widget && widget.fields ) || {} ).forEach( ( [ key, f ] ) => {
+		const name = f.type === 'repeater' && Object.keys( f.item_fields || {} ).find( ( k ) => f.item_fields[ k ].type === 'slot' );
+		if ( name ) out[ key ] = name;
+	} );
+	return out;
+}
+
+/** The item of a widget that holds a slot container: { key, index, item } or null. */
+export function slotItem( node, widget, slot ) {
+	for ( const [ key, name ] of Object.entries( slotFields( widget ) ) ) {
+		const list = ( node.data || {} )[ key ];
+		const index = Array.isArray( list ) ? list.findIndex( ( i ) => i && i[ name ] === slot ) : -1;
+		if ( index > -1 ) return { key, index, item: list[ index ] };
+	}
+	return null;
+}
+
 /** Move a node; returns the same array when the move is invalid or a no-op. */
 export function moveNode( nodes, id, parentId, index ) {
 	const node = getNode( nodes, id );
-	if ( ! node ) return nodes;
+	if ( ! node || node.slot ) return nodes; // The container of a tab moves with its tab.
 	if ( parentId !== null ) {
 		const target = getNode( nodes, parentId );
 		if ( ! target || target.type !== 'container' || containsId( node, parentId ) ) return nodes;
@@ -134,6 +154,7 @@ export function depthOf( nodes, id, d = 1 ) {
 export function siblingPos( nodes, id ) {
 	const loc = locate( nodes, id );
 	if ( ! loc ) return null;
+	if ( ( getNode( nodes, id ) || {} ).slot ) return { index: 0, count: 1 };
 	const sibs = loc.parentId === null ? nodes : ( getNode( nodes, loc.parentId ) || { children: [] } ).children || [];
 	return { index: loc.index, count: sibs.length };
 }

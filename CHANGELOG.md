@@ -2,6 +2,14 @@
 
 The latest releases are listed in readme.txt. Full history:
 
+## 1.14.0
+* New widget: Image box: a picture, a heading and a text in one element, with the picture above, on the left or on the right and an optional link.
+* New widget: Image carousel: several pictures side by side (a different number on desktop, tablet and phone), with arrows, dots, swiping, optional autoplay with a pause button and a lightbox.
+* New widget: HTML: your own code on the page. Scripts, styles and embedded frames are kept only for people who are allowed to add them (the unfiltered_html right in WordPress); for everyone else the code is cleaned on save.
+* New: Tabs and Accordion / FAQ can hold any elements - pictures, buttons, columns, other widgets - under the text of each item.
+* New: Button: an icon before or after the text.
+* Developers: field types `code` and `slot` (a place for elements inside a widget item), Widget_Base::guard() for checks that depend on who saves, and `uses` in assets() for widgets that share the CSS and JS of another widget.
+
 ## 1.13.0
 * New: padding and margin can be set for each side separately (top, bottom, left, right). One common value stays the default; the sides are under "Each side separately" and work per device too.
 

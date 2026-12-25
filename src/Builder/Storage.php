@@ -5,6 +5,7 @@ defined( 'ABSPATH' ) || exit;
 
 use WP_Error;
 use HexaBuilder\Core\Settings;
+use HexaBuilder\Widgets\Registry;
 
 /**
  * Persists the layout tree (post meta), the baked HTML (post_content) and CSS.
@@ -31,7 +32,13 @@ final class Storage {
 		$used = get_post_meta( $post_id, self::META_USED, true );
 		$used = is_array( $used ) ? $used : array();
 		$used = (array) apply_filters( 'hexa_used_widgets', $used, $post_id );
-		return array_values( array_unique( array_filter( array_map( 'strval', $used ) ) ) );
+		$used = array_filter( array_map( 'strval', $used ) );
+		// Widgets whose stylesheet and script another widget shares (e.g. the lightbox of the Gallery).
+		foreach ( $used as $id ) {
+			$widget = Registry::get( $id );
+			$used   = array_merge( $used, $widget ? array_map( 'strval', (array) ( $widget->assets()['uses'] ?? array() ) ) : array() );
+		}
+		return array_values( array_unique( $used ) );
 	}
 
 	public static function is_enabled( int $post_id ): bool {

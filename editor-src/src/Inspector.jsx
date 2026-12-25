@@ -323,11 +323,14 @@ function WidgetInspector( { node } ) {
 					case 'textarea':
 						control = <TextInput rows={ 6 } value={ v } onChange={ set } />;
 						break;
+					case 'code':
+						control = <textarea className="hxb-code" rows={ 12 } value={ v ?? '' } spellCheck={ false } autoCapitalize="off" onChange={ ( e ) => set( e.target.value ) } />;
+						break;
 					case 'richtext':
 						control = <RichTextControl value={ v } onChange={ set } />;
 						break;
 					case 'repeater':
-						control = <RepeaterControl field={ f } value={ v } onChange={ set } parentData={ data } />;
+						control = <RepeaterControl field={ f } value={ v } onChange={ set } parentData={ data } node={ node } name={ key } />;
 						break;
 					case 'image':
 						control = <ImageControl value={ v } onChange={ set } library={ f.library } />;
@@ -342,7 +345,7 @@ function WidgetInspector( { node } ) {
 						control = <TextInput value={ v } onChange={ set } />;
 				}
 				return (
-					<Field key={ key } label={ f.type === 'checkbox' ? '' : f.label } hint={ undefined }>
+					<Field key={ key } label={ f.type === 'checkbox' ? '' : f.label } hint={ f.hint }>
 						{ control }
 					</Field>
 				);
@@ -356,7 +359,7 @@ function WidgetInspector( { node } ) {
 export function Inspector() {
 	const selectedId = useStore( ( s ) => s.selectedId );
 	const tree = useStore( ( s ) => s.tree );
-	const { removeNode, duplicateNode, moveBy, copyNode, pasteNode, copyStyle, pasteStyle } = useStore();
+	const { removeNode, duplicateNode, moveBy, select, copyNode, pasteNode, copyStyle, pasteStyle } = useStore();
 	const hasClip = useStore( ( s ) => s.hasClip );
 	const hasStyle = useStore( ( s ) => s.hasStyle );
 	const node = selectedId ? T.getNode( tree, selectedId ) : null;
@@ -365,6 +368,7 @@ export function Inspector() {
 	const locked = off || ( node.type === 'widget' && !! ( widgetById[ node.widget ] || {} ).locked );
 	const title = node.type === 'container' ? t( 'container' ) : ( widgetById[ node.widget ] || {} ).title || node.widget;
 	const pos = T.siblingPos( tree, node.id ) || { index: 0, count: 1 };
+	const owner = node.slot ? T.getNode( tree, T.locate( tree, node.id ).parentId ) : null;
 	return (
 		<div className="hxb-inspector">
 			<div className="hxb-inspector__head">
@@ -376,10 +380,16 @@ export function Inspector() {
 					<button type="button" title={ t( 'paste' ) + ' (Ctrl+V)' } aria-label={ t( 'paste' ) } onClick={ pasteNode } disabled={ ! hasClip }><Ico name="clipboard-paste" size={ 15 } /></button>
 					<button type="button" title={ t( 'copy_style' ) } aria-label={ t( 'copy_style' ) } onClick={ () => copyStyle( node.id ) } disabled={ off }><Ico name="paintbrush" size={ 15 } /></button>
 					<button type="button" title={ t( 'paste_style' ) } aria-label={ t( 'paste_style' ) } onClick={ () => pasteStyle( node.id ) } disabled={ ! hasStyle || locked }><Ico name="paint-roller" size={ 15 } /></button>
-					<button type="button" title={ t( 'duplicate' ) } aria-label={ t( 'duplicate' ) } onClick={ () => duplicateNode( node.id ) } disabled={ locked }><Ico name="copy-plus" size={ 15 } /></button>
+					<button type="button" title={ t( 'duplicate' ) } aria-label={ t( 'duplicate' ) } onClick={ () => duplicateNode( node.id ) } disabled={ locked || !! owner }><Ico name="copy-plus" size={ 15 } /></button>
 					<button type="button" title={ t( 'delete' ) } aria-label={ t( 'delete' ) } onClick={ () => removeNode( node.id ) }><Ico name="trash" size={ 15 } /></button>
 				</span>
 			</div>
+			{ owner && (
+				<div className="hxb-slotnote">
+					<button type="button" className="hxb-btn-ghost hxb-btn-outline" onClick={ () => select( owner.id ) }><Ico name="arrow-left" size={ 14 } /> { ( widgetById[ owner.widget ] || {} ).title }</button>
+					<p className="hxb-hint">{ t( 'slot_note' ) }</p>
+				</div>
+			) }
 			{ node.type === 'container' ? <ContainerInspector node={ node } /> : <WidgetInspector node={ node } /> }
 		</div>
 	);

@@ -195,9 +195,38 @@ export const useStore = create( ( set, get ) => ( {
 		get().commit( next, null, t( 'h_added' ) + ' · ' + nodeLabel( next, node.id ) );
 		set( { selectedId: node.id } );
 	},
+	/** Make room for elements in an item of a widget (a tab, an accordion section) and open the list of widgets. */
+	addSlot( id, key, index ) {
+		const s = get();
+		const node = T.getNode( s.tree, id );
+		const name = node && T.slotFields( widgetById[ node.widget ] )[ key ];
+		if ( ! name || T.depthOf( s.tree, id ) + 2 > ( ( cfg.limits && cfg.limits.depth ) || 8 ) ) {
+			set( { error: t( 'slot_too_deep' ) } );
+			return;
+		}
+		const slot = T.uid();
+		const box = { id: T.uid(), type: 'container', slot, props: { display: 'flex', direction: 'column', gap: 'token:gap-s' }, children: [] };
+		const next = T.updateNode( s.tree, id, ( n ) => ( {
+			...n,
+			data: { ...n.data, [ key ]: n.data[ key ].map( ( it, i ) => ( i === index ? { ...it, [ name ]: slot } : it ) ) },
+			children: [ ...( n.children || [] ), box ],
+		} ) );
+		get().commit( next, null, t( 'h_added' ) + ' · ' + t( 'container' ) );
+		set( { selectedId: box.id, leftTab: 'add' } );
+	},
 	removeNode( id ) {
 		const s = get();
-		const { nodes } = T.removeNode( s.tree, id );
+		const { nodes: without, removed } = T.removeNode( s.tree, id );
+		let nodes = without;
+		if ( removed && removed.slot ) {
+			// The item of the widget stays, with its text only.
+			nodes = T.updateNode( without, T.locate( s.tree, id ).parentId, ( n ) => {
+				const at = T.slotItem( n, widgetById[ n.widget ], removed.slot );
+				if ( ! at ) return n;
+				const name = T.slotFields( widgetById[ n.widget ] )[ at.key ];
+				return { ...n, data: { ...n.data, [ at.key ]: n.data[ at.key ].map( ( it, i ) => ( i === at.index ? { ...it, [ name ]: '' } : it ) ) } };
+			} );
+		}
 		get().commit( nodes, null, t( 'h_deleted' ) + ' · ' + nodeLabel( s.tree, id ) );
 		if ( s.selectedId && ! T.getNode( nodes, s.selectedId ) ) set( { selectedId: null } );
 	},
@@ -205,7 +234,7 @@ export const useStore = create( ( set, get ) => ( {
 		const s = get();
 		const node = T.getNode( s.tree, id );
 		const loc = T.locate( s.tree, id );
-		if ( ! node || ! loc || isOff( node ) ) return;
+		if ( ! node || ! loc || node.slot || isOff( node ) ) return;
 		const copy = T.cloneWithNewIds( node );
 		get().commit( T.insertAt( s.tree, loc.parentId, loc.index + 1, copy ), null, t( 'h_duplicated' ) + ' · ' + nodeLabel( s.tree, id ) );
 		set( { selectedId: copy.id } );
@@ -259,7 +288,12 @@ export const useStore = create( ( set, get ) => ( {
 	},
 	setData( id, key, value ) {
 		const s = get();
-		const next = T.updateNode( s.tree, id, ( n ) => ( { ...n, data: { ...( n.data || {} ), [ key ]: value } } ) );
+		const next = T.updateNode( s.tree, id, ( n ) => {
+			const out = { ...n, data: { ...( n.data || {} ), [ key ]: value } };
+			// The elements of a removed item go with it.
+			if ( n.children ) out.children = n.children.filter( ( c ) => T.slotItem( out, widgetById[ n.widget ], c.slot ) );
+			return out;
+		} );
 		get().commit( next, 'data:' + id + ':' + key, t( 'h_content' ) + ' · ' + nodeLabel( next, id ) );
 	},
 
