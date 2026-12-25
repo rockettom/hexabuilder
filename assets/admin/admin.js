@@ -91,6 +91,14 @@
 		} );
 	}
 
+	// The length field shows only with "Own width".
+	all( 'select[data-own]' ).forEach( function ( sel ) {
+		var own = document.getElementById( sel.dataset.own );
+		var show = function () { own.hidden = sel.value !== 'own'; };
+		sel.addEventListener( 'change', show );
+		show();
+	} );
+
 	// The colour square and the text field next to it always hold the same colour.
 	all( '.hxb-adm__token' ).forEach( function ( row ) {
 		var pick = row.querySelector( 'input[type=color]' );

@@ -61,6 +61,7 @@ final class Slider extends Widget_Base {
 					'9'  => __( 'Every 9 s', 'hexabuilder' ),
 				),
 			),
+			'h1'       => array( 'type' => 'checkbox', 'label' => __( 'First heading is the main heading of the page (H1)', 'hexabuilder' ), 'default' => false ),
 			'overlay'  => array( 'type' => 'checkbox', 'label' => __( 'Darken images under the text', 'hexabuilder' ), 'default' => true ),
 			'align'    => array(
 				'type'    => 'select',
@@ -105,9 +106,10 @@ final class Slider extends Widget_Base {
 			$text    = trim( (string) ( $s['text'] ?? '' ) );
 			$btn     = trim( (string) ( $s['btn_text'] ?? '' ) );
 			$caption = '';
+			$tag     = 0 === $i && ! empty( $data['h1'] ) ? 'h1' : 'p';
 			if ( '' !== $title || '' !== $text || '' !== $btn ) {
 				$caption = '<div class="hxb-slider__caption">'
-					. ( '' !== $title ? '<p class="hxb-slider__title">' . esc_html( $title ) . '</p>' : '' )
+					. ( '' !== $title ? '<' . $tag . ' class="hxb-slider__title">' . esc_html( $title ) . '</' . $tag . '>' : '' )
 					. ( '' !== $text ? '<p class="hxb-slider__text">' . esc_html( $text ) . '</p>' : '' )
 					. ( '' !== $btn ? '<a class="hxb-slider__btn" href="' . esc_url( '' !== (string) ( $s['btn_url'] ?? '' ) ? (string) $s['btn_url'] : '#' ) . '"' . ( $i > 0 ? ' tabindex="-1"' : '' ) . '>' . esc_html( $btn ) . '</a>' : '' )
 					. '</div>';

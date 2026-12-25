@@ -2,6 +2,12 @@
 
 The latest releases are listed in readme.txt. Full history:
 
+## 1.12.0
+* New: Start screen: three steps to a ready page and the state of your HexaApp plugins and licences in one place.
+* New: in Layers, elements show their text instead of only a type name, and the list works with the keyboard and screen readers.
+* New: Slider: the title of the first slide can be the main heading of the page (H1).
+* Improved: every field in the editor has a label for screen readers, and on a phone the editor says that it needs a wider screen.
+
 ## 1.11.2
 * Fix: Colours, borders and spacing set on a widget work also when the header or footer uses the same widget (for example the text colour of an outline button).
 * Fix: Texts that widgets add on their own (labels, messages) are saved in the language of the site, not in the language of the person who saves the page. Follows the page language in Polylang and WPML.

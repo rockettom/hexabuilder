@@ -1,5 +1,5 @@
 .hxb-rating{display:flex;align-items:center;gap:.6em;flex-wrap:wrap}
-.hxb-rating--a-center{justify-content:center}.hxb-rating--a-right{justify-content:flex-end}
+.hxb-rating--a-center{justify-content:center;text-align:center}.hxb-rating--a-right{justify-content:flex-end;text-align:right}
 .hxb-rating__stars{position:relative;display:inline-block;line-height:0;--hxb-star:22px}
 .hxb-rating--s .hxb-rating__stars{--hxb-star:16px}.hxb-rating--l .hxb-rating__stars{--hxb-star:30px}
 .hxb-rating__row{display:inline-flex;gap:2px;white-space:nowrap}

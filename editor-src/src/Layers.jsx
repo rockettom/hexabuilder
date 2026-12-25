@@ -6,20 +6,77 @@ import * as T from './tree.js';
 
 let dragId = null;
 
-function labelOf( node ) {
-	if ( node.name ) return node.name;
-	if ( node.type === 'container' ) {
-		// "Section", "Header", "Footer"...; a plain block is simply a container.
-		const tag = ( node.props || {} ).tag;
-		return ( tag && tag !== 'div' && cfg.i18n[ 'o_' + tag ] ) || t( 'container' );
-	}
-	const w = widgetById[ node.widget ];
-	const d = node.data || {};
-	const raw = String( d.text || d.content || '' ).replace( /<[^>]*>/g, '' ).trim();
-	return ( w ? w.title : t( 'widget_off' ) + ' · ' + node.widget ) + ( raw ? ' · ' + raw.slice( 0, 22 ) : '' );
+/** Readable text of a value that may hold HTML: no tags, "&nbsp;" and "&amp;" decoded. */
+function plain( value ) {
+	const s = String( value || '' );
+	if ( ! /[<&]/.test( s ) ) return s.trim();
+	return ( new DOMParser().parseFromString( s.replace( /<(br|\/p|\/h\d|\/li)\b/gi, ' $&' ).replace( /<\/(a|summary|td|dt|dd)>/gi, '$& ' ), 'text/html' ).body.textContent || '' ).replace( /\s+/g, ' ' ).trim();
 }
 
-function Row( { node, depth } ) {
+const textOf = ( node ) => plain( ( node.data || {} ).text || ( node.data || {} ).title || ( node.data || {} ).content );
+const short = ( s ) => ( s.length > 24 ? s.slice( 0, 23 ).trim() + '…' : s );
+
+/** What a container is about: its first heading, else its first text. */
+function topic( node ) {
+	let text = '';
+	const find = ( list ) => {
+		for ( const n of list || [] ) {
+			const own = n.type === 'container' ? '' : textOf( n );
+			if ( own && n.widget === 'hxb/heading' ) return own;
+			text = text || own;
+			const deep = n.type === 'container' && find( n.children );
+			if ( deep ) return deep;
+		}
+		return '';
+	};
+	return find( node.children ) || text;
+}
+
+function kindOf( node ) {
+	const p = node.props || {};
+	// "Section", "Header", "Footer"...; a plain block is named after its layout.
+	if ( p.tag && p.tag !== 'div' && cfg.i18n[ 'o_' + p.tag ] ) return t( 'o_' + p.tag );
+	if ( p.display === 'grid' ) return t( 'o_grid' );
+	return String( p.direction || '' ).startsWith( 'row' ) ? t( 'kind_row' ) : t( 'container' );
+}
+
+function labelOf( node ) {
+	if ( node.name ) return node.name;
+	const w = widgetById[ node.widget ];
+	const kind = node.type === 'container' ? kindOf( node ) : w ? w.title : t( 'widget_off' ) + ' · ' + node.widget;
+	const text = node.type === 'container' ? topic( node ) : textOf( node );
+	return kind + ( text ? ' · ' + short( text ) : '' );
+}
+
+/** Keyboard in the tree: arrows move and open or close, Enter selects (WAI-ARIA tree pattern). */
+function onTreeKey( e, node, hasChildren, collapsed, { select, toggleCollapsed } ) {
+	if ( e.target !== e.currentTarget || e.altKey || e.ctrlKey || e.metaKey ) return;
+	const items = [ ...e.currentTarget.closest( '[role=tree]' ).querySelectorAll( '[role=treeitem]' ) ];
+	const at = items.indexOf( e.currentTarget );
+	const go = ( el ) => el && el.focus();
+	switch ( e.key ) {
+		case 'ArrowDown': go( items[ at + 1 ] ); break;
+		case 'ArrowUp': go( items[ at - 1 ] ); break;
+		case 'Home': go( items[ 0 ] ); break;
+		case 'End': go( items[ items.length - 1 ] ); break;
+		case 'ArrowRight':
+			if ( hasChildren && collapsed ) toggleCollapsed( node.id );
+			else if ( hasChildren ) go( items[ at + 1 ] );
+			break;
+		case 'ArrowLeft':
+			if ( hasChildren && ! collapsed ) toggleCollapsed( node.id );
+			else go( e.currentTarget.parentElement.closest( '[role=treeitem]' ) );
+			break;
+		case 'Enter':
+		case ' ': select( node.id ); break;
+		default: return;
+	}
+	e.preventDefault();
+	e.stopPropagation();
+}
+
+function Row( { node, depth, first } ) {
+	const noneSelected = useStore( ( s ) => ! s.selectedId );
 	const selected = useStore( ( s ) => s.selectedId === node.id );
 	const collapsed = useStore( ( s ) => !! s.collapsed[ node.id ] );
 	const { select, toggleCollapsed, removeNode, duplicateNode, moveTo, tree, setName } = useStore();
@@ -36,6 +93,7 @@ function Row( { node, depth } ) {
 	const [ zone, setZone ] = useState( null );
 	const ref = useRef( null );
 	const isContainer = node.type === 'container';
+	const hasChildren = isContainer && ( node.children || [] ).length > 0;
 
 	const zoneFor = ( e ) => {
 		const r = ref.current.getBoundingClientRect();
@@ -59,14 +117,20 @@ function Row( { node, depth } ) {
 	};
 
 	return (
-		<li>
+		<li
+			role="treeitem"
+			aria-level={ depth + 1 }
+			aria-selected={ selected }
+			aria-expanded={ hasChildren ? ! collapsed : undefined }
+			aria-label={ labelOf( node ) }
+			tabIndex={ selected || ( first && noneSelected ) ? 0 : -1 }
+			onKeyDown={ ( e ) => onTreeKey( e, node, hasChildren, collapsed, { select, toggleCollapsed } ) }
+		>
 			<div
 				ref={ ref }
 				className={ cx( 'hxb-row', selected && 'is-selected', zone && 'drop-' + zone ) }
 				style={ { paddingLeft: 8 + depth * 14 } }
 				draggable={ ! editing }
-				role="treeitem"
-				aria-selected={ selected }
 				onClick={ () => select( node.id ) }
 				onDragStart={ ( e ) => {
 					dragId = node.id;
@@ -88,7 +152,8 @@ function Row( { node, depth } ) {
 				<button
 					type="button"
 					className={ cx( 'hxb-caret', ! isContainer && 'is-hidden' ) }
-					aria-label="toggle"
+					aria-label={ t( collapsed ? 'expand' : 'collapse' ) }
+					tabIndex={ -1 }
 					onClick={ ( e ) => {
 						e.stopPropagation();
 						toggleCollapsed( node.id );
@@ -126,7 +191,7 @@ function Row( { node, depth } ) {
 					<button type="button" title={ t( 'delete' ) } aria-label={ t( 'delete' ) } onClick={ ( e ) => { e.stopPropagation(); removeNode( node.id ); } }><Ico name="trash" size={ 14 } /></button>
 				</span>
 			</div>
-			{ isContainer && ! collapsed && ( node.children || [] ).length > 0 && (
+			{ hasChildren && ! collapsed && (
 				<ul role="group">
 					{ node.children.map( ( c ) => <Row key={ c.id } node={ c } depth={ depth + 1 } /> ) }
 				</ul>
@@ -143,6 +208,7 @@ export function Layers() {
 		<ul
 			className="hxb-layers"
 			role="tree"
+			aria-label={ t( 'layers' ) }
 			onDragOver={ ( e ) => dragId && e.preventDefault() }
 			onDrop={ ( e ) => {
 				// Dropping on the empty area below the rows moves the node to the end of the root.
@@ -153,7 +219,7 @@ export function Layers() {
 				}
 			} }
 		>
-			{ tree.map( ( n ) => <Row key={ n.id } node={ n } depth={ 0 } /> ) }
+			{ tree.map( ( n, i ) => <Row key={ n.id } node={ n } depth={ 0 } first={ i === 0 } /> ) }
 		</ul>
 	);
 }

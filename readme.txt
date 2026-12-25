@@ -4,7 +4,7 @@ Tags: page builder, layout, containers, flexbox, grid
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.11.2
+Stable tag: 1.12.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -89,6 +89,12 @@ No other external services are used.
 3. The Widgets screen: search, groups and switches for every widget.
 
 == Changelog ==
+= 1.12.0 =
+* New: Start screen: three steps to a ready page and the state of your HexaApp plugins and licences in one place.
+* New: in Layers, elements show their text instead of only a type name, and the list works with the keyboard and screen readers.
+* New: Slider: the title of the first slide can be the main heading of the page (H1).
+* Improved: every field in the editor has a label for screen readers, and on a phone the editor says that it needs a wider screen.
+
 = 1.11.2 =
 * Fix: Colours, borders and spacing set on a widget work also when the header or footer uses the same widget (for example the text colour of an outline button).
 * Fix: Texts that widgets add on their own (labels, messages) are saved in the language of the site, not in the language of the person who saves the page. Follows the page language in Polylang and WPML.

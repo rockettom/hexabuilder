@@ -36,6 +36,8 @@ button:disabled{opacity:.45;cursor:default}
 .hxb-layers,.hxb-layers ul{list-style:none;margin:0;padding:0}
 .hxb-layers{padding:6px 0 40px}
 .hxb-row{position:relative;display:flex;align-items:center;gap:4px;padding:5px 8px;cursor:pointer;user-select:none;border-left:3px solid transparent}
+.hxb-layers li:focus-visible{outline:none}
+.hxb-layers li:focus-visible>.hxb-row{outline:2px solid #2563eb;outline-offset:-2px}
 .hxb-row:hover{background:#f1f5f9}
 .hxb-row.is-selected{background:#dbeafe;border-left-color:#2563eb}
 .hxb-row__label{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -258,3 +260,9 @@ button:disabled{opacity:.45;cursor:default}
 /* Light panels: the ghost buttons of the dark top bar need dark text here. */
 .hxb-left .hxb-btn-ghost,.hxb-right .hxb-btn-ghost,.hxb-import .hxb-btn-ghost{border-color:#94a3b8;background:#fff;color:#0f172a}
 .hxb-left .hxb-btn-ghost:hover:not(:disabled),.hxb-right .hxb-btn-ghost:hover:not(:disabled),.hxb-import .hxb-btn-ghost:hover:not(:disabled){background:#f1f5f9}
+.hxb-narrow{position:fixed;inset:0;z-index:200000;display:grid;place-items:center;padding:20px;background:#f8fafc}
+.hxb-narrow>div{max-width:360px;text-align:center}
+.hxb-narrow h2{margin:0 0 8px;font-size:20px}
+.hxb-narrow p{margin:0 0 18px;color:#475569;line-height:1.5}
+.hxb-narrow .hxb-btn-ghost{background:#fff;color:#0f172a}
+.hxb-narrow a,.hxb-narrow button{display:inline-flex;margin:4px;text-decoration:none}

@@ -106,7 +106,7 @@ function TopBar() {
 				/>
 				{ ! published && <span className="hxb-badge">{ t( 'draft' ) }</span> }
 			</div>
-			<div className="hxb-top__center" role="group" aria-label="device">
+			<div className="hxb-top__center" role="group" aria-label={ t( 'devices' ) }>
 				{ DEVICES.map( ( [ d, icon ] ) => (
 					<button
 						key={ d }
@@ -194,6 +194,22 @@ function Toasts() {
 					<button type="button" onClick={ dismissWarnings }>{ t( 'dismiss' ) }</button>
 				</div>
 			) }
+		</div>
+	);
+}
+
+/** The editor needs room for two panels: on a phone it says so, and still lets the user in. */
+function NarrowNote() {
+	const [ open, setOpen ] = React.useState( () => window.matchMedia( '(max-width: 820px)' ).matches );
+	if ( ! open ) return null;
+	return (
+		<div className="hxb-narrow" role="dialog" aria-modal="true" aria-labelledby="hxb-narrow-t">
+			<div>
+				<h2 id="hxb-narrow-t">{ t( 'narrow_title' ) }</h2>
+				<p>{ t( 'narrow_text' ) }</p>
+				<a className="hxb-btn-primary" href={ cfg.exitUrl }>{ t( 'exit' ) }</a>
+				<button type="button" className="hxb-btn-ghost hxb-btn-outline" onClick={ () => setOpen( false ) }>{ t( 'narrow_go' ) }</button>
+			</div>
 		</div>
 	);
 }
@@ -289,7 +305,7 @@ export function App() {
 		<div className="hxb-app" data-dirty={ dirty }>
 			<TokenLists />
 			<TopBar />
-			<aside className="hxb-left">
+			<aside className="hxb-left" aria-label={ t( 'layers' ) }>
 				<div className="hxb-tabs" role="tablist">
 					{ [ [ 'layers', t( 'layers' ) ], [ 'add', t( 'add' ) ], ...( cfg.extensions && cfg.extensions.library ? [ [ 'library', cfg.extensions.library.strings.tab ] ] : [] ), [ 'style', t( 'tab_style' ) ] ].map( ( [ k, l ] ) => (
 						<button key={ k } role="tab" aria-selected={ tab === k } type="button" className={ cx( 'hxb-tab', tab === k && 'is-active' ) } onClick={ () => setLeftTab( k ) }>{ l }</button>
@@ -320,11 +336,12 @@ export function App() {
 				) }
 				<Canvas onFrameDoc={ frameDoc } />
 			</main>
-			<aside className="hxb-right">
+			<aside className="hxb-right" aria-label={ t( 'properties' ) }>
 				<div className="hxb-tabs"><span className="hxb-tab is-active">{ t( 'properties' ) }</span></div>
 				<div className="hxb-right__body"><Inspector /></div>
 			</aside>
 			<Toasts />
+			<NarrowNote />
 		</div>
 	);
 }

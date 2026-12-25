@@ -1,0 +1,59 @@
+# Checks every pull request, and runs again before "Release Free" publishes a version (release-free.yml needs it).
+#   package – PHP syntax, versions, the built ZIP, the built editor matches its source, Plugin Check of WordPress.org
+#   suite   – tests/run-all.sh (PHP and browser tests) on a throw-away WordPress with SQLite
+name: Tests
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_sqlite, gd
+          tools: none
+      - name: PHP syntax
+        run: find . -name '*.php' -not -path '*/node_modules/*' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
+      - name: The editor is built from its source
+        run: |
+          (cd editor-src && npm ci --no-audit --no-fund && node build.mjs)
+          git diff --stat --exit-code -- assets/editor || { echo "::error::Run 'node build.mjs' in editor-src and commit assets/editor/editor.js"; exit 1; }
+      - name: Build the ZIP (with package checks)
+        run: |
+          python3 tools/build-zip.py "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP" && unzip -q hexabuilder-*.zip -d package
+      - name: Plugin Check of WordPress.org on the finished package
+        run: |
+          tests/ci/make-site.sh "$RUNNER_TEMP/site" 8099 "$RUNNER_TEMP/package/hexabuilder" plugin-check
+          tests/ci/plugin-check.sh "$RUNNER_TEMP/site" hexabuilder
+
+  suite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_sqlite, gd, intl
+          tools: none
+      - name: Test site
+        run: |
+          tests/ci/make-site.sh "$RUNNER_TEMP/site" 8099 "$GITHUB_WORKSPACE=hexabuilder"
+          npm install --no-save --no-audit --no-fund --prefix tests playwright-core
+      - name: All tests
+        run: HEXA_CHROME="$(command -v google-chrome)" HEXA_WP_LOAD="$RUNNER_TEMP/site/wp-load.php" HEXA_BASE=http://127.0.0.1:8099 HEXA_TEST_DESTRUCTIVE=1 tests/run-all.sh
+      - name: PHP messages of the test site
+        if: failure()
+        run: tail -50 "$RUNNER_TEMP/site/wp-content/debug.log" || true
