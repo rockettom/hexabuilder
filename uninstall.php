@@ -92,6 +92,7 @@ function hexabuilder_uninstall_site() {
 		delete_option( $option );
 	}
 	delete_transient( 'hexa_theme_css' );
+	delete_transient( 'hexa_theme_css_2' );
 	delete_transient( 'hexa_tpl_types' );
 
 	// Per-post CSS regeneration locks (short-lived transients).

@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Theme_Bridge {
 
-	private const CSS_TRANSIENT = 'hexa_theme_css';
+	private const CSS_TRANSIENT = 'hexa_theme_css_2';
 	private const MAX_COLORS    = 12;
 
 	public static function init(): void {
@@ -179,7 +179,8 @@ final class Theme_Bridge {
 		// Block-theme global styles and the theme's own inline variables.
 		if ( preg_match_all( '/<style id=["\'](global-styles-inline-css|classic-theme-styles-inline-css)["\'][^>]*>(.*?)<\/style>/is', $html, $styles ) ) {
 			foreach ( $styles[2] as $css ) {
-				$inline .= wp_strip_all_tags( $css ) . "\n";
+				// Not wp_strip_all_tags(): it takes "width <= 480px" for the start of a tag and cuts everything up to the next ">".
+				$inline .= str_ireplace( '</style', '', $css ) . "\n";
 			}
 		}
 		return array(
