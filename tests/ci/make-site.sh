@@ -4,7 +4,7 @@
 #   tests/ci/make-site.sh <new-folder> <port> <plugin>...
 #
 # <plugin> is a folder (copied as it is) or a slug from WordPress.org (downloaded). Folder names are kept,
-# "folder=slug" installs it under another name. Every plugin is activated in the given order.
+# "folder=slug" installs it under another name, "slug@1.2.3" takes that version. Every plugin is activated in the given order.
 # Used by the GitHub workflows of all HexaApp plugins; works the same on a computer.
 #   WP_VERSION   WordPress version, default: latest
 #   HEXA_CACHE   folder for the downloads, default: ~/.cache/hexa-tests
@@ -52,7 +52,8 @@ for src in "$@"; do
 		slug="$(basename "$slug")"; mkdir -p "$P/$slug"
 		tar -C "$from" --exclude=.git --exclude=node_modules -cf - . | tar -C "$P/$slug" -xf -
 	else
-		get "https://downloads.wordpress.org/plugin/$slug.zip" "$slug.zip"; unzip -q "$CACHE/$slug.zip" -d "$P"
+		zip="${slug/@/.}.zip"; slug="${slug%@*}"
+		get "https://downloads.wordpress.org/plugin/$zip" "$zip"; unzip -q "$CACHE/$zip" -d "$P"
 	fi
 	wp plugin activate "$slug" --quiet || true
 	# Freemius ends the first request after activation early, so ask again before calling it a failure.
