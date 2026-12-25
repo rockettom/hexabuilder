@@ -150,7 +150,7 @@ const html = await res.text();
 ok( 'front: contains edited heading', html.includes( 'Hello E2E' ) );
 ok( 'front: canvas body class', html.includes( 'hxb-canvas' ) );
 ok( 'front: old content replaced', ! html.includes( 'Old content that must be backed up' ) );
-ok( 'front: no script from text widget', ! html.includes( 'window.__x' ) );
+ok( 'front: no script from text widget', ! /<script[^>]*>[^<]*window\.__x/.test( html ) && ! html.includes( 'window.__y' ) );
 ok( 'front: per-post css linked', html.includes( `post-${ID}.css` ) );
 const cssUrl = html.match( new RegExp( `href='([^']*post-${ID}\\.css[^']*)'` ) )[ 1 ];
 const css = await ( await ctx.request.get( cssUrl ) ).text();

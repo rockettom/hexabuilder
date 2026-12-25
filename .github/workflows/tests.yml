@@ -25,6 +25,8 @@ jobs:
           tools: none
       - name: PHP syntax
         run: find . -name '*.php' -not -path '*/node_modules/*' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
+      - name: Static checks
+        run: tests/ci/analyse.sh .
       - name: The editor is built from its source
         run: |
           (cd editor-src && npm ci --no-audit --no-fund && node build.mjs)
@@ -39,16 +41,26 @@ jobs:
           tests/ci/plugin-check.sh "$RUNNER_TEMP/site" hexabuilder
 
   suite:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { php: '8.3', wp: latest }
+          - { php: '8.3', wp: '7.0' }   # the oldest versions we support
+          - { php: '8.5', wp: latest }
+    name: suite (PHP ${{ matrix.php }}, WordPress ${{ matrix.wp }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3'
+          php-version: ${{ matrix.php }}
           extensions: pdo_sqlite, gd, intl
           tools: none
       - name: Test site
+        env:
+          WP_VERSION: ${{ matrix.wp }}
         run: |
           tests/ci/make-site.sh "$RUNNER_TEMP/site" 8099 "$GITHUB_WORKSPACE=hexabuilder"
           npm install --no-save --no-audit --no-fund --prefix tests playwright-core
