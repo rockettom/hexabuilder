@@ -2,6 +2,10 @@
 
 The latest releases are listed in readme.txt. Full history:
 
+## 1.11.2
+* Fix: Colours, borders and spacing set on a widget work also when the header or footer uses the same widget (for example the text colour of an outline button).
+* Fix: Texts that widgets add on their own (labels, messages) are saved in the language of the site, not in the language of the person who saves the page. Follows the page language in Polylang and WPML.
+
 ## 1.11.1
 * Fix: The editor shows the colours and fonts of the page also with the Ipsum theme (WordPress 7.2): the theme's styles were cut off at a media query.
 * Fix: Elements with display conditions set in PRO stay hidden when PRO is switched off.

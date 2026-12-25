@@ -95,7 +95,7 @@ final class Storage {
 
 		$warnings = array();
 		$tree     = Tree::sanitize( $raw, $warnings, self::load( $post_id ) );
-		$html     = Renderer::render( $tree, false );
+		$html     = self::render_content( $post_id, $tree );
 		$settings = Settings::all();
 		$css      = Css_Compiler::compile( $tree, (array) $settings['breakpoints'] );
 
@@ -131,6 +131,39 @@ final class Storage {
 	}
 
 	/**
+	 * The HTML kept in post_content, with the texts of the widgets (button labels, messages) in the
+	 * language of the site. The person who saves may use the admin in another language.
+	 *
+	 * @param array<string,mixed> $tree Sanitized tree.
+	 */
+	private static function render_content( int $post_id, array $tree ): string {
+		$switched = switch_to_locale( self::content_locale( $post_id ) );
+		try {
+			return Renderer::render( $tree, false );
+		} finally {
+			if ( $switched ) {
+				restore_previous_locale();
+			}
+		}
+	}
+
+	/** Language of one post: its Polylang or WPML language, else the language of the site. */
+	private static function content_locale( int $post_id ): string {
+		$locale = function_exists( 'pll_get_post_language' ) ? (string) pll_get_post_language( $post_id, 'locale' ) : '';
+		if ( '' === $locale && defined( 'ICL_SITEPRESS_VERSION' ) ) {
+			$wpml   = apply_filters( 'wpml_post_language_details', null, $post_id ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WPML's own filter.
+			$locale = is_array( $wpml ) ? (string) ( $wpml['locale'] ?? '' ) : '';
+		}
+		/**
+		 * Filter the language a page's saved HTML is generated in.
+		 *
+		 * @param string $locale  Locale, e.g. en_US.
+		 * @param int    $post_id Post ID.
+		 */
+		return (string) apply_filters( 'hexa_content_locale', '' !== $locale ? $locale : get_locale(), $post_id );
+	}
+
+	/**
 	 * `wp_insert_post_data` filter. For builder posts the content is generated from the layout, so a
 	 * save from the classic editor (often a stale copy from another tab), Quick Edit or another plugin
 	 * must not replace it: put the freshly rendered layout back. Runs after kses, like write_content().
@@ -148,7 +181,7 @@ final class Storage {
 		if ( null === $tree ) {
 			return $data;
 		}
-		$data['post_content'] = wp_slash( Renderer::render( $tree, false ) );
+		$data['post_content'] = wp_slash( self::render_content( $post_id, $tree ) );
 		return $data;
 	}
 

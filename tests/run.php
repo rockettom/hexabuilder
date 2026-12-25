@@ -396,9 +396,9 @@ check( 'adv: class and id rendered on container', str_contains( $html, 'class="h
 check( 'adv: widget root gets node class', str_contains( $html, 'hxb-w9' ) && str_contains( $html, 'hxb-w' ), $html );
 $css = Css_Compiler::compile( $adv, array( 'tablet' => 1024, 'mobile' => 768 ) );
 check( 'adv: container css', str_contains( $css, '.hxb-c9{border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.15);opacity:0.5}' ), $css );
-check( 'adv: widget css with extra specificity', str_contains( $css, '.hxb-w.hxb-w9{margin:0 auto;font-size:20px;border-width:2px;border-style:solid;border-color:#ff0000}' ), $css );
-check( 'adv: hide on mobile media query', str_contains( $css, '@media (max-width:768px){.hxb-w.hxb-w9{display:none!important}}' ), $css );
-check( 'adv: widget responsive css', str_contains( $css, '@media (max-width:768px){.hxb-w.hxb-w9{font-size:14px}}' ), $css );
+check( 'adv: widget css with extra specificity', str_contains( $css, '.hxb-w.hxb-w.hxb-w9{margin:0 auto;font-size:20px;border-width:2px;border-style:solid;border-color:#ff0000}' ), $css );
+check( 'adv: hide on mobile media query', str_contains( $css, '@media (max-width:768px){.hxb-w.hxb-w.hxb-w9{display:none!important}}' ), $css );
+check( 'adv: widget responsive css', str_contains( $css, '@media (max-width:768px){.hxb-w.hxb-w.hxb-w9{font-size:14px}}' ), $css );
 
 $g2w = array();
 // --- 1.6.2: per-device override keeps the rest of a shorthand group; anchors unique.

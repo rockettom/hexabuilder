@@ -154,7 +154,7 @@ export function compile( root, bp, opts = {} ) {
 	const hide = { desktop: [], tablet: [], mobile: [] };
 	walk( root, ( n ) => {
 		if ( ( n.type !== 'container' && n.type !== 'widget' ) || ! /^[a-z0-9_]{1,24}$/.test( n.id ) ) return;
-		const sel = ( n.type === 'widget' ? '.hxb-w.hxb-' : '.hxb-' ) + n.id;
+		const sel = ( n.type === 'widget' ? '.hxb-w.hxb-w.hxb-' : '.hxb-' ) + n.id;
 		const dec = declarations( n.props || {} );
 		if ( dec ) base.push( sel + '{' + dec + '}' );
 		const pb = n.props || {};
