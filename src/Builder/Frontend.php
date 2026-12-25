@@ -3,6 +3,7 @@ namespace HexaBuilder\Builder;
 
 defined( 'ABSPATH' ) || exit;
 
+use HexaBuilder\Widgets\Free\Html;
 use HexaBuilder\Widgets\Registry;
 
 /**
@@ -15,10 +16,20 @@ final class Frontend {
 	/** >0 while dynamic widgets are being rendered (they may run the_content again, e.g. for excerpts). */
 	private static int $depth = 0;
 
+	/** Whether view_html() works for the_content, which still has filters to run. */
+	private static bool $in_content = false;
+
+	/** @var array<string,string> Code of HTML widgets taken out while the_content filters run. */
+	private static array $code = array();
+
+	/** Whether the code goes back into the finished page instead of the content (block themes). */
+	private static bool $code_at_end = false;
+
 	public static function init(): void {
 		add_action( 'wp_enqueue_scripts', array( self::class, 'enqueue' ), 20 );
 		add_filter( 'the_content', array( self::class, 'content_early' ), 1 );
 		add_filter( 'the_content', array( self::class, 'content_late' ), 9999 );
+		add_filter( 'template_include', array( self::class, 'watch_block_template' ), 9999 );
 	}
 
 	public static function enqueue(): void {
@@ -110,7 +121,45 @@ final class Frontend {
 		} finally {
 			--self::$depth;
 		}
-		return $html;
+		return self::$in_content ? $html : str_replace( array( Html::START, Html::END ), '', $html );
+	}
+
+	/**
+	 * A block theme runs wptexturize() once more on the whole page, after the_content. On a page with an
+	 * HTML widget its code is put back only when the page is printed.
+	 *
+	 * @param string $template Template file.
+	 * @return string
+	 */
+	public static function watch_block_template( $template ) {
+		if ( ABSPATH . WPINC . '/template-canvas.php' === $template && is_singular() ) {
+			$post_id = (int) get_queried_object_id();
+			if ( Storage::is_enabled( $post_id ) && in_array( 'hxb/html', Storage::used_widgets( $post_id ), true ) ) {
+				self::$code_at_end = true;
+				ob_start( static fn( string $page ): string => strtr( $page, self::$code ) );
+			}
+		}
+		return $template;
+	}
+
+	/**
+	 * Take the code of HTML widgets out of the content: filters such as wptexturize() would change quotes and
+	 * "&" in scripts. content_late() puts it back.
+	 */
+	private static function take_code( string $html ): string {
+		if ( ! str_contains( $html, Html::START ) ) {
+			return $html;
+		}
+		$out = preg_replace_callback(
+			'#' . preg_quote( Html::START, '#' ) . '(.*?)' . preg_quote( Html::END, '#' ) . '#s',
+			static function ( array $m ): string {
+				$key                = '<!--hxb:code ' . count( self::$code ) . '-->';
+				self::$code[ $key ] = $m[1];
+				return $key;
+			},
+			$html
+		);
+		return is_string( $out ) ? $out : $html;
 	}
 
 	/**
@@ -145,9 +194,14 @@ final class Frontend {
 		}
 
 		if ( 0 === self::$depth ) {
-			$content = self::view_html( $content, $post_id );
+			self::$in_content = true;
+			try {
+				$content = self::view_html( $content, $post_id );
+			} finally {
+				self::$in_content = false;
+			}
 		}
-		return $content;
+		return self::take_code( $content );
 	}
 
 	/**
@@ -158,6 +212,6 @@ final class Frontend {
 			add_filter( 'the_content', 'wpautop' );
 			self::$autop_removed = false;
 		}
-		return $content;
+		return self::$code && ! self::$code_at_end ? strtr( (string) $content, self::$code ) : $content;
 	}
 }

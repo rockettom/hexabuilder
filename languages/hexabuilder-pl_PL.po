@@ -2411,3 +2411,113 @@ msgstr "Otwórz mimo to"
 #: src/Widgets/Free/Slider.php:64
 msgid "First heading is the main heading of the page (H1)"
 msgstr "Pierwszy nagłówek jest głównym nagłówkiem strony (H1)"
+
+#: src/Widgets/Free/Tabs.php
+msgid "Elements"
+msgstr "Elementy"
+
+#: src/Widgets/Free/Carousel.php
+msgid "Image carousel"
+msgstr "Karuzela zdjęć"
+
+#: src/Widgets/Free/Carousel.php
+msgid "Images side by side"
+msgstr "Zdjęć obok siebie"
+
+#: src/Widgets/Free/Carousel.php
+msgid "Side by side on tablet"
+msgstr "Obok siebie na tablecie"
+
+#: src/Widgets/Free/Carousel.php
+msgid "Side by side on mobile"
+msgstr "Obok siebie na telefonie"
+
+#: src/Widgets/Free/Carousel.php
+msgid "Previous images"
+msgstr "Poprzednie zdjęcia"
+
+#: src/Widgets/Free/Carousel.php
+msgid "Next images"
+msgstr "Następne zdjęcia"
+
+#: src/Widgets/Free/Carousel.php
+#, php-format
+msgid "Go to group %d"
+msgstr "Przejdź do grupy %d"
+
+#: src/Widgets/Free/Html.php
+msgid "HTML"
+msgstr "HTML"
+
+#: src/Widgets/Free/Html.php
+msgid "HTML code"
+msgstr "Kod HTML"
+
+#: src/Widgets/Free/Html.php
+msgid "Scripts and embedded frames run on the page, not in the editor."
+msgstr "Skrypty i osadzone ramki działają na stronie, a nie w edytorze."
+
+#: src/Widgets/Free/Html.php
+msgid "Your account can add only basic HTML. Scripts, styles and embedded frames are removed when you save."
+msgstr "Twoje konto może dodawać tylko prosty HTML. Skrypty, style i osadzone ramki są usuwane przy zapisie."
+
+#: src/Widgets/Free/Html.php
+msgid "This code has parts that work only on the page. Use Preview to see them."
+msgstr "Ten kod ma części, które działają tylko na stronie. Zobaczysz je w podglądzie."
+
+#: src/Widgets/Free/Button.php
+msgid "Icon position"
+msgstr "Położenie ikony"
+
+#: src/Widgets/Free/Button.php
+msgid "Before the text"
+msgstr "Przed tekstem"
+
+#: src/Widgets/Free/Button.php
+msgid "After the text"
+msgstr "Za tekstem"
+
+#: src/Widgets/Free/Image_Box.php
+msgid "Image box"
+msgstr "Skrzynka ze zdjęciem"
+
+#: src/Widgets/Free/Image_Box.php
+msgid "Heading level"
+msgstr "Poziom nagłówka"
+
+#: src/Widgets/Free/Image_Box.php
+msgid "Above the text"
+msgstr "Nad tekstem"
+
+#: src/Widgets/Free/Image_Box.php
+msgid "Image width"
+msgstr "Szerokość zdjęcia"
+
+#: src/Builder/Editor_Screen.php
+msgid "Put elements here"
+msgstr "Wstaw tu elementy"
+
+#: src/Builder/Editor_Screen.php
+msgid "Images, buttons, columns or any other widgets, shown under the text."
+msgstr "Zdjęcia, przyciski, kolumny lub inne widgety, widoczne pod tekstem."
+
+#: src/Builder/Editor_Screen.php
+#, php-format
+msgid "Elements inside: %d"
+msgstr "Elementów w środku: %d"
+
+#: src/Builder/Editor_Screen.php
+msgid "Edit elements"
+msgstr "Edytuj elementy"
+
+#: src/Builder/Editor_Screen.php
+msgid "Remove elements"
+msgstr "Usuń elementy"
+
+#: src/Builder/Editor_Screen.php
+msgid "Everything you add now goes inside this item. Its title and order are set in the widget."
+msgstr "Wszystko, co teraz dodasz, trafi do tej pozycji. Jej tytuł i kolejność ustawisz w widgecie."
+
+#: src/Builder/Editor_Screen.php
+msgid "Elements cannot be added here: the nesting would be too deep."
+msgstr "Nie można tu dodać elementów: zagnieżdżenie byłoby za głębokie."

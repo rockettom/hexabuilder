@@ -37,6 +37,8 @@ function sanitize_textarea_field( $s ) { return trim( strip_tags( (string) $s ) 
 function wp_kses_post( $s ) { return strip_tags( (string) $s, '<p><a><strong><em><ul><ol><li><br>' ); }
 function wpautop( $s ) { return '<p>' . $s . '</p>'; }
 function esc_attr__( $s ) { return esc_attr( $s ); }
+function wp_check_invalid_utf8( $s ) { return (string) $s; }
+function current_user_can( $c ) { return true; }
 function wp_strip_all_tags( $s ) { return trim( strip_tags( (string) $s ) ); }
 function sanitize_key( $s ) { return preg_replace( '/[^a-z0-9_\\-]/', '', strtolower( (string) $s ) ); }
 function wp_json_encode( $v, $f = 0 ) { return json_encode( $v, $f ); }

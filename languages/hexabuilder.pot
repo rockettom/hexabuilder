@@ -2570,3 +2570,113 @@ msgstr ""
 #: src/Widgets/Widget_Groups.php:54
 msgid "Other plugins"
 msgstr ""
+
+#: src/Widgets/Free/Tabs.php
+msgid "Elements"
+msgstr ""
+
+#: src/Widgets/Free/Carousel.php
+msgid "Image carousel"
+msgstr ""
+
+#: src/Widgets/Free/Carousel.php
+msgid "Images side by side"
+msgstr ""
+
+#: src/Widgets/Free/Carousel.php
+msgid "Side by side on tablet"
+msgstr ""
+
+#: src/Widgets/Free/Carousel.php
+msgid "Side by side on mobile"
+msgstr ""
+
+#: src/Widgets/Free/Carousel.php
+msgid "Previous images"
+msgstr ""
+
+#: src/Widgets/Free/Carousel.php
+msgid "Next images"
+msgstr ""
+
+#: src/Widgets/Free/Carousel.php
+#, php-format
+msgid "Go to group %d"
+msgstr ""
+
+#: src/Widgets/Free/Html.php
+msgid "HTML"
+msgstr ""
+
+#: src/Widgets/Free/Html.php
+msgid "HTML code"
+msgstr ""
+
+#: src/Widgets/Free/Html.php
+msgid "Scripts and embedded frames run on the page, not in the editor."
+msgstr ""
+
+#: src/Widgets/Free/Html.php
+msgid "Your account can add only basic HTML. Scripts, styles and embedded frames are removed when you save."
+msgstr ""
+
+#: src/Widgets/Free/Html.php
+msgid "This code has parts that work only on the page. Use Preview to see them."
+msgstr ""
+
+#: src/Widgets/Free/Button.php
+msgid "Icon position"
+msgstr ""
+
+#: src/Widgets/Free/Button.php
+msgid "Before the text"
+msgstr ""
+
+#: src/Widgets/Free/Button.php
+msgid "After the text"
+msgstr ""
+
+#: src/Widgets/Free/Image_Box.php
+msgid "Image box"
+msgstr ""
+
+#: src/Widgets/Free/Image_Box.php
+msgid "Heading level"
+msgstr ""
+
+#: src/Widgets/Free/Image_Box.php
+msgid "Above the text"
+msgstr ""
+
+#: src/Widgets/Free/Image_Box.php
+msgid "Image width"
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgid "Put elements here"
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgid "Images, buttons, columns or any other widgets, shown under the text."
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+#, php-format
+msgid "Elements inside: %d"
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgid "Edit elements"
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgid "Remove elements"
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgid "Everything you add now goes inside this item. Its title and order are set in the widget."
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgid "Elements cannot be added here: the nesting would be too deep."
+msgstr ""

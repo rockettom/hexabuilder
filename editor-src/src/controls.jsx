@@ -5,6 +5,7 @@ import { validate, isToken, setUploadsUrl } from './css.js';
 
 setUploadsUrl( cfg.uploadsUrl );
 import { sanitizeHtml } from './sanitize.js';
+import { useStore } from './store.js';
 
 const tokenNames = Object.keys( cfg.tokens || {} ).map( ( n ) => 'token:' + n );
 
@@ -350,8 +351,29 @@ export function RichTextControl( { value, onChange, compact } ) {
 	);
 }
 
+/** Elements inside an item of a widget (a tab, an accordion section): add, open or remove them. */
+function SlotControl( { node, field, index, slot } ) {
+	const { addSlot, removeNode, select } = useStore.getState();
+	const box = slot && ( node.children || [] ).find( ( c ) => c.slot === slot );
+	if ( ! box ) {
+		return (
+			<>
+				<button type="button" className="hxb-btn-ghost hxb-btn-outline" onClick={ () => addSlot( node.id, field, index ) }>{ t( 'slot_add' ) }</button>
+				<p className="hxb-hint">{ t( 'slot_hint' ) }</p>
+			</>
+		);
+	}
+	return (
+		<div className="hxb-slotctl">
+			<span>{ t( 'slot_count' ).replace( '%d', ( box.children || [] ).length ) }</span>
+			<button type="button" className="hxb-btn-ghost hxb-btn-outline" onClick={ () => select( box.id ) }>{ t( 'slot_edit' ) }</button>
+			<button type="button" className="hxb-btn-ghost" onClick={ () => removeNode( box.id ) }>{ t( 'slot_remove' ) }</button>
+		</div>
+	);
+}
+
 /** List of items (accordion sections, tabs...). Each item has the scalar fields of `field.item_fields`. */
-export function RepeaterControl( { field, value, onChange, parentData } ) {
+export function RepeaterControl( { field, value, onChange, parentData, node, name } ) {
 	const items = Array.isArray( value ) ? value : [];
 	const sub = Object.entries( field.item_fields || {} );
 	const max = field.max_items || 20;
@@ -377,6 +399,8 @@ export function RepeaterControl( { field, value, onChange, parentData } ) {
 								<IconControl value={ item[ k ] ?? f.default ?? '' } emptyLabel={ f.empty_label } onChange={ ( v ) => setItem( i, k, v ) } />
 							) : f.type === 'richtext' ? (
 								<RichTextControl compact value={ item[ k ] } onChange={ ( v ) => setItem( i, k, v ) } />
+							) : f.type === 'slot' ? (
+								<SlotControl node={ node } field={ name } index={ i } slot={ item[ k ] } />
 							) : f.type === 'image' ? (
 								<ImageControl value={ item[ k ] } onChange={ ( v ) => setItem( i, k, v ) } />
 							) : (
@@ -541,7 +565,7 @@ function loadLucide() {
 }
 
 /** Whether the full set is being loaded; asks for it as soon as "needed" is true. */
-function useLucide( needed ) {
+export function useLucide( needed ) {
 	const [ loading, setLoading ] = useState( needed && ! lucideNames.length );
 	useEffect( () => {
 		if ( ! needed || lucideNames.length ) {
@@ -568,11 +592,11 @@ export function iconMarkup( key ) {
 	return ( cfg.icons && cfg.icons[ key ] ) || '';
 }
 
-export function IconSvg( { name, size = 20 } ) {
+export function IconSvg( { name, size = 20, className } ) {
 	const inner = iconMarkup( name );
 	if ( ! inner ) return null;
 	return (
-		<svg viewBox="0 0 24 24" width={ size } height={ size } fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" dangerouslySetInnerHTML={ { __html: inner } } />
+		<svg className={ className } viewBox="0 0 24 24" width={ size } height={ size } fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" dangerouslySetInnerHTML={ { __html: inner } } />
 	);
 }
 

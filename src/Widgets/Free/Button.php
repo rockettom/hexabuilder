@@ -3,6 +3,7 @@ namespace HexaBuilder\Widgets\Free;
 
 defined( 'ABSPATH' ) || exit;
 
+use HexaBuilder\Widgets\Icons;
 use HexaBuilder\Widgets\Widget_Base;
 
 final class Button extends Widget_Base {
@@ -57,6 +58,22 @@ final class Button extends Widget_Base {
 					'l' => __( 'Large', 'hexabuilder' ),
 				),
 			),
+			'icon'    => array(
+				'type'        => 'icon',
+				'label'       => __( 'Icon', 'hexabuilder' ),
+				'default'     => '',
+				'empty_label' => __( 'No icon', 'hexabuilder' ),
+			),
+			'icon_pos' => array(
+				'type'    => 'select',
+				'label'   => __( 'Icon position', 'hexabuilder' ),
+				'default' => 'before',
+				'options' => array(
+					'before' => __( 'Before the text', 'hexabuilder' ),
+					'after'  => __( 'After the text', 'hexabuilder' ),
+				),
+				'show_if' => array( 'icon' => true ),
+			),
 			'new_tab' => array(
 				'type'    => 'checkbox',
 				'label'   => __( 'Open in a new tab', 'hexabuilder' ),
@@ -74,13 +91,18 @@ final class Button extends Widget_Base {
 		$size  = in_array( $data['size'] ?? 'm', array( 's', 'm', 'l' ), true ) ? $data['size'] : 'm';
 		$url   = (string) ( $data['url'] ?? '' );
 		$tab   = ! empty( $data['new_tab'] ) ? ' target="_blank" rel="noopener noreferrer"' : '';
+		$icon  = Icons::svg( (string) ( $data['icon'] ?? '' ), 'hxb-btn__icon' );
+		$label = esc_html( $text );
+		if ( '' !== $icon ) {
+			$label = 'after' === ( $data['icon_pos'] ?? '' ) ? '<span>' . $label . '</span>' . $icon : $icon . '<span>' . $label . '</span>';
+		}
 
 		return sprintf(
 			'<a class="%s" href="%s"%s>%s</a>',
-			esc_attr( $this->classes( 'hxb-w', 'hxb-btn', 'hxb-btn--' . $style, 'hxb-btn--' . $size, 'theme' === $style ? 'wp-element-button button' : '', $class ) ),
+			esc_attr( $this->classes( 'hxb-w', 'hxb-btn', 'hxb-btn--' . $style, 'hxb-btn--' . $size, 'theme' === $style ? 'wp-element-button button' : '', '' !== $icon ? 'hxb-btn--icon' : '', $class ) ),
 			esc_url( '' !== $url ? $url : '#' ),
 			$tab,
-			esc_html( $text )
+			$label // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above, static icon markup.
 		);
 	}
 }

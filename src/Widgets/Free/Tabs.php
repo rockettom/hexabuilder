@@ -36,6 +36,7 @@ final class Tabs extends Widget_Base {
 				'item_fields' => array(
 					'label'   => array( 'type' => 'text', 'label' => __( 'Label', 'hexabuilder' ), 'default' => '' ),
 					'content' => array( 'type' => 'richtext', 'label' => __( 'Content', 'hexabuilder' ), 'default' => '' ),
+					'slot'    => array( 'type' => 'slot', 'label' => __( 'Elements', 'hexabuilder' ), 'default' => '' ),
 				),
 			),
 			'orientation' => array(
@@ -51,9 +52,7 @@ final class Tabs extends Widget_Base {
 	}
 
 	public function render( array $data, string $class ): string {
-		$items = array_values(
-			array_filter( (array) ( $data['items'] ?? array() ), static fn( $i ) => is_array( $i ) && '' !== trim( (string) ( $i['label'] ?? '' ) ) )
-		);
+		$items = $this->shown_items( $data, 'label', 'hxb-preview' === $class );
 		if ( ! $items ) {
 			return '';
 		}
@@ -78,7 +77,7 @@ final class Tabs extends Widget_Base {
 				esc_attr( $panel_id ),
 				esc_attr( $tab_id ),
 				esc_html( (string) $item['label'] ),
-				wp_kses_post( (string) ( $item['content'] ?? '' ) )
+				wp_kses_post( (string) ( $item['content'] ?? '' ) ) . $this->slot_marker( (string) ( $item['slot'] ?? '' ) )
 			);
 		}
 		return sprintf(

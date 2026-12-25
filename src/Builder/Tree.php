@@ -162,6 +162,8 @@ final class Tree {
 				'widget' => $widget_id,
 				'data'   => $widget->sanitize( $data ),
 			);
+			$kept        = $ctx['stored'][ $id ] ?? array();
+			$out['data'] = $widget->guard( $out['data'], ( $kept['widget'] ?? '' ) === $widget_id ? (array) ( $kept['data'] ?? array() ) : array() );
 			// Advanced settings (spacing, look, visibility...), same rules as for containers but a smaller key set.
 			$name = self::name( $node['name'] ?? '' );
 			if ( '' !== $name ) {
@@ -185,6 +187,10 @@ final class Tree {
 			if ( $responsive ) {
 				$out['responsive'] = $responsive;
 			}
+			$children = self::slot_children( $node, $widget->child_slots( $out['data'] ), $depth, $ctx, $warnings, $path );
+			if ( $children ) {
+				$out['children'] = $children;
+			}
 			return self::extend( $out, $node, $ctx['stored'][ $id ] ?? array() );
 		}
 
@@ -192,8 +198,34 @@ final class Tree {
 		return null;
 	}
 
+	/**
+	 * Containers inside a widget (e.g. in the items of Tabs): one for each place the widget offers.
+	 *
+	 * @param array<string,mixed> $node     Raw widget node.
+	 * @param string[]            $slots    Keys of the places, from Widget_Base::child_slots().
+	 * @param array<string,mixed> $ctx      Context (by reference).
+	 * @param array<int,string>   $warnings Warnings (by reference).
+	 * @return array<int,array<string,mixed>>
+	 */
+	private static function slot_children( array $node, array $slots, int $depth, array &$ctx, array &$warnings, string $path ): array {
+		$out = array();
+		foreach ( is_array( $node['children'] ?? null ) ? $node['children'] : array() as $i => $child ) {
+			$slot = is_array( $child ) && 'container' === ( $child['type'] ?? '' ) && is_string( $child['slot'] ?? null ) ? $child['slot'] : '';
+			if ( isset( $out[ $slot ] ) || ! in_array( $slot, $slots, true ) ) {
+				$warnings[] = $path . '.children[' . $i . ']: no place for this element in the widget, removed.';
+				continue;
+			}
+			$clean = self::node( $child, $depth + 1, $ctx, $warnings, $path . '.children[' . $i . ']' );
+			if ( null !== $clean ) {
+				$clean['slot'] = $slot;
+				$out[ $slot ]  = $clean;
+			}
+		}
+		return array_values( $out );
+	}
+
 	/** Node keys handled by the core. */
-	private const CORE_KEYS = array( 'id', 'type', 'widget', 'name', 'props', 'data', 'responsive', 'children' );
+	private const CORE_KEYS = array( 'id', 'type', 'widget', 'name', 'props', 'data', 'responsive', 'children', 'slot' );
 
 	/**
 	 * Lets extensions keep their own sanitized node keys. Core keys cannot be replaced.

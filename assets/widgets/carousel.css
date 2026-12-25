@@ -1,0 +1,28 @@
+.hxb-car{--hxb-cg:16px;--hxb-cv:var(--hxb-cn,3);position:relative;width:100%;min-width:0}
+.hxb-car--g0{--hxb-cg:0px}.hxb-car--gs{--hxb-cg:8px}.hxb-car--gl{--hxb-cg:32px}
+@media (max-width:1024px){.hxb-car{--hxb-cv:var(--hxb-ct,2)}}
+@media (max-width:768px){.hxb-car{--hxb-cv:var(--hxb-cm,1)}}
+.hxb-car__track{position:relative;display:flex;gap:var(--hxb-cg);overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain}
+.hxb-car__track:focus-visible{outline:3px solid var(--hxb-color-primary,#2563eb);outline-offset:3px}
+.hxb-car.is-js .hxb-car__track{scrollbar-width:none}
+.hxb-car.is-js .hxb-car__track::-webkit-scrollbar{display:none}
+.hxb-car__slide{box-sizing:border-box;flex:0 0 calc((100% - (var(--hxb-cv) - 1)*var(--hxb-cg))/var(--hxb-cv));min-width:0;margin:0;scroll-snap-align:start}
+.hxb-car__slide a{display:block}
+.hxb-car__slide a:focus-visible{outline:3px solid var(--hxb-color-primary,#2563eb);outline-offset:-3px}
+.hxb-car__img{display:block;width:100%;height:auto}
+.hxb-car--r1x1 .hxb-car__img{aspect-ratio:1/1;object-fit:cover}
+.hxb-car--r4x3 .hxb-car__img{aspect-ratio:4/3;object-fit:cover}
+.hxb-car--r3x2 .hxb-car__img{aspect-ratio:3/2;object-fit:cover}
+.hxb-car--r16x9 .hxb-car__img{aspect-ratio:16/9;object-fit:cover}
+.hxb-car--r3x4 .hxb-car__img{aspect-ratio:3/4;object-fit:cover}
+.hxb-car__slide figcaption{font-size:.875em;margin-top:6px;opacity:.8}
+.hxb-car__nav{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;margin-top:14px}
+.hxb-car__nav[hidden]{display:none}
+.hxb-car__nav button{appearance:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:1px solid currentColor;border-radius:50%;background:transparent;color:inherit;font-size:20px;line-height:1;cursor:pointer}
+.hxb-car__nav button:hover{background:rgba(127,127,127,.18)}
+.hxb-car__nav button:focus-visible{outline:3px solid var(--hxb-color-primary,#2563eb);outline-offset:2px}
+.hxb-car__nav .hxb-car__pause{font-size:12px}
+.hxb-car__dots{display:flex;flex-wrap:wrap;justify-content:center}
+.hxb-car__nav .hxb-car__dot{width:24px;height:24px;border:0}
+.hxb-car__dot::before{content:"";width:10px;height:10px;border-radius:50%;background:currentColor;opacity:.35}
+.hxb-car__dot[aria-current="true"]::before{opacity:1}
