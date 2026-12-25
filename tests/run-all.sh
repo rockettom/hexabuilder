@@ -29,6 +29,7 @@ run "editor/PHP CSS parity"          node js-parity.mjs
 prep
 run "security"                        php security_test.php
 run "switched-off widgets are kept"  php keep_off_test.php
+run "saved in the site language"     php locale_test.php
 run "REST + render"                   php rest_render_test.php
 run "widgets 1.7"                     php widgets170_test.php
 run "widgets 1.8"                     php widgets180_test.php

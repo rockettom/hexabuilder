@@ -437,8 +437,9 @@ final class Css_Compiler {
 				if ( ! in_array( $type, array( 'container', 'widget' ), true ) || 1 !== preg_match( '/^[a-z0-9_]{1,24}$/', (string) ( $node['id'] ?? '' ) ) ) {
 					return;
 				}
-				// Widget selectors carry an extra class so they win over the widget's own stylesheet.
-				$sel = ( 'widget' === $type ? '.hxb-w.hxb-' : '.hxb-' ) . $node['id'];
+				// Widget selectors repeat a class so they win over the widget's own stylesheet, also when the
+				// stylesheet of a header or footer that uses the same widget is loaded after the page's.
+				$sel = ( 'widget' === $type ? '.hxb-w.hxb-w.hxb-' : '.hxb-' ) . $node['id'];
 				$dec = self::declarations( (array) ( $node['props'] ?? array() ) );
 				if ( '' !== $dec ) {
 					$base[] = $sel . '{' . $dec . '}';
