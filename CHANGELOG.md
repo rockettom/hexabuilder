@@ -2,6 +2,10 @@
 
 The latest releases are listed in readme.txt. Full history:
 
+## 1.11.1
+* Fix: The editor shows the colours and fonts of the page also with the Ipsum theme (WordPress 7.2): the theme's styles were cut off at a media query.
+* Fix: Elements with display conditions set in PRO stay hidden when PRO is switched off.
+
 ## 1.11.0
 
 * New: every widget and container has its own icon - in the Add panel, in Layers and on the Widgets screen.

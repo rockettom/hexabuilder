@@ -93,7 +93,7 @@ final class Frontend {
 		}
 		$tree = Storage::load( $post_id );
 		if ( ! $tree ) {
-			return $html;
+			return self::drop_conditional( $html );
 		}
 		++self::$depth;
 		try {
@@ -102,6 +102,8 @@ final class Frontend {
 				$out  = apply_filters( 'hexa_view_html', $html, $tree, $post_id );
 				$html = is_string( $out ) ? $out : $html;
 			}
+			// Elements with display conditions, when nothing here can check them (PRO is off): keep them hidden.
+			$html = self::drop_conditional( $html );
 			if ( false !== strpos( $html, '<!--hxb:toc' ) ) {
 				$html = \HexaBuilder\Widgets\Free\Toc::process( $html );
 			}
@@ -109,6 +111,19 @@ final class Frontend {
 			--self::$depth;
 		}
 		return $html;
+	}
+
+	/**
+	 * Remove elements that still stand between display condition markers.
+	 *
+	 * @param string $html Page HTML.
+	 */
+	public static function drop_conditional( string $html ): string {
+		if ( false === strpos( $html, '<!--hxb:if:' ) ) {
+			return $html;
+		}
+		$out = preg_replace( '/<!--hxb:if:([a-z0-9_]{1,24})-->.*?<!--\/hxb:if:\1-->/s', '', $html );
+		return is_string( $out ) ? $out : '';
 	}
 
 	/**

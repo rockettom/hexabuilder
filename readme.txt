@@ -4,7 +4,7 @@ Tags: page builder, layout, containers, flexbox, grid
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.11.0
+Stable tag: 1.11.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -89,6 +89,10 @@ No other external services are used.
 3. The Widgets screen: search, groups and switches for every widget.
 
 == Changelog ==
+= 1.11.1 =
+* Fix: The editor shows the colours and fonts of the page also with the Ipsum theme (WordPress 7.2): the theme's styles were cut off at a media query.
+* Fix: Elements with display conditions set in PRO stay hidden when PRO is switched off.
+
 = 1.11.0 =
 * New: every widget and container has its own icon - in the Add panel, in Layers and on the Widgets screen.
 * New: option groups in the properties panel can be folded. The editor remembers what is open, and a dot shows where something is set.
