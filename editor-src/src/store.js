@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import * as T from './tree.js';
 import { cfg, t, widgetById, isOff } from './config.js';
+import { SIDES } from './css.js';
 import { cleanNode, cleanProps, cleanExt, extSections, height } from './clip.js';
 
 const CLIP_KEY = 'hexa_clipboard';
@@ -40,6 +41,13 @@ function readStyle() {
 	} catch ( e ) {
 		return null;
 	}
+}
+
+/** Style props over the element's own; a pasted common padding or margin also replaces the element's single sides. */
+function mergeStyle( own, pasted ) {
+	const out = { ...( own || {} ) };
+	[ 'padding', 'margin' ].filter( ( k ) => pasted[ k ] !== undefined ).forEach( ( k ) => SIDES.forEach( ( s ) => delete out[ k + '_' + s ] ) );
+	return { ...out, ...pasted };
 }
 
 const MAX_HISTORY = 100;
@@ -333,11 +341,11 @@ export const useStore = create( ( set, get ) => ( {
 		delete props.html_id;
 		delete props.tag;
 		const next = T.updateNode( s.tree, id, ( n ) => {
-			const o = { ...n, props: { ...( n.props || {} ), ...props } };
+			const o = { ...n, props: mergeStyle( n.props, props ) };
 			const resp = {};
 			[ 'tablet', 'mobile' ].forEach( ( bp ) => {
 				const p = cleanProps( ( style.responsive || {} )[ bp ], { widget, device: true } );
-				const merged = { ...( ( n.responsive || {} )[ bp ] || {} ), ...p };
+				const merged = mergeStyle( ( n.responsive || {} )[ bp ], p );
 				if ( Object.keys( merged ).length ) resp[ bp ] = merged;
 			} );
 			if ( Object.keys( resp ).length ) o.responsive = resp;

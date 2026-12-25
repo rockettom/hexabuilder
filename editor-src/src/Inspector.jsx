@@ -1,15 +1,16 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { cfg, t, widgetById, isOff, optionLabel } from './config.js';
 import { Ico, WidgetIcon, containerIcon } from './icons.jsx';
 import { Section } from './Section.jsx';
 import { useStore } from './store.js';
 import { extSections } from './clip.js';
 import * as T from './tree.js';
+import { SIDES, boxSide } from './css.js';
 import { Field, TextInput, SelectInput, ValidatedInput, ColorInput, ImageControl, MediaUrlControl, GalleryControl, RepeaterControl, RichTextControl, MediaFileControl, IconControl, showIf } from './controls.jsx';
 
 const SECTIONS = [
 	[ 'section_layout', [ 'tag', 'display', 'direction', 'wrap', 'justify', 'align', 'gap', 'columns' ] ],
-	[ 'section_size', [ 'max_width', 'padding', 'margin', 'margin_top', 'margin_bottom', 'min_height', 'grow', 'basis' ] ],
+	[ 'section_size', [ 'max_width', 'padding', 'margin', 'min_height', 'grow', 'basis' ] ],
 	[ 'section_look', [ 'text_color' ] ],
 	[ 'section_bg', [ 'bg_color', 'bg_image', 'bg_size', 'bg_position', 'bg_repeat', 'bg_fixed', 'bg_grad_from', 'bg_grad_to', 'bg_grad_angle', 'overlay_color', 'overlay_opacity' ] ],
 	[ 'section_typo', [ 'text_align', 'font_size', 'font_weight' ] ],
@@ -30,6 +31,10 @@ const WIDGET_SECTIONS = [
 ];
 const DESKTOP_ONLY = [ 'tag', 'hide_desktop', 'hide_tablet', 'hide_mobile', 'css_class', 'html_id' ];
 
+// Spacing: one common value, with the four sides under a button.
+const SPACING = [ 'padding', 'margin' ];
+const sideNames = ( name ) => ( SPACING.includes( name ) ? SIDES.map( ( s ) => name + '_' + s ) : [] );
+
 const own = ( node, device ) => ( device === 'desktop' ? node.props || {} : ( node.responsive || {} )[ device ] || {} );
 const inherited = ( node, device ) => {
 	const base = node.props || {};
@@ -40,7 +45,7 @@ const inherited = ( node, device ) => {
 };
 
 /** Whether any of these settings has its own value on the current device. */
-const isUsed = ( node, device, names ) => names.some( ( n ) => own( node, device )[ n ] !== undefined );
+const isUsed = ( node, device, names ) => names.some( ( n ) => [ n, ...sideNames( n ) ].some( ( k ) => own( node, device )[ k ] !== undefined ) );
 
 function PropControl( { node, name, device } ) {
 	const setProp = useStore( ( s ) => s.setProp );
@@ -93,7 +98,52 @@ function PropControl( { node, name, device } ) {
 	if ( name === 'columns' && effective.display !== 'grid' ) return null;
 	if ( NEEDS_IMAGE.includes( name ) && ! effective.bg_image ) return null;
 
-	return <Field label={ label } overridden={ overridden } onReset={ reset }>{ control }</Field>;
+	return (
+		<Field label={ label } overridden={ overridden } onReset={ reset }>
+			{ control }
+			{ SPACING.includes( name ) && <SidesControl node={ node } name={ name } device={ device } /> }
+		</Field>
+	);
+}
+
+/** The value a side has when its own field is empty: the common value of this device, then the wider devices. */
+function sideFallback( node, device, name, side ) {
+	const from = { desktop: [ 'desktop' ], tablet: [ 'tablet', 'desktop' ], mobile: [ 'mobile', 'tablet', 'desktop' ] }[ device ];
+	for ( const d of from ) {
+		const p = own( node, d );
+		const v = ( d !== device ? p[ name + '_' + side ] : undefined ) ?? boxSide( p[ name ], side );
+		if ( v !== undefined ) return v;
+	}
+	return '';
+}
+
+/** Padding or margin of each side separately; an empty side follows the common value. */
+function SidesControl( { node, name, device } ) {
+	const setProp = useStore( ( s ) => s.setProp );
+	const o = own( node, device );
+	const used = sideNames( name ).some( ( n ) => o[ n ] !== undefined );
+	const [ open, setOpen ] = useState( used );
+	return (
+		<div className="hxb-sides">
+			<button type="button" className="hxb-sides__toggle" aria-expanded={ open } onClick={ () => setOpen( ! open ) }>
+				<Ico name={ open ? 'chevron-down' : 'chevron-right' } size={ 14 } />
+				<span>{ t( 'sides' ) }</span>
+				{ used && <span className="hxb-sec__dot" role="img" aria-label={ t( 'sides_used' ) } title={ t( 'sides_used' ) } /> }
+			</button>
+			{ open && (
+				<div className="hxb-sides__grid">
+					{ [ 'top', 'bottom', 'left', 'right' ].map( ( side ) => {
+						const key = name + '_' + side;
+						return (
+							<Field key={ side } label={ t( 'side_' + side ) } overridden={ o[ key ] !== undefined }>
+								<ValidatedInput spec={ cfg.schema[ key ] } value={ o[ key ] } onCommit={ ( v ) => setProp( node.id, key, v ) } placeholder={ sideFallback( node, device, name, side ) } listId="hxb-length-tokens" />
+							</Field>
+						);
+					} ) }
+				</div>
+			) }
+		</div>
+	);
 }
 
 function ContainerInspector( { node } ) {
@@ -106,7 +156,7 @@ function ContainerInspector( { node } ) {
 				if ( ! shown.length ) return null;
 				return (
 					<Section key={ title } id={ 'c-' + title } title={ t( title ) } used={ isUsed( node, device, shown ) } first={ i === 0 }>
-						{ shown.map( ( n ) => <PropControl key={ device + n } node={ node } name={ n } device={ device } /> ) }
+						{ shown.map( ( n ) => <PropControl key={ node.id + device + n } node={ node } name={ n } device={ device } /> ) }
 					</Section>
 				);
 			} ) }
@@ -231,7 +281,7 @@ function AdvancedSections( { node } ) {
 				if ( ! shown.length ) return null;
 				return (
 					<Section key={ title } id={ 'w-' + title } title={ t( title ) } used={ isUsed( node, device, shown ) }>
-						{ shown.map( ( n ) => <PropControl key={ device + n } node={ node } name={ n } device={ device } /> ) }
+						{ shown.map( ( n ) => <PropControl key={ node.id + device + n } node={ node } name={ n } device={ device } /> ) }
 					</Section>
 				);
 			} ) }

@@ -2,6 +2,9 @@
 
 The latest releases are listed in readme.txt. Full history:
 
+## 1.13.0
+* New: padding and margin can be set for each side separately (top, bottom, left, right). One common value stays the default; the sides are under "Each side separately" and work per device too.
+
 ## 1.12.0
 * New: Start screen: three steps to a ready page and the state of your HexaApp plugins and licences in one place.
 * New: in Layers, elements show their text instead of only a type name, and the list works with the keyboard and screen readers.

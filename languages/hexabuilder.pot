@@ -1062,12 +1062,32 @@ msgstr ""
 msgid "Padding"
 msgstr ""
 
-#: src/Builder/Editor_Screen.php:378
-msgid "Margin top"
+#: src/Builder/Editor_Screen.php
+msgid "Each side separately"
 msgstr ""
 
-#: src/Builder/Editor_Screen.php:379
-msgid "Margin bottom"
+#: src/Builder/Editor_Screen.php
+msgid "At least one side has its own value"
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgctxt "side of an element"
+msgid "Top"
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgctxt "side of an element"
+msgid "Bottom"
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgctxt "side of an element"
+msgid "Left"
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgctxt "side of an element"
+msgid "Right"
 msgstr ""
 
 #: src/Builder/Editor_Screen.php:380

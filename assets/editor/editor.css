@@ -98,7 +98,12 @@ button:disabled{opacity:.45;cursor:default}
 .hxb-field{margin:0 0 10px}
 .hxb-field__head{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}
 .hxb-field__head label{font-weight:600;color:#334155}
-.hxb-field.is-overridden .hxb-field__head label{color:#2563eb}
+.hxb-field.is-overridden>.hxb-field__head label{color:#2563eb}
+.hxb-sides{margin-top:4px}
+.hxb-sides__toggle{display:inline-flex;align-items:center;gap:4px;background:none;border:0;border-radius:4px;padding:3px 2px;color:#475569;font-size:12px}
+.hxb-sides__toggle:hover{color:#2563eb}
+.hxb-sides__grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 8px;margin-top:4px;padding:8px;border:1px solid #e2e8f0;border-radius:6px;background:#f8fafc}
+.hxb-sides__grid .hxb-field{margin:0}
 .hxb-link{background:none;border:0;color:#2563eb;padding:0;font-size:12px;text-decoration:underline}
 .hxb-field input[type=text],.hxb-field input[type=url],.hxb-field input[type=number],.hxb-field select,.hxb-field textarea{width:100%;padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;font:inherit;color:inherit}
 .hxb-field textarea{resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
