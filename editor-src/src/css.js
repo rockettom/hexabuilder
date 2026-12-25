@@ -44,6 +44,8 @@ export function validate( spec, value ) {
 			return isImageUrl( s ) ? s : null;
 		case 'length':
 			return isLength( s ) || isToken( s ) ? s : null;
+		case 'mlen':
+			return s === 'auto' || isLength( s ) || isToken( s ) ? s : null;
 		case 'color':
 			return isColor( s ) ? s : null;
 		case 'maxw':
@@ -66,6 +68,8 @@ export function validate( spec, value ) {
 }
 
 const val = ( v ) => ( isToken( v ) ? 'var(--hxb-' + v.slice( 6 ) + ')' : v );
+/** Sides of padding and margin, in the order of the CSS shorthand. */
+export const SIDES = [ 'top', 'right', 'bottom', 'left' ];
 const box = ( v ) => v.split( /\s+/ ).map( val ).join( ' ' );
 
 export function declarations( p ) {
@@ -85,9 +89,9 @@ export function declarations( p ) {
 		}
 	}
 	if ( p.padding !== undefined ) d.push( 'padding:' + box( p.padding ) );
+	SIDES.forEach( ( s ) => p[ 'padding_' + s ] !== undefined && d.push( 'padding-' + s + ':' + val( p[ 'padding_' + s ] ) ) );
 	if ( p.margin !== undefined ) d.push( 'margin:' + box( p.margin ) );
-	if ( p.margin_top !== undefined ) d.push( 'margin-top:' + val( p.margin_top ) );
-	if ( p.margin_bottom !== undefined ) d.push( 'margin-bottom:' + val( p.margin_bottom ) );
+	SIDES.forEach( ( s ) => p[ 'margin_' + s ] !== undefined && d.push( 'margin-' + s + ':' + val( p[ 'margin_' + s ] ) ) );
 	if ( p.min_height !== undefined ) d.push( 'min-height:' + val( p.min_height ) );
 	if ( p.bg_color !== undefined ) d.push( 'background-color:' + val( p.bg_color ) );
 	if ( p.text_color !== undefined ) d.push( 'color:' + val( p.text_color ) );
@@ -143,6 +147,12 @@ function complete( p, inh ) {
 			if ( out[ k ] === undefined && inh[ k ] !== undefined ) out[ k ] = inh[ k ];
 		} );
 	} );
+	// A max width also centres the element (left and right margin: auto); keep the inherited side margins.
+	if ( p.max_width !== undefined && p.margin === undefined ) {
+		[ 'margin_left', 'margin_right' ].forEach( ( k ) => {
+			if ( out[ k ] === undefined && inh[ k ] !== undefined ) out[ k ] = inh[ k ];
+		} );
+	}
 	return out;
 }
 
@@ -189,4 +199,11 @@ export function globalCss( tokens, containerWidth ) {
 		if ( ok && ! isToken( value ) ) vars.push( '--hxb-' + name + ':' + value );
 	} );
 	return ':root{' + vars.join( ';' ) + '}';
+}
+
+/** One side of a CSS shorthand value ("10px 20px"), or undefined. */
+export function boxSide( value, side ) {
+	if ( value === undefined || value === '' ) return undefined;
+	const v = String( value ).trim().split( /\s+/ );
+	return { top: v[ 0 ], right: v[ 1 ] ?? v[ 0 ], bottom: v[ 2 ] ?? v[ 0 ], left: v[ 3 ] ?? v[ 1 ] ?? v[ 0 ] }[ side ];
 }

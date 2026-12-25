@@ -68,7 +68,7 @@ await page.click( 'button[role=tab]:has-text("Layers")' );
 await page.locator( '.hxb-row' ).nth( 0 ).click();
 const spacing = page.locator( '.hxb-sec:has(.hxb-sec__head:has-text("Spacing")) .hxb-sec__head, .hxb-sec__head:has-text("spacing")' ).first();
 if ( ( await spacing.getAttribute( 'aria-expanded' ) ) !== 'true' ) { await spacing.click(); }
-const padField = page.locator( '.hxb-field:has(label:text-is("Padding")) input' );
+const padField = page.locator( '.hxb-field:has(label:text-is("Padding")) input' ).first();
 await padField.fill( '77px' );
 let pad = await frame.locator( 'section.hxb-c' ).evaluate( ( el ) => getComputedStyle( el ).paddingTop );
 ok( 'desktop padding applied', pad === '77px', pad );
@@ -89,6 +89,30 @@ await page.click( 'button[aria-label="Desktop"]' );
 await page.waitForFunction( () => document.querySelector( '.hxb-frame' ).getBoundingClientRect().width > 800 );
 pad = await frame.locator( 'section.hxb-c' ).evaluate( ( el ) => getComputedStyle( el ).paddingTop );
 ok( 'desktop padding intact after mobile edit', pad === '77px', pad );
+
+// padding and margin of one side: hidden until asked for, over the common value, per device
+const side = ( prop, name ) => page.locator( '.hxb-field', { has: page.locator( `:scope > .hxb-field__head label:text-is("${ prop }")` ) } ).locator( '.hxb-sides .hxb-field', { hasText: name } ).locator( 'input' );
+const box = ( prop ) => frame.locator( 'section.hxb-c' ).evaluate( ( el, p ) => [ 'Top', 'Right', 'Bottom', 'Left' ].map( ( s ) => getComputedStyle( el )[ p + s ] ).join( ' ' ), prop );
+await page.locator( '.hxb-row' ).nth( 0 ).click();
+ok( 'single sides are folded at first', ( await page.locator( '.hxb-sides__toggle' ).count() ) === 2 && ( await page.locator( '.hxb-sides__grid' ).count() ) === 0 );
+await page.locator( '.hxb-sides__toggle' ).nth( 0 ).click();
+ok( 'an empty side shows the common value', ( await side( 'Padding', 'Left' ).getAttribute( 'placeholder' ) ) === '77px' );
+await side( 'Padding', 'Left' ).fill( '5px' );
+ok( 'padding of one side', ( await box( 'padding' ) ) === '77px 77px 77px 5px', await box( 'padding' ) );
+await page.locator( '.hxb-sides__toggle' ).nth( 1 ).click();
+await side( 'Margin', 'Top' ).fill( '13px' );
+await side( 'Margin', 'Bottom' ).fill( '21px' );
+ok( 'margin of two sides', /^13px \S+ 21px /.test( await box( 'margin' ) ), await box( 'margin' ) );
+await page.click( 'button[aria-label="Mobile"]' );
+await page.waitForFunction( () => document.querySelector( '.hxb-frame' ).getBoundingClientRect().width < 450 );
+ok( 'mobile: common value replaces the desktop side', ( await box( 'padding' ) ) === '9px 9px 9px 9px', await box( 'padding' ) );
+await page.locator( '.hxb-sides__toggle' ).nth( 1 ).click();
+ok( 'mobile: an empty side shows the desktop side', ( await side( 'Margin', 'Top' ).getAttribute( 'placeholder' ) ) === '13px' );
+await page.click( 'button[aria-label="Desktop"]' );
+await page.waitForFunction( () => document.querySelector( '.hxb-frame' ).getBoundingClientRect().width > 800 );
+ok( 'sides in use are open when the element is shown again', ( await page.locator( '.hxb-sides__grid' ).count() ) === 2 );
+await side( 'Padding', 'Left' ).fill( '' );
+ok( 'emptied side follows the common value', ( await box( 'padding' ) ) === '77px 77px 77px 77px', await box( 'padding' ) );
 
 // undo / redo
 await page.locator( '.hxb-row' ).nth( 0 ).click();

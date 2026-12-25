@@ -13,7 +13,7 @@ final class Css_Compiler {
 
 	/**
 	 * Property schema: key => type spec.
-	 * Types: enum, bool, length, int, color, maxw, box.
+	 * Types: enum, bool, length, int, color, maxw, box, mbox (box or auto), mlen (one length or auto).
 	 */
 	private const SCHEMA = array(
 		'tag'           => array( 'enum', array( 'div', 'section', 'header', 'footer', 'nav', 'aside', 'main', 'article' ) ),
@@ -26,8 +26,15 @@ final class Css_Compiler {
 		'columns'       => array( 'int', 1, 12 ),
 		'max_width'     => array( 'maxw' ),
 		'padding'       => array( 'box' ),
+		// One side only; wins over the common value of the same device.
+		'padding_top'    => array( 'length' ),
+		'padding_right'  => array( 'length' ),
+		'padding_bottom' => array( 'length' ),
+		'padding_left'   => array( 'length' ),
 		'margin_top'    => array( 'length' ),
 		'margin_bottom' => array( 'length' ),
+		'margin_left'   => array( 'mlen' ),
+		'margin_right'  => array( 'mlen' ),
 		'min_height'    => array( 'length' ),
 		'bg_color'      => array( 'color' ),
 		'text_color'    => array( 'color' ),
@@ -66,7 +73,8 @@ final class Css_Compiler {
 
 	/** Props a widget node may carry (layout props such as display/columns are for containers only). */
 	public const WIDGET_KEYS = array(
-		'margin', 'margin_top', 'margin_bottom', 'padding', 'width', 'max_width', 'min_height', 'self_align',
+		'margin', 'margin_top', 'margin_right', 'margin_bottom', 'margin_left',
+		'padding', 'padding_top', 'padding_right', 'padding_bottom', 'padding_left', 'width', 'max_width', 'min_height', 'self_align',
 		'text_align', 'font_size', 'font_weight', 'text_color', 'bg_color',
 		'border_width', 'border_style', 'border_color', 'radius', 'shadow', 'opacity',
 		'hide_desktop', 'hide_tablet', 'hide_mobile', 'css_class', 'html_id',
@@ -119,6 +127,14 @@ final class Css_Compiler {
 				continue;
 			}
 			foreach ( $group as $key ) {
+				if ( ! isset( $bp[ $key ] ) && isset( $inh[ $key ] ) ) {
+					$bp[ $key ] = $inh[ $key ];
+				}
+			}
+		}
+		// A max width also centres the element (left and right margin: auto); keep the inherited side margins.
+		if ( isset( $bp['max_width'] ) && ! isset( $bp['margin'] ) ) {
+			foreach ( array( 'margin_left', 'margin_right' ) as $key ) {
 				if ( ! isset( $bp[ $key ] ) && isset( $inh[ $key ] ) ) {
 					$bp[ $key ] = $inh[ $key ];
 				}
@@ -254,6 +270,8 @@ final class Css_Compiler {
 				return in_array( $str, $spec[1], true ) ? $str : null;
 			case 'length':
 				return ( self::is_length( $str ) || self::is_token( $str ) ) ? $str : null;
+			case 'mlen':
+				return ( 'auto' === $str || self::is_length( $str ) || self::is_token( $str ) ) ? $str : null;
 			case 'color':
 				return self::is_color( $str ) ? $str : null;
 			case 'imgurl':
@@ -331,14 +349,18 @@ final class Css_Compiler {
 		if ( isset( $p['padding'] ) ) {
 			$d[] = 'padding:' . self::box( $p['padding'] );
 		}
+		foreach ( array( 'top', 'right', 'bottom', 'left' ) as $side ) {
+			if ( isset( $p[ 'padding_' . $side ] ) ) {
+				$d[] = 'padding-' . $side . ':' . self::val( $p[ 'padding_' . $side ] );
+			}
+		}
 		if ( isset( $p['margin'] ) ) {
 			$d[] = 'margin:' . self::box( $p['margin'] );
 		}
-		if ( isset( $p['margin_top'] ) ) {
-			$d[] = 'margin-top:' . self::val( $p['margin_top'] );
-		}
-		if ( isset( $p['margin_bottom'] ) ) {
-			$d[] = 'margin-bottom:' . self::val( $p['margin_bottom'] );
+		foreach ( array( 'top', 'right', 'bottom', 'left' ) as $side ) {
+			if ( isset( $p[ 'margin_' . $side ] ) ) {
+				$d[] = 'margin-' . $side . ':' . self::val( $p[ 'margin_' . $side ] );
+			}
 		}
 		if ( isset( $p['min_height'] ) ) {
 			$d[] = 'min-height:' . self::val( $p['min_height'] );

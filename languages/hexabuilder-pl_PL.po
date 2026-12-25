@@ -737,12 +737,32 @@ msgid "Padding"
 msgstr "Margines wewnętrzny"
 
 #: src/Builder/Editor_Screen.php
-msgid "Margin top"
-msgstr "Margines górny"
+msgid "Each side separately"
+msgstr "Każdy bok osobno"
 
 #: src/Builder/Editor_Screen.php
-msgid "Margin bottom"
-msgstr "Margines dolny"
+msgid "At least one side has its own value"
+msgstr "Co najmniej jeden bok ma własną wartość"
+
+#: src/Builder/Editor_Screen.php
+msgctxt "side of an element"
+msgid "Top"
+msgstr "Góra"
+
+#: src/Builder/Editor_Screen.php
+msgctxt "side of an element"
+msgid "Bottom"
+msgstr "Dół"
+
+#: src/Builder/Editor_Screen.php
+msgctxt "side of an element"
+msgid "Left"
+msgstr "Lewa"
+
+#: src/Builder/Editor_Screen.php
+msgctxt "side of an element"
+msgid "Right"
+msgstr "Prawa"
 
 #: src/Builder/Editor_Screen.php
 msgid "Min height"

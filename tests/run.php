@@ -132,6 +132,11 @@ check( 'decl contained', str_contains( $dec, 'max-width:var(--hxb-container-widt
 check( 'decl flex shorthand', str_contains( $dec, 'flex:1 1 240px' ) );
 check( 'decl box tokens', str_contains( $dec, 'padding:0 var(--hxb-gap-s)' ) );
 
+$w     = array();
+$sides = Css_Compiler::sanitize_props( array( 'padding_top' => '12px', 'padding_left' => 'auto', 'margin_left' => 'auto', 'margin_right' => '1px 2px', 'margin_top' => '1px;color:red' ), $w, 't', Css_Compiler::WIDGET_KEYS );
+check( 'one side: lengths, auto only for left and right margin', array( 'padding_top' => '12px', 'margin_left' => 'auto' ) === $sides, json_encode( $sides ) );
+check( 'one side wins over the common value', 'padding:10px;padding-left:4px;margin:1px;margin-top:0' === Css_Compiler::declarations( array( 'padding_left' => '4px', 'padding' => '10px', 'margin_top' => '0', 'margin' => '1px' ) ) );
+
 $fixture = json_decode( (string) file_get_contents( __DIR__ . '/fixtures/layout.json' ), true );
 $warn    = array();
 $tree    = Tree::sanitize( $fixture, $warn );
