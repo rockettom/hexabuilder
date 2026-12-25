@@ -2215,3 +2215,179 @@ msgstr "Duży cień"
 #: hexabuilder.php
 msgid "HexaBuilder Free and HexaBuilder PRO cannot run together. The Free version is switched off while PRO is active - reload this page."
 msgstr "HexaBuilder Free i HexaBuilder PRO nie mogą działać razem. Wersja Free jest wyłączona, dopóki aktywne jest PRO - odśwież tę stronę."
+
+#. Plugin URI of the plugin
+#: hexabuilder.php
+msgid "https://hexaapp.org/hexabuilder/"
+msgstr "https://hexaapp.org/hexabuilder/"
+
+#. Description of the plugin
+#: hexabuilder.php
+msgid "A fast, container-based page builder for WordPress. Clean HTML, static CSS files, no lock-in of your content."
+msgstr "Szybki kreator stron do WordPressa oparty na kontenerach. Czysty HTML, statyczne pliki CSS, a Twoje treści zostają u Ciebie."
+
+#. Author of the plugin
+#: hexabuilder.php
+msgid "HexaApp"
+msgstr "HexaApp"
+
+#. Author URI of the plugin
+#: hexabuilder.php
+msgid "https://hexaapp.org"
+msgstr "https://hexaapp.org"
+
+#: src/Admin/Menu.php:44
+#: src/Admin/Menu.php:45
+#: src/Admin/Start_Screen.php:143
+msgid "Start"
+msgstr "Start"
+
+#: src/Admin/Settings_Screen.php:123
+msgid "Use the active theme: its fonts, colour palette, content width and button style"
+msgstr "Używaj aktywnego motywu: jego czcionek, kolorów, szerokości treści i wyglądu przycisków"
+
+#. translators: %s: width, e.g. 1140px
+#: src/Admin/Settings_Screen.php:154
+msgid "Same as the theme (%s)"
+msgstr "Taka jak w motywie (%s)"
+
+#. translators: %s: width, e.g. 1140px
+#: src/Admin/Settings_Screen.php:154
+msgid "Same as the theme"
+msgstr "Taka jak w motywie"
+
+#. translators: %s: width, e.g. 1140px
+#: src/Admin/Settings_Screen.php:155
+#: src/Admin/Settings_Screen.php:157
+msgid "Own width"
+msgstr "Własna szerokość"
+
+#: src/Admin/Settings_Screen.php:158
+msgid "Own width: a length such as 1140px or 72rem."
+msgstr "Własna szerokość: długość, na przykład 1140px lub 72rem."
+
+#: src/Admin/Start_Screen.php:41
+msgid "The page builder."
+msgstr "Kreator stron."
+
+#: src/Admin/Start_Screen.php:71
+msgid "Free version"
+msgstr "Wersja darmowa"
+
+#: src/Admin/Start_Screen.php:72
+msgid "Licence active"
+msgstr "Licencja aktywna"
+
+#: src/Admin/Start_Screen.php:73
+msgid "Licence expired, renew it soon"
+msgstr "Licencja wygasła, odnów ją wkrótce"
+
+#: src/Admin/Start_Screen.php:74
+msgid "Licence expired"
+msgstr "Licencja wygasła"
+
+#: src/Admin/Start_Screen.php:75
+msgid "Licence not activated"
+msgstr "Licencja nieaktywna"
+
+#: src/Admin/Start_Screen.php:104
+msgid "Create a page"
+msgstr "Utwórz stronę"
+
+#: src/Admin/Start_Screen.php:105
+msgid "Add a page, give it a title and choose \"Edit with HexaBuilder\"."
+msgstr "Dodaj stronę, nadaj jej tytuł i wybierz „Edytuj w HexaBuilder”."
+
+#: src/Admin/Start_Screen.php:107
+msgid "Add a page"
+msgstr "Dodaj stronę"
+
+#: src/Admin/Start_Screen.php:111
+msgid "Set your colours"
+msgstr "Ustaw kolory"
+
+#: src/Admin/Start_Screen.php:112
+msgid "The colours and spacing set here are used by every page you build."
+msgstr "Kolorów i odstępów ustawionych tutaj używa każda strona, którą zbudujesz."
+
+#: src/Admin/Start_Screen.php:114
+msgid "Open settings"
+msgstr "Otwórz ustawienia"
+
+#: src/Admin/Start_Screen.php:119
+msgid "Check the page on a computer and a phone, then publish it."
+msgstr "Sprawdź stronę na komputerze i telefonie, a potem ją opublikuj."
+
+#: src/Admin/Start_Screen.php:121
+msgid "View the page"
+msgstr "Zobacz stronę"
+
+#: src/Admin/Start_Screen.php:121
+msgid "Open the page"
+msgstr "Otwórz stronę"
+
+#: src/Admin/Start_Screen.php:144
+msgid "Three steps to a ready page. You can come back here at any time."
+msgstr "Trzy kroki do gotowej strony. Możesz tu wrócić w każdej chwili."
+
+#: src/Admin/Start_Screen.php:154
+msgid "done"
+msgstr "gotowe"
+
+#: src/Admin/Start_Screen.php:164
+msgid "Your plugins"
+msgstr "Twoje wtyczki"
+
+#: src/Admin/Start_Screen.php:174
+msgid "Activate"
+msgstr "Aktywuj"
+
+#: src/Admin/Start_Screen.php:174
+msgid "Manage licence"
+msgstr "Zarządzaj licencją"
+
+#. translators: %s: list of plugins
+#: src/Admin/Start_Screen.php:194
+msgid "Activate the licence to use everything in: %s."
+msgstr "Aktywuj licencję, aby korzystać ze wszystkiego w: %s."
+
+#. translators: %s: list of plugins
+#: src/Admin/Start_Screen.php:194
+msgid "Go to licences"
+msgstr "Przejdź do licencji"
+
+#: src/Builder/Editor_Screen.php:278
+msgid "Expand"
+msgstr "Rozwiń"
+
+#: src/Builder/Editor_Screen.php:279
+msgid "Collapse"
+msgstr "Zwiń"
+
+#: src/Builder/Editor_Screen.php:280
+msgid "Row"
+msgstr "Wiersz"
+
+#: src/Builder/Editor_Screen.php:281
+msgid "Pick a colour"
+msgstr "Wybierz kolor"
+
+#: src/Builder/Editor_Screen.php:282
+msgid "Screen size"
+msgstr "Rozmiar ekranu"
+
+#: src/Builder/Editor_Screen.php:283
+msgid "The editor needs a wider screen"
+msgstr "Edytor potrzebuje szerszego ekranu"
+
+#: src/Builder/Editor_Screen.php:284
+msgid "On a phone the panels cover the page. Open the editor on a computer or a tablet held sideways."
+msgstr "Na telefonie panele zasłaniają stronę. Otwórz edytor na komputerze albo na tablecie trzymanym poziomo."
+
+#: src/Builder/Editor_Screen.php:285
+msgid "Open anyway"
+msgstr "Otwórz mimo to"
+
+#: src/Widgets/Free/Slider.php:64
+msgid "First heading is the main heading of the page (H1)"
+msgstr "Pierwszy nagłówek jest głównym nagłówkiem strony (H1)"

@@ -18,6 +18,18 @@ SKIP_DIRS = {'tests', 'tools', 'node_modules', '.git', '.github', '.wordpress-or
 SKIP_FILES = {'.gitignore', '.gitattributes', 'README.md', '.DS_Store'}
 PRO_ONLY = re.compile(r'(^|/)(freemius/|src/Widgets/Pro/|src/Pro/|assets/pro/|src/Licensing/(Freemius_Provider|License_Guard)\.php|src/Licensing/freemius-init\.php|assets/widgets/(pricing|posts-grid|price-switch|team|logos|timeline|table|compare|steps|before-after|countdown|switcher|show-more|hotspots|search|posts-grid|post-content|global)\.)')
 
+# Code between "// <test-only>" and "// </test-only>" (fake licence of the automated tests) never ships.
+TEST_ONLY = re.compile(r'^[ \t]*// <test-only>\n.*?^[ \t]*// </test-only>\n', re.M | re.S)
+
+
+def content(path):
+    with open(path, 'rb') as f:
+        data = f.read()
+    if path.endswith('.php') and b'<test-only>' in data:
+        data = TEST_ONLY.sub('', data.decode('utf-8')).encode('utf-8')
+    return data
+
+
 header = open(os.path.join(ROOT, 'hexabuilder.php'), encoding='utf-8').read()
 version = re.search(r'^\s*\*\s*Version:\s*(\S+)', header, re.M).group(1)
 const = re.search(r"define\(\s*'HEXA_VERSION',\s*'([^']+)'", header).group(1)
@@ -42,7 +54,10 @@ with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED) as z:
             if f in SKIP_FILES and rel == '.':
                 continue
             p = os.path.join(d, f)
-            z.write(p, os.path.join(top, os.path.relpath(p, ROOT)))
+            name = os.path.join(top, os.path.relpath(p, ROOT))
+            info = zipfile.ZipInfo.from_file(p, name)
+            info.compress_type = zipfile.ZIP_DEFLATED
+            z.writestr(info, content(p))
 
 names = zipfile.ZipFile(target).namelist()
 problems = []
@@ -52,6 +67,8 @@ if not pro:
 else:
     if not any(n.startswith(top + '/freemius/') for n in names):
         problems.append('freemius SDK missing')
+zipped = zipfile.ZipFile(target)
+problems += [f'{n} contains test-only code' for n in names if n.endswith('.php') and re.search(rb'TEST_LICENSE|<test-only>', zipped.read(n))]
 problems += [n for n in names if re.search(r'(^|/)(tests|node_modules)/', n)]
 if problems:
     os.remove(target)

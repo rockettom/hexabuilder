@@ -167,6 +167,9 @@ final class Settings {
 		}
 
 		$width                  = isset( $input['container_width'] ) ? trim( (string) $input['container_width'] ) : '';
+		if ( 'own' === $width ) { // the Settings screen: "Own width" and the length next to it.
+			$width = trim( (string) ( $input['container_width_own'] ?? '' ) );
+		}
 		$out['container_width'] = ( 'theme' === $width || Css_Compiler::is_length( $width ) ) ? $width : $defaults['container_width'];
 		if ( isset( $input['container_width'] ) && $out['container_width'] !== $width ) {
 			$notes[] = __( 'The content width is not a valid CSS length; the default was restored.', 'hexabuilder' );

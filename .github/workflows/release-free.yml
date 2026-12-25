@@ -4,6 +4,7 @@
 #                                https://github.com/rockettom/hexabuilder/releases/latest/download/hexabuilder.zip
 #   hexabuilder-<version>.zip  – versioned copy.
 # If the tag v<version> already exists nothing happens, so ordinary commits without a version bump are skipped.
+# The whole test suite (tests.yml) runs first: when a test fails, nothing is released or uploaded.
 # After a new release the same package is uploaded to WordPress.org (deploy-wporg.yml).
 name: Release Free
 
@@ -20,7 +21,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+    permissions:
+      contents: read
+
   release:
+    needs: tests
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     outputs:

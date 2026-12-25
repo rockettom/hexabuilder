@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { cfg, t, cx, tokenLabel } from './config.js';
 import { Ico } from './icons.jsx';
 import { validate, isToken, setUploadsUrl } from './css.js';
@@ -15,11 +15,23 @@ export function showIf( field, data ) {
 	return Object.entries( rule ).every( ( [ k, v ] ) => ( Array.isArray( v ) ? v.includes( String( data[ k ] ?? '' ) ) : typeof v === 'string' ? String( data[ k ] ?? '' ) === v : !! data[ k ] === !! v ) );
 }
 
+const LABELABLE = 'input:not([type=color]):not([type=file]),select,textarea,[contenteditable]';
+
 export function Field( { label, children, overridden, onReset, hint } ) {
+	const id = useId();
+	const box = useRef( null );
+	// Connect the label with the main control inside, whatever component draws it.
+	useEffect( () => {
+		if ( ! label || ! box.current ) return;
+		const el = [ ...box.current.querySelectorAll( LABELABLE ) ].find( ( e ) => e.closest( '.hxb-field' ) === box.current && ! e.hasAttribute( 'aria-label' ) && ! e.closest( 'label' ) );
+		if ( ! el || el.id === id ) return;
+		el.id = id;
+		if ( el.isContentEditable ) el.setAttribute( 'aria-labelledby', id + '-l' );
+	} );
 	return (
-		<div className={ cx( 'hxb-field', overridden && 'is-overridden' ) }>
+		<div ref={ box } className={ cx( 'hxb-field', overridden && 'is-overridden' ) }>
 			<div className="hxb-field__head">
-				<label>{ label }</label>
+				{ label && <label id={ id + '-l' } htmlFor={ id }>{ label }</label> }
 				{ overridden && onReset && (
 					<button type="button" className="hxb-link" onClick={ onReset }>{ t( 'reset' ) }</button>
 				) }
@@ -99,7 +111,7 @@ export function ColorInput( { spec, value, onCommit, placeholder } ) {
 				type="color"
 				value={ tokenColor && /^#[0-9a-fA-F]{6}$/.test( tokenColor ) ? tokenColor : hex }
 				onChange={ ( e ) => onCommit( e.target.value ) }
-				aria-label="color"
+				aria-label={ t( 'pick_color' ) }
 			/>
 			<ValidatedInput spec={ spec } value={ value } onCommit={ onCommit } placeholder={ placeholder } listId="hxb-color-tokens" />
 			<button type="button" className="hxb-color__none" title={ t( 'transparent' ) } aria-label={ t( 'transparent' ) } aria-pressed={ value === 'transparent' } onClick={ () => onCommit( 'transparent' ) }>∅</button>

@@ -120,7 +120,7 @@ final class Settings_Screen {
 						<td>
 							<label>
 								<input type="checkbox" name="<?php echo esc_attr( $name ); ?>[theme_integration]" value="1" <?php checked( ! empty( $s['theme_integration'] ) ); ?>>
-								<?php esc_html_e( 'Use the active theme: its fonts, colour palette (as theme-* tokens), content width and button style', 'hexabuilder' ); ?>
+								<?php esc_html_e( 'Use the active theme: its fonts, colour palette, content width and button style', 'hexabuilder' ); ?>
 							</label>
 							<p class="description">
 								<?php
@@ -149,8 +149,13 @@ final class Settings_Screen {
 					<tr>
 						<th scope="row"><label for="hxb-cw"><?php esc_html_e( 'Container width', 'hexabuilder' ); ?></label></th>
 						<td>
-							<input id="hxb-cw" type="text" style="width:120px" name="<?php echo esc_attr( $name ); ?>[container_width]" value="<?php echo esc_attr( (string) $s['container_width'] ); ?>">
-							<p class="description"><?php esc_html_e( 'A length such as 1140px or 72rem, or the word theme to use the content width of the active theme.', 'hexabuilder' ); ?></p>
+							<?php $own_width = 'theme' !== (string) $s['container_width']; ?>
+							<select id="hxb-cw" data-own="hxb-cw-own" name="<?php echo esc_attr( $name ); ?>[container_width]">
+								<option value="theme" <?php selected( ! $own_width ); ?>><?php echo esc_html( '' !== $tw ? sprintf( /* translators: %s: width, e.g. 1140px */ __( 'Same as the theme (%s)', 'hexabuilder' ), $tw ) : __( 'Same as the theme', 'hexabuilder' ) ); ?></option>
+								<option value="own" <?php selected( $own_width ); ?>><?php esc_html_e( 'Own width', 'hexabuilder' ); ?></option>
+							</select>
+							<input id="hxb-cw-own" type="text" style="width:120px" name="<?php echo esc_attr( $name ); ?>[container_width_own]" value="<?php echo esc_attr( $own_width ? (string) $s['container_width'] : '1140px' ); ?>" aria-label="<?php esc_attr_e( 'Own width', 'hexabuilder' ); ?>">
+							<p class="description"><?php esc_html_e( 'Own width: a length such as 1140px or 72rem.', 'hexabuilder' ); ?></p>
 						</td>
 					</tr>
 					<tr>
