@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { cfg, t, widgetById } from './config.js';
+import { Ico, WidgetIcon } from './icons.jsx';
 import { useStore } from './store.js';
 import { uid } from './tree.js';
 
@@ -57,11 +58,12 @@ const cta = () =>
 	);
 
 const PRESETS = [
-	{ key: 'preset_1', build: () => section() },
-	{ key: 'preset_2', build: () => section( { direction: 'row', wrap: true }, [ col(), col() ] ) },
-	{ key: 'preset_3', build: () => section( { direction: 'row', wrap: true }, [ col(), col(), col() ] ) },
+	{ key: 'preset_1', icon: 'square', build: () => section() },
+	{ key: 'preset_2', icon: 'columns-2', build: () => section( { direction: 'row', wrap: true }, [ col(), col() ] ) },
+	{ key: 'preset_3', icon: 'columns-3', build: () => section( { direction: 'row', wrap: true }, [ col(), col(), col() ] ) },
 	{
 		key: 'preset_sidebar',
+		icon: 'panel-right',
 		build: () =>
 			section(
 				{ direction: 'row' },
@@ -74,11 +76,12 @@ const PRESETS = [
 	},
 	{
 		key: 'preset_grid',
+		icon: 'grid-3x2',
 		build: () =>
 			section( { display: 'grid', columns: 3, direction: undefined }, [], { tablet: { columns: 2 }, mobile: { columns: 1 } } ),
 	},
-	{ key: 'preset_hero', build: hero },
-	{ key: 'preset_cta', build: cta },
+	{ key: 'preset_hero', icon: 'layout-template', build: hero },
+	{ key: 'preset_cta', icon: 'megaphone', build: cta },
 ];
 
 function clean( node ) {
@@ -99,9 +102,9 @@ function WidgetTile( { w } ) {
 			title={ w.locked ? t( 'locked_widget' ) : undefined }
 			onClick={ () => addNode( { id: uid(), type: 'widget', widget: w.id, data: defaultsFor( widgetById[ w.id ] ) } ) }
 		>
-			{ w.locked && <span aria-hidden="true">{ '\u{1F512} ' }</span> }
-			{ w.title }
-			{ w.dynamic && <small>{ t( 'dynamic' ) }</small> }
+			<WidgetIcon id={ w.id } size={ 22 } />
+			<span>{ w.title }</span>
+			{ w.locked && <Ico name="lock" size={ 12 } className="hxb-tile__lock" /> }
 		</button>
 	);
 }
@@ -135,7 +138,8 @@ export function AddPanel() {
 			<div className="hxb-grid">
 				{ PRESETS.map( ( p ) => (
 					<button key={ p.key } type="button" className="hxb-tile" onClick={ () => addNode( clean( p.build() ) ) }>
-						{ t( p.key ) }
+						<Ico name={ p.icon } size={ 22 } />
+						<span>{ t( p.key ) }</span>
 					</button>
 				) ) }
 			</div>
@@ -143,7 +147,7 @@ export function AddPanel() {
 				const list = widgets.filter( ( w ) => w.group === g );
 				return list.length > 0 && (
 					<details key={ g } className="hxb-add__group" open>
-						<summary>{ groups[ g ] } <span>{ list.length }</span></summary>
+						<summary>{ groups[ g ] } <span>{ list.length }</span><Ico name="chevron-down" size={ 14 } /></summary>
 						<div className="hxb-grid">{ list.map( ( w ) => <WidgetTile key={ w.id } w={ w } /> ) }</div>
 					</details>
 				);

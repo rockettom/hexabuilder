@@ -31,7 +31,7 @@ chk('editor role denied', $denied && Settings::stored()['disabled_widgets']===ar
 require_once ABSPATH.'wp-admin/includes/user.php'; wp_delete_user($u);
 // renders screen
 require_once ABSPATH.'wp-admin/includes/template.php'; wp_set_current_user(1); ob_start(); \HexaBuilder\Admin\Widgets_Screen::render(); $h=ob_get_clean();
-chk('screen lists widgets and PRO packs', str_contains($h,'hxb/divider') && str_contains($h,'Essentials') && !str_contains($h,'WooCommerce') && !str_contains($h,'href="http'));
+chk('screen lists widgets and marks PRO ones', str_contains($h,'hxb/divider') && !str_contains($h,'Essentials') && str_contains($h,'>PRO<') && !str_contains($h,'WooCommerce') && !str_contains($h,'href="http'));
 // uninstall cleanup: runs the real uninstall.php; DELETES ALL HexaBuilder data (layouts, settings) of this site.
 if ( '1' !== getenv( 'HEXA_TEST_DESTRUCTIVE' ) ) {
 	echo "skip  uninstall cleanup (destructive: run with HEXA_TEST_DESTRUCTIVE=1 on a throw-away site)\n";

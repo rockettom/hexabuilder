@@ -4,7 +4,7 @@ Tags: page builder, layout, containers, flexbox, grid
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.10.0
+Stable tag: 1.11.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -86,9 +86,19 @@ No other external services are used.
 
 1. The visual editor: layers tree, live canvas and the properties panel of a grid container.
 2. The Add panel with ready-made containers, sections and widgets.
-3. The Widgets screen: switch widgets on or off for the editor.
+3. The Widgets screen: search, groups and switches for every widget.
 
 == Changelog ==
+= 1.11.0 =
+* New: every widget and container has its own icon - in the Add panel, in Layers and on the Widgets screen.
+* New: option groups in the properties panel can be folded. The editor remembers what is open, and a dot shows where something is set.
+* New: the Widgets screen has search, groups, a tab for each plugin and one click to switch a whole group.
+* New: colour pickers and plain names on the Settings screen and on the Style tab.
+* Change: simpler wording in the editor; the page layout is now chosen in the "More" menu and "Import a layout" is easier to find.
+* Faster: the icon database (about 590 KB) is loaded only when you choose an icon, not every time the editor opens.
+* Fix: some buttons in the side panels were light grey on white.
+* For add-on developers: filters hexa_widget_icon (icon of a widget) and hexa_widget_is_pro (the PRO label).
+
 = 1.10.0 =
 * Fix: widgets and settings of a switched-off plugin or module (e.g. a HexaAddOns module) are no longer removed when the page is saved. They stay in the layout, the editor shows them as "Unavailable widget", and they work again after the module is switched back on.
 * New: search and groups in the Add panel.

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { cfg } from './config.js';
+import { Ico } from './icons.jsx';
 import { useStore } from './store.js';
 import * as T from './tree.js';
 
@@ -83,9 +84,9 @@ export function LibraryPanel() {
 			</span>
 			<span className="hxb-lib__actions">
 				<button type="button" className="hxb-btn-small" onClick={ () => insert( item ) }>{ s.insert }</button>
-				{ item.editUrl && <a className="hxb-lib__icon hxb-lib__edit" href={ item.editUrl } target="_blank" rel="noopener noreferrer" title={ s.edit } aria-label={ s.edit + ': ' + item.name }>✎</a> }
-				<button type="button" className="hxb-lib__icon" title={ s.export } aria-label={ s.export + ': ' + item.name } onClick={ () => download( item.node, item.name ) }>⤓</button>
-				{ saved && item.canDelete && <button type="button" className="hxb-lib__icon" title={ s.delete } aria-label={ s.delete + ': ' + item.name } onClick={ () => del( item ) }>✕</button> }
+				{ item.editUrl && <a className="hxb-lib__icon hxb-lib__edit" href={ item.editUrl } target="_blank" rel="noopener noreferrer" title={ s.edit } aria-label={ s.edit + ': ' + item.name }><Ico name="pencil" size={ 14 } /></a> }
+				<button type="button" className="hxb-lib__icon" title={ s.export } aria-label={ s.export + ': ' + item.name } onClick={ () => download( item.node, item.name ) }><Ico name="download" size={ 14 } /></button>
+				{ saved && item.canDelete && <button type="button" className="hxb-lib__icon" title={ s.delete } aria-label={ s.delete + ': ' + item.name } onClick={ () => del( item ) }><Ico name="trash" size={ 14 } /></button> }
 			</span>
 		</li>
 	);

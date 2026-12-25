@@ -39,6 +39,19 @@ final class Settings {
 		);
 	}
 
+	/** @return array<string,string> Design token => name shown to people. */
+	public static function token_labels(): array {
+		return array(
+			'color-primary'   => __( 'Primary colour', 'hexabuilder' ),
+			'color-secondary' => __( 'Secondary colour', 'hexabuilder' ),
+			'color-text'      => __( 'Text colour', 'hexabuilder' ),
+			'color-bg'        => __( 'Page background', 'hexabuilder' ),
+			'gap-s'           => __( 'Small gap', 'hexabuilder' ),
+			'gap-m'           => __( 'Medium gap', 'hexabuilder' ),
+			'gap-l'           => __( 'Large gap', 'hexabuilder' ),
+		);
+	}
+
 	/**
 	 * Settings as stored (no theme values merged in) - used by the settings screen.
 	 *
@@ -164,8 +177,8 @@ final class Settings {
 			$ok                     = str_starts_with( $name, 'color-' ) ? Css_Compiler::is_color( $value ) : Css_Compiler::is_length( $value );
 			$out['tokens'][ $name ] = $ok ? $value : $default;
 			if ( ! $ok ) {
-				/* translators: %s: design token name, e.g. color-primary */
-				$notes[] = sprintf( __( 'The value of "%s" is not valid; the default was restored.', 'hexabuilder' ), $name );
+				/* translators: %s: name of the colour or gap, e.g. Primary colour */
+				$notes[] = sprintf( __( 'The value of "%s" is not valid; the default was restored.', 'hexabuilder' ), self::token_labels()[ $name ] ?? $name );
 			}
 		}
 		self::report( $notes );

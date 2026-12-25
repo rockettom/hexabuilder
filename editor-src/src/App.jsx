@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect } from 'react';
 import { cfg, t, cx } from './config.js';
+import { Ico } from './icons.jsx';
 import { useStore } from './store.js';
 import { Canvas } from './Canvas.jsx';
 import { Layers } from './Layers.jsx';
@@ -9,7 +10,7 @@ import { Inspector } from './Inspector.jsx';
 import { TokenLists } from './controls.jsx';
 import { StylePanel } from './StylePanel.jsx';
 
-const DEVICES = [ [ 'desktop', '🖥' ], [ 'tablet', '▭' ], [ 'mobile', '📱' ] ];
+const DEVICES = [ [ 'desktop', 'monitor' ], [ 'tablet', 'tablet' ], [ 'mobile', 'smartphone' ] ];
 
 function HistoryButton() {
 	const [ open, setOpen ] = React.useState( false );
@@ -22,10 +23,10 @@ function HistoryButton() {
 	const current = past.length;
 	return (
 		<span className="hxb-hist">
-			<button type="button" className="hxb-btn-ghost" aria-expanded={ open } title={ t( 'history_changes' ) } aria-label={ t( 'history_changes' ) } onClick={ () => setOpen( ! open ) }>🕘</button>
+			<button type="button" className="hxb-btn-ghost" aria-expanded={ open } title={ t( 'history_changes' ) } aria-label={ t( 'history_changes' ) } onClick={ () => setOpen( ! open ) }><Ico name="clock-arrow-left" /></button>
 			{ open && (
 				<div className="hxb-hist__panel" role="dialog" aria-label={ t( 'history_changes' ) }>
-					<div className="hxb-hist__head"><strong>{ t( 'history_changes' ) }</strong><button type="button" aria-label={ t( 'dismiss' ) } onClick={ () => setOpen( false ) }>✕</button></div>
+					<div className="hxb-hist__head"><strong>{ t( 'history_changes' ) }</strong><button type="button" aria-label={ t( 'dismiss' ) } onClick={ () => setOpen( false ) }><Ico name="x" /></button></div>
 					<ol className="hxb-hist__list">
 						{ labels.map( ( label, i ) => (
 							<li key={ i } className={ cx( i === current && 'is-current', i > current && 'is-future' ) }>
@@ -74,10 +75,27 @@ function TopBar() {
 		if ( dirty && ! window.confirm( t( 'confirm_leave' ) ) ) e.preventDefault();
 	};
 
+	// The "More" menu closes with a click outside it (also in the canvas, which is a separate document) or with Escape.
+	const more = React.useRef( null );
+	useEffect( () => {
+		const close = ( e ) => {
+			const el = more.current;
+			if ( el && el.open && ( e.type !== 'keydown' || e.key === 'Escape' ) && ! ( e.type === 'mousedown' && el.contains( e.target ) ) ) el.open = false;
+		};
+		document.addEventListener( 'mousedown', close );
+		document.addEventListener( 'keydown', close );
+		window.addEventListener( 'blur', close );
+		return () => {
+			document.removeEventListener( 'mousedown', close );
+			document.removeEventListener( 'keydown', close );
+			window.removeEventListener( 'blur', close );
+		};
+	}, [] );
+
 	return (
 		<header className="hxb-top">
 			<div className="hxb-top__left">
-				<a className="hxb-btn-ghost" href={ cfg.exitUrl } onClick={ leave }>← { t( 'exit' ) }</a>
+				<a className="hxb-btn-ghost" href={ cfg.exitUrl } onClick={ leave }><Ico name="arrow-left" size={ 15 } /> { t( 'exit' ) }</a>
 				<input
 					type="text"
 					className="hxb-top__title"
@@ -99,24 +117,24 @@ function TopBar() {
 						aria-pressed={ device === d }
 						onClick={ () => setDevice( d ) }
 					>
-						{ icon }
+						<Ico name={ icon } size={ 18 } />
 					</button>
 				) ) }
 			</div>
 			<div className="hxb-top__right">
 				<HistoryButton />
-				<button type="button" className="hxb-btn-ghost" onClick={ undo } disabled={ ! canUndo } title={ t( 'undo' ) + ' (Ctrl+Z)' }>↶</button>
-				<button type="button" className="hxb-btn-ghost" onClick={ redo } disabled={ ! canRedo } title={ t( 'redo' ) + ' (Ctrl+Shift+Z)' }>↷</button>
-				<label className="hxb-top__check">{ t( 'template' ) }
-					<select value={ template } onChange={ ( e ) => setTemplate( e.target.value ) }>
-						<option value="default">{ t( 'tpl_default' ) }</option>
-						<option value="wide">{ t( 'tpl_wide' ) }</option>
-						<option value="canvas">{ t( 'tpl_canvas' ) }</option>
-					</select>
-				</label>
-				<details className="hxb-more">
-					<summary className="hxb-btn-ghost">{ t( 'more' ) } ▾</summary>
+				<button type="button" className="hxb-btn-ghost" onClick={ undo } disabled={ ! canUndo } title={ t( 'undo' ) + ' (Ctrl+Z)' } aria-label={ t( 'undo' ) }><Ico name="undo-2" /></button>
+				<button type="button" className="hxb-btn-ghost" onClick={ redo } disabled={ ! canRedo } title={ t( 'redo' ) + ' (Ctrl+Shift+Z)' } aria-label={ t( 'redo' ) }><Ico name="redo-2" /></button>
+				<details className="hxb-more" ref={ more }>
+					<summary className="hxb-btn-ghost">{ t( 'more' ) } <Ico name="chevron-down" size={ 14 } /></summary>
 					<div className="hxb-more__menu">
+						<label className="hxb-more__tpl"><span>{ t( 'template' ) }</span>
+							<select value={ template } onChange={ ( e ) => setTemplate( e.target.value ) }>
+								<option value="default">{ t( 'tpl_default' ) }</option>
+								<option value="wide">{ t( 'tpl_wide' ) }</option>
+								<option value="canvas">{ t( 'tpl_canvas' ) }</option>
+							</select>
+						</label>
 						<button type="button" onClick={ () => exportJson( false ) }>{ t( 'export_page' ) }</button>
 						<button type="button" onClick={ () => exportJson( true ) } disabled={ ! selectedId }>{ t( 'export_selection' ) }</button>
 						<label className="hxb-more__file">
@@ -134,11 +152,11 @@ function TopBar() {
 								document.dispatchEvent( new CustomEvent( item.event ) );
 							} }>{ item.label }</button>
 						) ) }
-						{ cfg.historyUrl && <a href={ cfg.historyUrl } target="_blank" rel="noopener noreferrer">{ t( 'history' ) } ↗</a> }
+						{ cfg.historyUrl && <a href={ cfg.historyUrl } target="_blank" rel="noopener noreferrer">{ t( 'history' ) } <Ico name="arrow-up-right" size={ 14 } /></a> }
 						{ cfg.hasBackup && <button type="button" onClick={ restoreOriginal }>{ t( 'restore_orig' ) }</button> }
 					</div>
 				</details>
-				<a className="hxb-btn-ghost" href={ viewUrl } target="_blank" rel="noopener noreferrer" onClick={ view }>{ published ? t( 'view' ) : t( 'preview' ) } ↗</a>
+				<a className="hxb-btn-ghost" href={ viewUrl } target="_blank" rel="noopener noreferrer" onClick={ view }>{ published ? t( 'view' ) : t( 'preview' ) } <Ico name="arrow-up-right" size={ 14 } /></a>
 				<span className="hxb-status" aria-live="polite">{ saving ? t( 'saving' ) : dirty ? t( 'unsaved' ) : t( 'saved' ) }</span>
 				{ published ? (
 					<button type="button" className="hxb-btn-primary" onClick={ () => save() } disabled={ saving || ! dirty }>{ t( 'save' ) }</button>

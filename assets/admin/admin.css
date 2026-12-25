@@ -1,0 +1,36 @@
+/* HexaBuilder screens in the WordPress admin */
+.hxb-adm h2.hxb-adm__h{display:flex;align-items:center;gap:8px;margin:24px 0 10px;font-size:14px}
+.hxb-adm__h small{font-weight:400;color:#50575e}
+.hxb-adm__h .button-link{margin-left:auto;font-weight:400;font-size:12.5px}
+.hxb-adm__group,.hxb-adm__h{max-width:1240px}
+.hxb-adm__bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:16px 0}
+.hxb-adm__tabs{display:flex;gap:4px;padding:3px;border-radius:8px;background:#dcdcde}
+.hxb-adm__tabs button{padding:7px 14px;border:0;border-radius:6px;background:transparent;color:#1d2327;font:inherit;font-weight:500;cursor:pointer}
+.hxb-adm__tabs button[aria-pressed=true]{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.hxb-adm__tabs button:focus-visible{outline:2px solid #2271b1;outline-offset:1px}
+.hxb-adm__tabs small{color:#50575e;font-weight:400}
+.hxb-adm__bar input[type=search]{width:280px;max-width:100%;min-height:36px}
+.hxb-adm__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.hxb-adm__card{display:flex;align-items:center;gap:12px;margin:0;padding:11px 14px;border:1px solid #dcdcde;border-radius:8px;background:#fff}
+label.hxb-adm__card:hover{border-color:#8c8f94}
+.hxb-adm__card svg{flex:none;color:#2563eb}
+.hxb-adm__card.is-off svg{color:#8c8f94}
+.hxb-adm__name{flex:1;min-width:0;font-weight:500}
+.hxb-adm__pro{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:4px;background:#1d2327;color:#fff;font-size:10px;font-weight:600;vertical-align:1px}
+.hxb-adm [hidden]{display:none!important}
+.hxb-adm input.hxb-adm__switch{position:relative;flex:none;width:34px;min-width:0;height:20px;margin:0;border:0;border-radius:20px;background:#8c8f94;box-shadow:none;appearance:none;-webkit-appearance:none;cursor:pointer;transition:background .15s}
+.hxb-adm input.hxb-adm__switch::before{content:"";position:absolute;top:3px;left:3px;float:none;width:14px;height:14px;margin:0;border-radius:50%;background:#fff;transition:transform .15s}
+.hxb-adm input.hxb-adm__switch:checked{background:#2563eb}
+.hxb-adm input.hxb-adm__switch:checked::before{content:"";width:14px;height:14px;margin:0;transform:translateX(14px)}
+.hxb-adm input.hxb-adm__switch:focus-visible{outline:2px solid #2271b1;outline-offset:2px}
+.rtl .hxb-adm input.hxb-adm__switch::before{left:auto;right:3px}
+.rtl .hxb-adm input.hxb-adm__switch:checked::before{transform:translateX(-14px)}
+.hxb-adm__save{position:sticky;bottom:0;z-index:5;max-width:1240px;margin-top:24px;padding:12px 0;background:#f0f0f1;border-top:1px solid #dcdcde}
+.hxb-adm__save .submit{margin:0;padding:0}
+.hxb-adm__tokens{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;max-width:860px}
+.hxb-adm__token label{display:block;margin-bottom:4px;font-weight:500}
+.hxb-adm__token span{display:flex;gap:6px}
+.hxb-adm__token input[type=color]{width:38px;height:32px;padding:2px;border:1px solid #8c8f94;border-radius:4px;background:#fff;cursor:pointer}
+.hxb-adm__token input[type=text]{flex:1;min-width:0;max-width:170px}
+@media (max-width:782px){.hxb-adm .form-table,.hxb-adm .form-table tbody,.hxb-adm .form-table tr{display:block}.hxb-adm .form-table img,.hxb-adm .form-table input,.hxb-adm .form-table select{max-width:100%}}
+@media (prefers-reduced-motion:reduce){.hxb-adm input.hxb-adm__switch,.hxb-adm input.hxb-adm__switch::before{transition:none}}

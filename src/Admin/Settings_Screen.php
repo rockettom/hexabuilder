@@ -75,8 +75,8 @@ final class Settings_Screen {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$rebuilt = isset( $_GET['hexa_rebuilt'] ) ? absint( $_GET['hexa_rebuilt'] ) : null;
 		?>
-		<div class="wrap">
-			<h1><?php esc_html_e( 'HexaBuilder - Settings', 'hexabuilder' ); ?></h1>
+		<div class="wrap hxb-adm">
+			<h1><?php esc_html_e( 'Settings', 'hexabuilder' ); ?></h1>
 			<?php
 			// Not under Settings in the menu, so WordPress does not show these messages by itself.
 			// options.php stores "Settings saved." or our correction messages; show them all.
@@ -149,7 +149,7 @@ final class Settings_Screen {
 					<tr>
 						<th scope="row"><label for="hxb-cw"><?php esc_html_e( 'Container width', 'hexabuilder' ); ?></label></th>
 						<td>
-							<input id="hxb-cw" type="text" class="small-text" name="<?php echo esc_attr( $name ); ?>[container_width]" value="<?php echo esc_attr( (string) $s['container_width'] ); ?>">
+							<input id="hxb-cw" type="text" style="width:120px" name="<?php echo esc_attr( $name ); ?>[container_width]" value="<?php echo esc_attr( (string) $s['container_width'] ); ?>">
 							<p class="description"><?php esc_html_e( 'A length such as 1140px or 72rem, or the word theme to use the content width of the active theme.', 'hexabuilder' ); ?></p>
 						</td>
 					</tr>
@@ -163,17 +163,40 @@ final class Settings_Screen {
 								<input type="number" class="small-text" min="320" max="2560" name="<?php echo esc_attr( $name ); ?>[breakpoints][mobile]" value="<?php echo esc_attr( (string) $s['breakpoints']['mobile'] ); ?>"></label>
 						</td>
 					</tr>
-					<tr>
-						<th scope="row"><?php esc_html_e( 'Design tokens', 'hexabuilder' ); ?></th>
-						<td>
-							<?php foreach ( (array) $s['tokens'] as $token => $value ) : ?>
-								<p>
-									<code style="display:inline-block;min-width:170px">token:<?php echo esc_html( (string) $token ); ?></code>
-									<input type="text" class="regular-text" name="<?php echo esc_attr( $name ); ?>[tokens][<?php echo esc_attr( (string) $token ); ?>]" value="<?php echo esc_attr( (string) $value ); ?>">
-								</p>
-							<?php endforeach; ?>
-						</td>
-					</tr>
+					<?php
+					$labels = Settings::token_labels();
+					$rows   = array(
+						__( 'Colours', 'hexabuilder' ) => array( 'color-', __( 'Used by every page built with HexaBuilder. The same colours can be changed in the editor, on the Style tab.', 'hexabuilder' ) ),
+						__( 'Spacing', 'hexabuilder' ) => array( 'gap-', __( 'Lengths such as 16px or 1rem.', 'hexabuilder' ) ),
+					);
+					foreach ( $rows as $title => list( $prefix, $note ) ) :
+						?>
+						<tr>
+							<th scope="row"><?php echo esc_html( $title ); ?></th>
+							<td>
+								<div class="hxb-adm__tokens">
+									<?php foreach ( (array) $s['tokens'] as $token => $value ) : ?>
+										<?php
+										if ( ! str_starts_with( (string) $token, $prefix ) ) {
+											continue;
+										}
+										$id = 'hxb-token-' . $token;
+										?>
+										<div class="hxb-adm__token">
+											<label for="<?php echo esc_attr( $id ); ?>" title="token:<?php echo esc_attr( (string) $token ); ?>"><?php echo esc_html( $labels[ $token ] ?? $token ); ?></label>
+											<span>
+												<?php if ( 'color-' === $prefix ) : ?>
+													<input type="color" value="<?php echo esc_attr( sanitize_hex_color( (string) $value ) ?: '#000000' ); ?>" aria-label="<?php echo esc_attr( $labels[ $token ] ?? $token ); ?>">
+												<?php endif; ?>
+												<input type="text" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>[tokens][<?php echo esc_attr( (string) $token ); ?>]" value="<?php echo esc_attr( (string) $value ); ?>">
+											</span>
+										</div>
+									<?php endforeach; ?>
+								</div>
+								<p class="description"><?php echo esc_html( $note ); ?></p>
+							</td>
+						</tr>
+					<?php endforeach; ?>
 					<tr>
 						<th scope="row"><?php esc_html_e( 'Uninstall', 'hexabuilder' ); ?></th>
 						<td>

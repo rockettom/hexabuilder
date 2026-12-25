@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { cfg, t, cx } from './config.js';
+import { cfg, t, cx, tokenLabel } from './config.js';
+import { Ico } from './icons.jsx';
 import { validate, isToken, setUploadsUrl } from './css.js';
 
 setUploadsUrl( cfg.uploadsUrl );
@@ -110,10 +111,10 @@ export function TokenLists() {
 	return (
 		<>
 			<datalist id="hxb-length-tokens">
-				{ tokenNames.filter( ( n ) => ! n.startsWith( 'token:color-' ) && ! n.startsWith( 'token:theme-' ) ).map( ( n ) => <option key={ n } value={ n } /> ) }
+				{ tokenNames.filter( ( n ) => ! n.startsWith( 'token:color-' ) && ! n.startsWith( 'token:theme-' ) ).map( ( n ) => <option key={ n } value={ n }>{ tokenLabel( n.slice( 6 ) ) }</option> ) }
 			</datalist>
 			<datalist id="hxb-color-tokens">
-				{ tokenNames.filter( ( n ) => n.startsWith( 'token:color-' ) || n.startsWith( 'token:theme-' ) ).map( ( n ) => <option key={ n } value={ n } /> ) }
+				{ tokenNames.filter( ( n ) => n.startsWith( 'token:color-' ) || n.startsWith( 'token:theme-' ) ).map( ( n ) => <option key={ n } value={ n }>{ tokenLabel( n.slice( 6 ) ) }</option> ) }
 			</datalist>
 			<datalist id="hxb-maxw">
 				<option value="full" />
@@ -187,13 +188,13 @@ const RT_BUTTONS = [
 	[ 'italic', 'I', 'rt_italic', { fontStyle: 'italic' } ],
 	[ 'underline', 'U', 'rt_underline', { textDecoration: 'underline' } ],
 	[ 'strikeThrough', 'S', 'rt_strike', { textDecoration: 'line-through' } ],
-	[ 'insertUnorderedList', '•≡', 'rt_ul' ],
-	[ 'insertOrderedList', '1≡', 'rt_ol' ],
-	[ 'formatBlock:blockquote', '❝', 'rt_quote' ],
-	[ 'justifyLeft', '⯇', 'rt_left' ],
-	[ 'justifyCenter', '≡', 'rt_center' ],
-	[ 'justifyRight', '⯈', 'rt_right' ],
-	[ 'removeFormat', 'Tx', 'rt_clear' ],
+	[ 'insertUnorderedList', <Ico name="list" size={ 15 } />, 'rt_ul' ],
+	[ 'insertOrderedList', <Ico name="list-ordered" size={ 15 } />, 'rt_ol' ],
+	[ 'formatBlock:blockquote', <Ico name="quote" size={ 14 } />, 'rt_quote' ],
+	[ 'justifyLeft', <Ico name="text-align-start" size={ 15 } />, 'rt_left' ],
+	[ 'justifyCenter', <Ico name="text-align-center" size={ 15 } />, 'rt_center' ],
+	[ 'justifyRight', <Ico name="text-align-end" size={ 15 } />, 'rt_right' ],
+	[ 'removeFormat', <Ico name="remove-formatting" size={ 15 } />, 'rt_clear' ],
 ];
 
 function cleanRich( html ) {
@@ -305,9 +306,9 @@ export function RichTextControl( { value, onChange, compact } ) {
 						setLink( cur ? cur.getAttribute( 'href' ) || '' : 'https://' );
 					} }
 				>
-					🔗
+					<Ico name="link" size={ 15 } />
 				</button>
-				<button type="button" className={ cx( 'hxb-rt__btn', html && 'is-on' ) } title={ t( 'rt_html' ) } aria-label={ t( 'rt_html' ) } aria-pressed={ html } onClick={ () => setHtml( ! html ) }>&lt;/&gt;</button>
+				<button type="button" className={ cx( 'hxb-rt__btn', html && 'is-on' ) } title={ t( 'rt_html' ) } aria-label={ t( 'rt_html' ) } aria-pressed={ html } onClick={ () => setHtml( ! html ) }><Ico name="code" size={ 15 } /></button>
 			</div>
 			{ link !== null && (
 				<form className="hxb-rt__link" onSubmit={ applyLink }>
@@ -372,9 +373,9 @@ export function RepeaterControl( { field, value, onChange, parentData } ) {
 						</Field>
 					) ) }
 					<div className="hxb-repeater__actions">
-						<button type="button" aria-label={ t( 'move_up' ) } onClick={ () => move( i, -1 ) } disabled={ i === 0 }>↑</button>
-						<button type="button" aria-label={ t( 'move_down' ) } onClick={ () => move( i, 1 ) } disabled={ i === items.length - 1 }>↓</button>
-						<button type="button" aria-label={ t( 'delete' ) } onClick={ () => onChange( items.filter( ( _, n ) => n !== i ) ) }>✕</button>
+						<button type="button" aria-label={ t( 'move_up' ) } onClick={ () => move( i, -1 ) } disabled={ i === 0 }><Ico name="arrow-up" size={ 14 } /></button>
+						<button type="button" aria-label={ t( 'move_down' ) } onClick={ () => move( i, 1 ) } disabled={ i === items.length - 1 }><Ico name="arrow-down" size={ 14 } /></button>
+						<button type="button" aria-label={ t( 'delete' ) } onClick={ () => onChange( items.filter( ( _, n ) => n !== i ) ) }><Ico name="trash" size={ 14 } /></button>
 					</div>
 				</fieldset>
 			) ) }
@@ -485,9 +486,9 @@ export function GalleryControl( { value, onChange } ) {
 						<li key={ id + '-' + i }>
 							{ thumbs[ id ] ? <img src={ thumbs[ id ] } alt="" /> : <span className="hxb-gallctl__ph">{ id }</span> }
 							<span className="hxb-gallctl__btns">
-								<button type="button" aria-label={ t( 'move_up' ) } disabled={ i === 0 } onClick={ () => move( i, -1 ) }>←</button>
-								<button type="button" aria-label={ t( 'move_down' ) } disabled={ i === ids.length - 1 } onClick={ () => move( i, 1 ) }>→</button>
-								<button type="button" aria-label={ t( 'delete' ) } onClick={ () => set( ids.filter( ( _, n ) => n !== i ) ) }>✕</button>
+								<button type="button" aria-label={ t( 'move_up' ) } disabled={ i === 0 } onClick={ () => move( i, -1 ) }><Ico name="arrow-left" size={ 13 } /></button>
+								<button type="button" aria-label={ t( 'move_down' ) } disabled={ i === ids.length - 1 } onClick={ () => move( i, 1 ) }><Ico name="arrow-right" size={ 13 } /></button>
+								<button type="button" aria-label={ t( 'delete' ) } onClick={ () => set( ids.filter( ( _, n ) => n !== i ) ) }><Ico name="x" size={ 13 } /></button>
 							</span>
 						</li>
 					) ) }
@@ -501,8 +502,49 @@ export function GalleryControl( { value, onChange } ) {
 /* ---------- Icon picker (built-in set + bundled Lucide set, assets/icons/lucide.js) ---------- */
 
 const LUCIDE = 'lucide:';
-const lucideIcons = ( window.hexaIcons && window.hexaIcons.icons ) || {};
-const lucideNames = Object.keys( lucideIcons );
+let lucideIcons = {};
+let lucideNames = [];
+let lucideLoad = null;
+
+/** The full Lucide set (about 590 KB) is fetched once, when an icon has to be shown or chosen for the first time. */
+function loadLucide() {
+	if ( ! lucideLoad ) {
+		lucideLoad = new Promise( ( done ) => {
+			const s = document.createElement( 'script' );
+			s.src = cfg.iconsUrl || '';
+			s.onload = () => {
+				lucideIcons = ( window.hexaIcons && window.hexaIcons.icons ) || {};
+				lucideNames = Object.keys( lucideIcons );
+				done();
+			};
+			s.onerror = () => {
+				lucideLoad = null; // The next use tries again; the basic icons work without it.
+				s.remove();
+				done();
+			};
+			document.head.appendChild( s );
+		} );
+	}
+	return lucideLoad;
+}
+
+/** Whether the full set is being loaded; asks for it as soon as "needed" is true. */
+function useLucide( needed ) {
+	const [ loading, setLoading ] = useState( needed && ! lucideNames.length );
+	useEffect( () => {
+		if ( ! needed || lucideNames.length ) {
+			setLoading( false );
+			return undefined;
+		}
+		let alive = true;
+		setLoading( true );
+		loadLucide().then( () => alive && setLoading( false ) );
+		return () => {
+			alive = false;
+		};
+	}, [ needed ] );
+	return loading;
+}
 
 /** Inner SVG markup of an icon key (bundled, trusted data) or ''. */
 export function iconMarkup( key ) {
@@ -543,6 +585,7 @@ function searchIcons( query ) {
 export function IconControl( { value, onChange, emptyLabel } ) {
 	const [ open, setOpen ] = useState( false );
 	const [ query, setQuery ] = useState( '' );
+	const loading = useLucide( open || String( value || '' ).startsWith( LUCIDE ) );
 	const builtin = Object.keys( cfg.icons || {} );
 	const found = open ? searchIcons( query ) : [];
 	const q = query.trim().toLowerCase();
@@ -568,7 +611,7 @@ export function IconControl( { value, onChange, emptyLabel } ) {
 		<div className="hxb-iconpick">
 			<button type="button" className="hxb-iconpick__current" onClick={ () => setOpen( ! open ) } aria-expanded={ open }>
 				{ iconMarkup( value ) ? <IconSvg name={ value } size={ 22 } /> : <span className="hxb-iconpick__none">∅</span> }
-				<span>{ iconMarkup( value ) ? iconLabel( value ) : emptyLabel || t( 'icon_choose' ) }</span>
+				<span>{ iconMarkup( value ) || ( loading && value ) ? iconLabel( value ) : emptyLabel || t( 'icon_choose' ) }</span>
 			</button>
 			{ open && (
 				<div className="hxb-iconpick__panel" role="dialog" aria-label={ t( 'icon_choose' ) }>
@@ -585,7 +628,9 @@ export function IconControl( { value, onChange, emptyLabel } ) {
 						<p className="hxb-iconpick__group">
 							{ t( 'icon_all' ) } · { t( 'icon_found' ).replace( '%d', found.length ) }
 						</p>
-						{ found.length === 0 ? (
+						{ loading ? (
+							<p className="hxb-hint" role="status">{ t( 'icon_loading' ) }</p>
+						) : found.length === 0 ? (
 							<p className="hxb-hint">{ t( 'icon_none_found' ) }</p>
 						) : (
 							<div className="hxb-iconpick__grid">{ found.slice( 0, MAX_RESULTS ).map( ( n ) => tile( LUCIDE + n, iconLabel( n ) ) ) }</div>

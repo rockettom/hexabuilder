@@ -66,6 +66,8 @@ ok( 'preview sanitizes rich text', textHtml.includes( '<strong>bold</strong>' ) 
 // container props: select section, change padding + gap on desktop
 await page.click( 'button[role=tab]:has-text("Layers")' );
 await page.locator( '.hxb-row' ).nth( 0 ).click();
+const spacing = page.locator( '.hxb-sec:has(.hxb-sec__head:has-text("Spacing")) .hxb-sec__head, .hxb-sec__head:has-text("spacing")' ).first();
+if ( ( await spacing.getAttribute( 'aria-expanded' ) ) !== 'true' ) { await spacing.click(); }
 const padField = page.locator( '.hxb-field:has(label:text-is("Padding")) input' );
 await padField.fill( '77px' );
 let pad = await frame.locator( 'section.hxb-c' ).evaluate( ( el ) => getComputedStyle( el ).paddingTop );
@@ -110,7 +112,8 @@ const l1 = await labels();
 ok( 'drag&drop reorders layers', l1.findIndex( ( l ) => l.startsWith( 'Button' ) ) < l1.findIndex( ( l ) => l.startsWith( 'Heading' ) ), JSON.stringify( [ l0, l1 ] ) );
 
 // canvas template + save (confirm dialog about replacing content)
-await page.selectOption( '.hxb-top__check select', 'canvas' );
+const layout = async ( v ) => { await page.click( '.hxb-more summary' ); const s = page.locator( '.hxb-more__tpl select' ); if ( v ) { await s.selectOption( v ); } const now = await s.inputValue(); await page.keyboard.press( 'Escape' ); return now; };
+await layout( 'canvas' );
 await page.screenshot( { path: 'shot_editor.png' } );
 await page.click( '.hxb-btn-primary' );
 await page.waitForFunction( () => document.querySelector( '.hxb-status' ).textContent.trim() === 'Saved' );
@@ -133,11 +136,11 @@ ok( 'front css has desktop + mobile rules', css.includes( 'padding:77px' ) && cs
 await page.goto( `${BASE}/wp-admin/admin.php?page=hexa-editor&post=${ID}` );
 await page.waitForSelector( '.hxb-row' );
 ok( 'reload: layers persisted', ( await page.locator( '.hxb-row' ).count() ) >= 5, String( await page.locator( '.hxb-row' ).count() ) );
-ok( 'reload: template persisted', ( await page.locator( '.hxb-top__check select' ).inputValue() ) === 'canvas' );
+ok( 'reload: template persisted', ( await layout() ) === 'canvas' );
 ok( 'preview iframe loads theme stylesheet', ( await page.frameLocator( 'iframe' ).locator( 'link[href*="/themes/"]' ).count() ) >= 1 );
 ok( 'reload: heading text persisted', ( await page.frameLocator( 'iframe' ).locator( 'h2.hxb-heading' ).innerText() ) === 'Hello E2E' );
 // wide template: theme header/footer kept
-await page.selectOption( '.hxb-top__check select', 'wide' );
+await layout( 'wide' );
 await page.click( '.hxb-btn-primary' );
 await page.waitForFunction( () => document.querySelector( '.hxb-status' ).textContent.trim() === 'Saved' );
 const html2 = await ( await ctx.request.get( `${BASE}/?page_id=${ID}&x=2` ) ).text();

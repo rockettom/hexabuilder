@@ -12,7 +12,7 @@ This repository is the free edition (`main`). The code is licensed GPL-2.0-or-la
 - `editor-src/` - source of the visual editor (React); the built file is `assets/editor/editor.js` (`npm ci && npm run build` in `editor-src/`).
 - `tests/` - PHP unit tests (`php tests/run.php`), editor/PHP CSS parity (`node tests/js-parity.mjs`) and WordPress integration tests (see `tests/README.txt`; they change the data of the site they run on - use a throw-away site).
 - `tools/build-zip.py <folder>` - builds the installable ZIP and checks its contents.
-- `.wordpress-org/` - banners, icons and screenshots for the WordPress.org plugin page (sources of the banner and icon: `tools/wporg-assets/`).
+- `.wordpress-org/` - banners, icons and screenshots for the WordPress.org plugin page.
 
 ## Releases
 A version bump on `main` (header `Version`, `HEXA_VERSION` and readme `Stable tag` must match) makes the *Release Free* workflow publish a GitHub release and then upload the same checked package to WordPress.org (`.github/workflows/deploy-wporg.yml`, script `tools/deploy-wporg.sh`: `trunk/`, `tags/<version>/`, `assets/`). It needs the repository secrets `SVN_USERNAME` and `SVN_PASSWORD`. A readme- or assets-only change can be sent with *Deploy to WordPress.org* › Run workflow (dry run first); an existing tag is never changed.

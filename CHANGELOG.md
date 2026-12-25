@@ -2,6 +2,17 @@
 
 The latest releases are listed in readme.txt. Full history:
 
+## 1.11.0
+
+* New: every widget and container has its own icon - in the Add panel, in Layers and on the Widgets screen.
+* New: option groups in the properties panel can be folded. The editor remembers what is open, and a dot shows where something is set.
+* New: the Widgets screen has search, groups, a tab for each plugin and one click to switch a whole group.
+* New: colour pickers and plain names on the Settings screen and on the Style tab.
+* Change: simpler wording in the editor; the page layout is now chosen in the "More" menu and "Import a layout" is easier to find.
+* Faster: the icon database (about 590 KB) is loaded only when you choose an icon, not every time the editor opens.
+* Fix: some buttons in the side panels were light grey on white.
+* For add-on developers: filters hexa_widget_icon (icon of a widget) and hexa_widget_is_pro (the PRO label).
+
 ## 1.10.0
 
 * Fix: widgets and settings of a switched-off plugin or module (e.g. a HexaAddOns module) are no longer removed when the page is saved. They stay in the layout, the editor shows them as "Unavailable widget", and they work again after the module is switched back on.
