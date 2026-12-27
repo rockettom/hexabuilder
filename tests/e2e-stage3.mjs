@@ -6,7 +6,8 @@ const ID=execSync('php mkpage.php 2>/dev/null',{encoding:'utf8'}).trim();
 const b=await chromium.launch({executablePath: process.env.HEXA_CHROME || undefined,args:['--no-sandbox']});
 const ctx=await b.newContext({viewport:{width:1400,height:900},permissions:[]}); const page=await ctx.newPage();
 const errs=[]; page.on('pageerror',e=>errs.push(String(e))); const dialogs=[]; page.on('dialog',d=>{dialogs.push(d.message()); d.accept();});
-await page.goto(BASE+'/wp-login.php'); await page.fill('#user_login','admin'); await page.fill('#user_pass','admin123'); await page.click('#wp-submit');
+await page.goto(BASE+'/wp-login.php'); await page.waitForFunction( () => document.activeElement.id === 'user_login' ); // WordPress moves the focus there after 0.2 s, also in the middle of typing.
+await page.fill('#user_login','admin'); await page.fill('#user_pass','admin123'); await page.click('#wp-submit');
 const ed=`${BASE}/wp-admin/admin.php?page=hexa-editor&post=${ID}`;
 await page.goto(ed); await page.waitForSelector('.hxb-import');
 // start from scratch, add preset + heading

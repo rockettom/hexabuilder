@@ -13,6 +13,7 @@ const errors = [];
 page.on( 'pageerror', ( e ) => errors.push( e.message ) );
 page.on( 'dialog', ( d ) => d.accept() );
 await page.goto( BASE + '/wp-login.php' );
+await page.waitForFunction( () => document.activeElement.id === 'user_login' ); // WordPress moves the focus there after 0.2 s, also in the middle of typing.
 await page.fill( '#user_login', 'admin' );
 await page.fill( '#user_pass', 'admin123' );
 await page.click( '#wp-submit' );

@@ -59,6 +59,7 @@ if ( process.env.HEXA_SHOTS ) await page.screenshot( { path: 'shot_blocks_phone.
 // --- editor
 await page.setViewportSize( { width: 1500, height: 900 } );
 await page.goto( BASE + '/wp-login.php' );
+await page.waitForFunction( () => document.activeElement.id === 'user_login' ); // WordPress moves the focus there after 0.2 s, also in the middle of typing.
 await page.fill( '#user_login', 'admin' );
 await page.fill( '#user_pass', 'admin123' );
 await page.click( '#wp-submit' );

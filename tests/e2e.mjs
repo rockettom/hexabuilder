@@ -19,6 +19,7 @@ page.on( 'dialog', async ( d ) => { dialogs.push( d.message() ); await d.accept(
 
 // login
 await page.goto( BASE + '/wp-login.php' );
+await page.waitForFunction( () => document.activeElement.id === 'user_login' ); // WordPress moves the focus there after 0.2 s, also in the middle of typing.
 await page.fill( '#user_login', 'admin' );
 await page.fill( '#user_pass', 'admin123' );
 await page.click( '#wp-submit' );
