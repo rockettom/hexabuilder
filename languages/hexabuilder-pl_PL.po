@@ -3317,8 +3317,8 @@ msgid "Full width of the board (px)"
 msgstr "Pełna szerokość planszy (px)"
 
 #: src/Builder/Editor_Screen.php
-msgid "At this width the elements have their own size. On a narrower or wider screen the whole board, with its texts, gets smaller or larger like a picture. For a phone you can set a smaller number and arrange the elements again."
-msgstr "Przy tej szerokości elementy mają swój zwykły rozmiar. Na węższym lub szerszym ekranie cała plansza, razem z tekstami, zmniejsza się albo powiększa jak obrazek. Dla telefonu możesz wpisać mniejszą liczbę i ułożyć elementy na nowo."
+msgid "At this width the elements have their own size. On a narrower or wider screen the whole board, with its texts, gets smaller or larger like a picture. For a phone you can set a smaller number and arrange the elements again. If the theme changes text sizes on phones, give the texts their own font size."
+msgstr "Przy tej szerokości elementy mają swój zwykły rozmiar. Na węższym lub szerszym ekranie cała plansza, razem z tekstami, zmniejsza się albo powiększa jak obrazek. Dla telefonu możesz wpisać mniejszą liczbę i ułożyć elementy na nowo. Jeśli motyw zmienia wielkość tekstów na telefonie, ustaw tekstom własny rozmiar czcionki."
 
 #: src/Builder/Editor_Screen.php
 msgid "Place on the board"

@@ -85,15 +85,16 @@ const cards = () =>
 		{ mobile: { columns: 1 } }
 	);
 
-// Elements at their own places; on a phone they stand one under another.
+// Elements at their own places; on a phone they stand one under another. The texts have fixed sizes, because sizes
+// that a theme ties to the width of the screen do not scale evenly with the board.
 const spot = ( node, pos_x, pos_y, pos_w, pos_turn ) => ( { ...node, props: { ...( node.props || {} ), pos_x, pos_y, pos_w, ...( pos_turn ? { pos_turn } : {} ) } } );
 const board = () =>
 	section(
 		{ display: 'board', direction: undefined, gap: undefined, padding: undefined, board_ratio: '2/1', bg_color: '#f1f5f9', text_color: '#1f2937' },
 		[
 			spot( wnode( 'hxb/image' ), 38, 8, 56 ),
-			spot( { id: uid(), type: 'container', props: { display: 'flex', direction: 'column', gap: 'token:gap-s', padding: '28px', bg_color: '#ffffff', radius: '12px', shadow: 'md' }, children: [ wnode( 'hxb/heading', { text: t( 'sample_hero_title' ), tag: 'h2' } ), wnode( 'hxb/text', { content: '<p>' + t( 'sample_hero_text' ) + '</p>' } ), wnode( 'hxb/button', { text: t( 'sample_button' ) } ) ] }, 6, 26, 42 ),
-			spot( { ...wnode( 'hxb/heading', { text: t( 'sample_cta_title' ), tag: 'h3', align: 'center' } ), props: { bg_color: '#fde047', padding: '14px 20px', radius: '8px' } }, 72, 74, 24, -6 ),
+			spot( { id: uid(), type: 'container', props: { display: 'flex', direction: 'column', gap: 'token:gap-s', padding: '28px', bg_color: '#ffffff', radius: '12px', shadow: 'md' }, children: [ { ...wnode( 'hxb/heading', { text: t( 'sample_hero_title' ), tag: 'h2' } ), props: { font_size: '32px' } }, { ...wnode( 'hxb/text', { content: '<p>' + t( 'sample_hero_text' ) + '</p>' } ), props: { font_size: '18px' } }, wnode( 'hxb/button', { text: t( 'sample_button' ) } ) ] }, 6, 26, 42 ),
+			spot( { ...wnode( 'hxb/heading', { text: t( 'sample_cta_title' ), tag: 'h3', align: 'center' } ), props: { font_size: '22px', bg_color: '#fde047', padding: '14px 20px', radius: '8px' } }, 72, 74, 24, -6 ),
 		],
 		{ mobile: { display: 'flex', direction: 'column', padding: '20px' } }
 	);

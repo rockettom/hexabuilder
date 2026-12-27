@@ -82,7 +82,7 @@ $tree  = array(
 			'root3',
 			array( 'gap' => '60px', 'padding' => '20px', 'max_width' => '1000px' ) + $col,
 			array(
-				$box( 'bo', array( 'display' => 'board', 'board_ratio' => '2/1', 'board_width' => 1000, 'bg_color' => '#eeeeee' ), array( $box( 'bo1', $col + array( 'bg_color' => '#ffffff', 'pos_x' => 10, 'pos_y' => 10, 'pos_w' => 50 ), array( $h( 'bo2', 'On the board' ) ) ), $h( 'bo3', 'Over it', array( 'bg_color' => '#fde047', 'pos_x' => 40, 'pos_y' => 15, 'pos_w' => 30 ) ) ) ),
+				$box( 'bo', array( 'display' => 'board', 'board_ratio' => '2/1', 'board_width' => 1000, 'bg_color' => '#eeeeee' ), array( $box( 'bo1', $col + array( 'bg_color' => '#ffffff', 'pos_x' => 10, 'pos_y' => 10, 'pos_w' => 50 ), array( $h( 'bo2', 'On the board', array( 'font_size' => '28px' ) ) ) ), $h( 'bo3', 'Over it', array( 'bg_color' => '#fde047', 'pos_x' => 40, 'pos_y' => 15, 'pos_w' => 30 ) ) ) ),
 				$box( 'st', array( 'display' => 'stairs', 'columns' => 3, 'gap' => '10px' ), array( $h( 'st1', 'One' ), $h( 'st2', 'Two' ), $h( 'st3', 'Three' ) ), $phone ),
 				$box( 'np', array( 'display' => 'newspaper', 'columns' => 3, 'gap' => '30px' ), array( $h( 'np1', 'Front page' ), $t( 'np2', 120 ) ), $phone ),
 				$box( 'ck', array( 'display' => 'corkboard', 'columns' => 2, 'gap' => '20px' ), array( $h( 'ck1', 'Note' ), $h( 'ck2', 'Own colour', array( 'bg_color' => '#ff0000' ) ), $t( 'ck3', 4 ) ), $phone ),

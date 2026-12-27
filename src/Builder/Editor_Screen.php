@@ -397,7 +397,7 @@ final class Editor_Screen {
 			'p_columns'       => __( 'Columns', 'hexabuilder' ),
 			'p_board_ratio'   => __( 'Shape of the board', 'hexabuilder' ),
 			'p_board_width'   => __( 'Full width of the board (px)', 'hexabuilder' ),
-			'board_width_hint' => __( 'At this width the elements have their own size. On a narrower or wider screen the whole board, with its texts, gets smaller or larger like a picture. For a phone you can set a smaller number and arrange the elements again.', 'hexabuilder' ),
+			'board_width_hint' => __( 'At this width the elements have their own size. On a narrower or wider screen the whole board, with its texts, gets smaller or larger like a picture. For a phone you can set a smaller number and arrange the elements again. If the theme changes text sizes on phones, give the texts their own font size.', 'hexabuilder' ),
 			'section_board'   => __( 'Place on the board', 'hexabuilder' ),
 			'p_pos_x'         => __( 'From the left (%)', 'hexabuilder' ),
 			'p_pos_y'         => __( 'From the top (%)', 'hexabuilder' ),
