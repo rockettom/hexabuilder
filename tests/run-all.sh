@@ -17,7 +17,7 @@ run() { # name, command...
 	total=$((total + 1))
 	local out; out="$("$@" 2>&1)"; local rc=$?
 	if [ $rc -ne 0 ] || grep -qE '^(FAIL|FAILED)|Fatal error|Uncaught' <<<"$out"; then
-		fails=$((fails + 1)); echo "FAIL  $name"; grep -E '^(FAIL|FAILED)|Fatal error|Uncaught|Error' <<<"$out" | head -5 | sed 's/^/        /'
+		fails=$((fails + 1)); echo "FAIL  $name"; grep -E '^(FAIL|FAILED)|Fatal error|Uncaught|Error|waiting for |resolved to|\.mjs:[0-9]+' <<<"$out" | head -12 | sed 's/^/        /'
 	else
 		echo "ok    $name ($(grep -cE '^ok' <<<"$out") checks)"
 	fi
