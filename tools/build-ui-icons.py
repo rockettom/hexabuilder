@@ -18,7 +18,7 @@ icons = {k: v[0] for k, v in full['icons'].items()}
 EDITOR = """square columns-2 columns-3 panel-right grid-3x2 layout-template megaphone monitor tablet smartphone clock-arrow-left
 undo-2 redo-2 arrow-up arrow-down arrow-left arrow-right copy clipboard-paste paintbrush paint-roller copy-plus trash pencil x
 chevron-down chevron-right square-dashed lock arrow-up-right list list-ordered quote text-align-start text-align-center
-text-align-end hexagon align-vertical-justify-start crosshair braces scroll-text remove-formatting link code download""".split()
+text-align-end hexagon align-vertical-justify-start crosshair braces scroll-text move trending-down newspaper pin remove-formatting link code download""".split()
 
 widget_php = open(os.path.join(ROOT, 'src/Widgets/Widget_Icons.php'), encoding='utf-8').read()
 WIDGETS = sorted(set(re.findall(r"'h(?:xb|exa)/[a-z-]+'\s*=>\s*'([a-z0-9-]+)'", widget_php)) | {'box'})

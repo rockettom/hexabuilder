@@ -85,6 +85,48 @@ const cards = () =>
 		{ mobile: { columns: 1 } }
 	);
 
+// Elements at their own places; on a phone they stand one under another.
+const spot = ( node, pos_x, pos_y, pos_w, pos_turn ) => ( { ...node, props: { ...( node.props || {} ), pos_x, pos_y, pos_w, ...( pos_turn ? { pos_turn } : {} ) } } );
+const board = () =>
+	section(
+		{ display: 'board', direction: undefined, gap: undefined, padding: undefined, board_ratio: '2/1', bg_color: '#f1f5f9', text_color: '#1f2937' },
+		[
+			spot( wnode( 'hxb/image' ), 38, 8, 56 ),
+			spot( { id: uid(), type: 'container', props: { display: 'flex', direction: 'column', gap: 'token:gap-s', padding: '28px', bg_color: '#ffffff', radius: '12px', shadow: 'md' }, children: [ wnode( 'hxb/heading', { text: t( 'sample_hero_title' ), tag: 'h2' } ), wnode( 'hxb/text', { content: '<p>' + t( 'sample_hero_text' ) + '</p>' } ), wnode( 'hxb/button', { text: t( 'sample_button' ) } ) ] }, 6, 26, 42 ),
+			spot( { ...wnode( 'hxb/heading', { text: t( 'sample_cta_title' ), tag: 'h3', align: 'center' } ), props: { bg_color: '#fde047', padding: '14px 20px', radius: '8px' } }, 72, 74, 24, -6 ),
+		],
+		{ mobile: { display: 'flex', direction: 'column', padding: '20px' } }
+	);
+
+const step = ( n, bg_color ) => ( {
+	id: uid(),
+	type: 'container',
+	props: { display: 'flex', direction: 'column', gap: 'token:gap-s', padding: '24px', radius: '12px', bg_color, text_color: '#ffffff' },
+	children: [ wnode( 'hxb/heading', { text: t( 'item_n' ).replace( '%d', n ), tag: 'h3' } ), wnode( 'hxb/text', { content: '<p>' + t( 'sample_cta_text' ) + '</p>' } ) ],
+} );
+const stairs = () =>
+	section( { display: 'stairs', columns: 3, direction: undefined, gap: '12px' }, [ step( 1, '#1e3a8a' ), step( 2, '#1d4ed8' ), step( 3, '#0f766e' ) ], { mobile: { columns: 1 } } );
+
+const newspaper = () =>
+	section(
+		{ display: 'newspaper', columns: 3, direction: undefined, gap: '28px' },
+		[ wnode( 'hxb/heading', { text: t( 'sample_hero_title' ), tag: 'h2', align: 'center' } ), wnode( 'hxb/image' ), wnode( 'hxb/text', { content: ( '<p>' + ( t( 'sample_hero_text' ) + ' ' + t( 'sample_cta_text' ) + ' ' ).repeat( 3 ).trim() + '</p>' ).repeat( 3 ) } ) ],
+		{ tablet: { columns: 2 }, mobile: { columns: 1 } }
+	);
+
+const note = ( title, text ) => ( {
+	id: uid(),
+	type: 'container',
+	props: { display: 'flex', direction: 'column', gap: '8px' },
+	children: [ wnode( 'hxb/heading', { text: title, tag: 'h3' } ), wnode( 'hxb/text', { content: '<p>' + text + '</p>' } ) ],
+} );
+const corkboard = () =>
+	section(
+		{ display: 'corkboard', columns: 3, direction: undefined, gap: '28px', padding: undefined, radius: '10px' },
+		[ note( t( 'sample_cta_title' ), t( 'sample_cta_text' ) ), wnode( 'hxb/image' ), note( t( 'item_n' ).replace( '%d', 2 ), t( 'sample_hero_text' ) ) ],
+		{ mobile: { columns: 1 } }
+	);
+
 // The brace takes the height of the container it stands next to.
 const brace = () =>
 	section(
@@ -126,6 +168,10 @@ const PRESETS = [
 	},
 	{ key: 'preset_cards', icon: 'align-vertical-justify-start', build: cards },
 	{ key: 'preset_honeycomb', icon: 'hexagon', build: honeycomb },
+	{ key: 'preset_board', icon: 'move', build: board },
+	{ key: 'preset_stairs', icon: 'trending-down', build: stairs },
+	{ key: 'preset_newspaper', icon: 'newspaper', build: newspaper },
+	{ key: 'preset_corkboard', icon: 'pin', build: corkboard },
 	{ key: 'preset_brace', icon: 'braces', build: brace },
 	{ key: 'preset_torn', icon: 'scroll-text', build: torn },
 	{ key: 'preset_hero', icon: 'layout-template', build: hero },

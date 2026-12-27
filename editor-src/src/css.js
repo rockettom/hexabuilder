@@ -34,9 +34,14 @@ export function validate( spec, value ) {
 	}
 	if ( type === 'int' ) {
 		const s = String( value );
-		if ( ! /^\d{1,3}$/.test( s ) ) return null;
+		if ( ! /^\d{1,4}$/.test( s ) ) return null;
 		const n = parseInt( s, 10 );
 		return n >= spec[ 1 ] && n <= spec[ 2 ] ? n : null;
+	}
+	if ( type === 'num' ) {
+		const s = String( value ).trim().replace( ',', '.' );
+		const n = Math.round( Number( s ) * 10 ) / 10;
+		return s !== '' && n >= spec[ 1 ] && n <= spec[ 2 ] ? n : null;
 	}
 	const s = String( value ).trim();
 	switch ( type ) {
@@ -75,7 +80,7 @@ export const SIDES = [ 'top', 'right', 'bottom', 'left' ];
 const box = ( v ) => v.split( /\s+/ ).map( val ).join( ' ' );
 
 /** Layouts of a container that also place its children (see layout()). */
-const LAYOUTS = [ 'honeycomb', 'cards' ];
+export const LAYOUTS = [ 'honeycomb', 'cards', 'board', 'stairs', 'newspaper', 'corkboard' ];
 /** Whether a container is laid out on the CSS grid. */
 export const isGrid = ( display ) => display === 'grid' || LAYOUTS.includes( display );
 
@@ -176,7 +181,7 @@ function complete( p, inh ) {
 	return out;
 }
 
-const effective = ( n, dv ) => {
+export const effective = ( n, dv ) => {
 	const r = n.responsive || {};
 	return { ...( n.props || {} ), ...( dv !== 'desktop' ? r.tablet : {} ), ...( dv === 'mobile' ? r.mobile : {} ) };
 };
@@ -190,11 +195,82 @@ function layout( node, dv, all ) {
 	if ( ! kids.length ) return '';
 	const sel = '.hxb-c.hxb-' + node.id;
 	const cols = parseInt( p.columns ?? 3, 10 );
-	return p.display === 'honeycomb' ? honeycomb( sel, kids, cols, val( p.gap ?? '0px' ) ) : cards( sel, kids, cols, dv, shown );
+	const g = val( p.gap ?? ( p.display === 'honeycomb' ? '0px' : '24px' ) );
+	const gap = g === '0' ? '0px' : g;
+	switch ( p.display ) {
+		case 'honeycomb': return honeycomb( sel, kids, cols, gap );
+		case 'cards': return cards( sel, kids, cols, dv, shown );
+		case 'board': return board( sel, kids, p.board_ratio ?? '16/9', parseInt( p.board_width ?? 1200, 10 ), dv );
+		case 'stairs': return stairs( sel, kids, cols, gap );
+		case 'newspaper': return newspaper( sel, kids, cols, gap );
+		default: return corkboard( sel, kids, cols, gap );
+	}
 }
 
-function honeycomb( sel, kids, cols, g ) {
-	const gap = g === '0' ? '0px' : g;
+/** Place of the element number i of a free board; elements without their own place stand one under another. */
+export const boardSpot = ( p, i ) => ( { pos_x: p.pos_x ?? 4 + ( i % 4 ) * 8, pos_y: p.pos_y ?? 4 + ( i % 8 ) * 11, pos_w: p.pos_w ?? 30, pos_turn: p.pos_turn ?? 0 } );
+
+function board( sel, kids, ratio, width, dv ) {
+	let css = sel + '{display:block;position:relative;container-type:inline-size;width:100%;height:auto;min-height:0;aspect-ratio:' + ratio + ';padding:0;overflow:hidden}';
+	css += pick( sel, kids.map( ( k ) => k.id ) ) + '{--hxb-cw:100cqw;--hxb-k:calc(tan(atan2(var(--hxb-cw),' + width + 'px)));position:absolute;box-sizing:border-box;max-width:none;margin:0;scale:var(--hxb-k);translate:calc(50%*(var(--hxb-k) - 1)) calc(50%*(var(--hxb-k) - 1))}';
+	kids.forEach( ( kid, i ) => {
+		const s = boardSpot( effective( kid, dv ), i );
+		css += sel + ' .hxb-' + kid.id + '{left:' + s.pos_x + '%;top:' + s.pos_y + '%;width:' + Math.round( s.pos_w * width / 100 ) + 'px' + ( s.pos_turn ? ';rotate:' + s.pos_turn + 'deg' : '' ) + '}';
+	} );
+	return css;
+}
+
+function stairs( sel, kids, cols, gap ) {
+	const width = cols === 1 ? '85%' : '(100% - ' + ( cols - 1 ) + '*' + gap + ')/' + cols;
+	const last = Math.max( kids.length, cols, 2 ) - 1;
+	const rows = cols > 1 && kids.length <= cols ? 2 : 1;
+	let css = sel + '{grid-template-columns:minmax(0,1fr);justify-items:start;align-items:start}' + pick( sel, kids.map( ( k ) => k.id ) ) + '{grid-column:1;box-sizing:border-box;width:calc(' + width + ');max-width:none;margin-right:0}';
+	kids.forEach( ( kid, i ) => {
+		css += sel + ' .hxb-' + kid.id + '{grid-row:' + ( i + 1 ) + '/span ' + rows + ';margin-left:calc((100% - ' + ( cols === 1 ? width : '(' + width + ')' ) + ')*' + i + '/' + last + ')}';
+	} );
+	return css;
+}
+
+function newspaper( sel, kids, cols, gap ) {
+	const [ lead, text, whole ] = [ [], [], [] ];
+	kids.forEach( ( kid ) => {
+		if ( ! text.length && ! whole.length && [ 'hxb/heading', 'hxb/image' ].includes( kid.widget ) ) lead.push( kid.id );
+		else ( kid.widget === 'hxb/text' ? text : whole ).push( kid.id );
+	} );
+	let css = sel + '{display:block;column-count:' + cols + ';column-gap:' + gap + ';column-rule:1px solid color-mix(in srgb,currentColor 25%,transparent)}' + pick( sel, kids.map( ( k ) => k.id ) ) + '{margin-bottom:' + gap + '}';
+	if ( lead.length ) css += pick( sel, lead ) + '{column-span:all}' + pick( sel, lead ) + ':is(.hxb-image) :is(img,svg){width:100%;max-width:none}';
+	if ( text.length ) css += ':where(.hxb-' + text.join( ',.hxb-' ) + '){text-align:justify;hyphens:auto}';
+	return css + ( whole.length ? pick( sel, whole ) + '{break-inside:avoid}' : '' );
+}
+
+// Rotation of the notes on a cork board in degrees and their colours.
+const PIN_TURNS = [ -2.5, 1.8, -1.2, 2.4, -1.7, 1.1 ];
+const NOTE_COLORS = [ '#fef08a', '#fbcfe8', '#bae6fd', '#d9f99d' ];
+
+function corkboard( sel, kids, cols, gap ) {
+	const ids = kids.map( ( k ) => k.id );
+	const [ photos, notes ] = [ [], [] ];
+	let css = ':where(' + sel + '){padding:40px 28px;background:#c89a67 radial-gradient(rgba(110,65,20,.28) 1px,transparent 1.6px) 0 0/9px 9px}';
+	css += sel + '{grid-template-columns:repeat(' + cols + ',minmax(0,1fr));align-items:start;row-gap:calc(' + gap + ' + 10px)}';
+	css += pick( sel, ids ) + '{position:relative;box-sizing:border-box;width:auto;max-width:none;margin:0;justify-self:stretch}';
+	css += pick( sel, ids ) + '::before{content:"";position:absolute;z-index:1;top:-9px;left:50%;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.85),transparent 45%),#dc2626;box-shadow:2px 6px 4px rgba(0,0,0,.35)}';
+	kids.forEach( ( kid, i ) => {
+		const one = sel + ' .hxb-' + kid.id;
+		css += one + '{rotate:' + PIN_TURNS[ i % 6 ] + 'deg}';
+		if ( i % 3 ) css += one + '::before{background-color:' + ( i % 3 === 1 ? '#2563eb' : '#15803d' ) + '}';
+		if ( kid.widget === 'hxb/image' ) {
+			photos.push( kid.id );
+		} else if ( ! kid.widget || kid.widget === 'hxb/heading' || kid.widget === 'hxb/text' ) {
+			css += ':where(.hxb-' + kid.id + '){background-color:' + NOTE_COLORS[ notes.length % 4 ] + '}';
+			notes.push( kid.id );
+		}
+	} );
+	if ( notes.length ) css += ':where(.hxb-' + notes.join( ',.hxb-' ) + '){padding:30px 20px 22px;color:#1f2937;box-shadow:0 6px 14px rgba(0,0,0,.28)}';
+	if ( photos.length ) css += ':where(.hxb-' + photos.join( ',.hxb-' ) + '){padding:10px 10px 32px;background-color:#fff;box-shadow:0 6px 14px rgba(0,0,0,.28)}' + pick( sel, photos ) + ' :is(img,svg){width:100%}';
+	return css;
+}
+
+function honeycomb( sel, kids, cols, gap ) {
 	const ids = kids.map( ( k ) => k.id );
 	const images = kids.filter( ( k ) => k.widget === 'hxb/image' ).map( ( k ) => k.id );
 	const starts = new Map();
