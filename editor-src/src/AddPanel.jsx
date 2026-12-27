@@ -85,6 +85,22 @@ const cards = () =>
 		{ mobile: { columns: 1 } }
 	);
 
+// The brace takes the height of the container it stands next to.
+const brace = () =>
+	section(
+		{ direction: 'row', align: 'stretch', gap: '20px' },
+		[
+			col( { grow: 1, basis: '0%', gap: '12px' } ),
+			wnode( 'hxb/brace' ),
+		].map( ( c, i ) => ( i ? c : { ...c, children: [ 1, 2, 3 ].map( ( n ) => ( { ...wnode( 'hxb/heading', { text: t( 'item_n' ).replace( '%d', n ), tag: 'h3' } ), props: { padding: '14px 18px', border_width: '1px', border_color: '#d1d5db', radius: '8px', margin: '0' } } ) ) } ) )
+	);
+
+const torn = () =>
+	section(
+		{ torn: 'both', bg_color: '#fef3c7', text_color: '#1f2937', align: 'center', padding: '56px 24px', margin_top: '32px', margin_bottom: '32px' },
+		[ wnode( 'hxb/heading', { text: t( 'sample_cta_title' ), tag: 'h2', align: 'center' } ), wnode( 'hxb/text', { content: '<p>' + t( 'sample_cta_text' ) + '</p>', align: 'center' } ) ]
+	);
+
 const PRESETS = [
 	{ key: 'preset_1', icon: 'square', build: () => section() },
 	{ key: 'preset_2', icon: 'columns-2', build: () => section( { direction: 'row', wrap: true }, [ col(), col() ] ) },
@@ -110,6 +126,8 @@ const PRESETS = [
 	},
 	{ key: 'preset_cards', icon: 'align-vertical-justify-start', build: cards },
 	{ key: 'preset_honeycomb', icon: 'hexagon', build: honeycomb },
+	{ key: 'preset_brace', icon: 'braces', build: brace },
+	{ key: 'preset_torn', icon: 'scroll-text', build: torn },
 	{ key: 'preset_hero', icon: 'layout-template', build: hero },
 	{ key: 'preset_cta', icon: 'megaphone', build: cta },
 ];

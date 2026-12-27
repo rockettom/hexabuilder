@@ -2860,3 +2860,237 @@ msgstr ""
 #: src/Builder/Editor_Screen.php
 msgid "Click an element on the page (Esc cancels)"
 msgstr ""
+
+#: src/Widgets/Free/Paper_Photo.php
+msgid "Paper photo"
+msgstr ""
+
+#: src/Widgets/Free/Paper_Photo.php
+msgid "Instant photo with a white frame"
+msgstr ""
+
+#: src/Widgets/Free/Paper_Photo.php
+msgid "Torn paper"
+msgstr ""
+
+#: src/Widgets/Free/Paper_Photo.php
+msgid "Print with a narrow border"
+msgstr ""
+
+#: src/Widgets/Free/Paper_Photo.php
+msgid "Tape"
+msgstr ""
+
+#: src/Widgets/Free/Paper_Photo.php
+msgid "One piece at the top"
+msgstr ""
+
+#: src/Widgets/Free/Paper_Photo.php
+msgid "Two corners"
+msgstr ""
+
+#: src/Widgets/Free/Paper_Photo.php
+msgid "No tape"
+msgstr ""
+
+#: src/Widgets/Free/Split_Image.php
+msgid "Photo in parts"
+msgstr ""
+
+#: src/Widgets/Free/Split_Image.php
+msgid "Parts"
+msgstr ""
+
+#: src/Widgets/Free/Split_Image.php
+msgid "3 strips"
+msgstr ""
+
+#: src/Widgets/Free/Split_Image.php
+msgid "4 strips"
+msgstr ""
+
+#: src/Widgets/Free/Split_Image.php
+msgid "5 strips"
+msgstr ""
+
+#: src/Widgets/Free/Split_Image.php
+msgid "4 rectangles (2 × 2)"
+msgstr ""
+
+#: src/Widgets/Free/Split_Image.php
+msgid "6 rectangles (3 × 2)"
+msgstr ""
+
+#: src/Widgets/Free/Split_Image.php
+msgid "Different sizes"
+msgstr ""
+
+#: src/Widgets/Free/Split_Image.php
+msgid "Height of the strips"
+msgstr ""
+
+#: src/Widgets/Free/Split_Image.php
+msgid "All the same"
+msgstr ""
+
+#: src/Widgets/Free/Split_Image.php
+msgid "The middle one is the tallest"
+msgstr ""
+
+#: src/Widgets/Free/Split_Image.php
+msgid "Alternately higher and lower"
+msgstr ""
+
+#: src/Widgets/Free/Split_Image.php
+msgid "Applies to strips only."
+msgstr ""
+
+#: src/Widgets/Free/Split_Image.php
+msgid "Gap between the parts"
+msgstr ""
+
+#: src/Widgets/Free/Split_Image.php
+msgid "Rounded corners"
+msgstr ""
+
+#: src/Widgets/Free/Winding_Path.php
+msgid "Winding path"
+msgstr ""
+
+#: src/Widgets/Free/Winding_Path.php
+#, php-format
+msgid "Stage %d"
+msgstr ""
+
+#: src/Widgets/Free/Winding_Path.php
+msgid "Stages"
+msgstr ""
+
+#: src/Widgets/Free/Winding_Path.php
+msgid "Icon (instead of the number)"
+msgstr ""
+
+#: src/Widgets/Free/Winding_Path.php
+msgid "Path"
+msgstr ""
+
+#: src/Widgets/Free/Winding_Path.php
+msgid "Road"
+msgstr ""
+
+#: src/Widgets/Free/Brace.php
+msgid "Brace"
+msgstr ""
+
+#: src/Widgets/Free/Brace.php
+msgid "All in one price"
+msgstr ""
+
+#: src/Widgets/Free/Brace.php
+msgid "Smaller text (optional)"
+msgstr ""
+
+#: src/Widgets/Free/Brace.php
+msgid "Where the brace stands"
+msgstr ""
+
+#: src/Widgets/Free/Brace.php
+msgid "To the right of the elements"
+msgstr ""
+
+#: src/Widgets/Free/Brace.php
+msgid "To the left of the elements"
+msgstr ""
+
+#: src/Widgets/Free/Brace.php
+msgid "Under the elements"
+msgstr ""
+
+#: src/Widgets/Free/Brace.php
+msgid "Above the elements"
+msgstr ""
+
+#: src/Widgets/Free/Brace.php
+msgid "Put the brace in a row next to a container, or in a column under or above it. It takes the height or width of that container."
+msgstr ""
+
+#: src/Widgets/Free/Brace.php
+msgid "Curly brace"
+msgstr ""
+
+#: src/Widgets/Free/Brace.php
+msgid "Square bracket"
+msgstr ""
+
+#: src/Widgets/Free/Trait_Scale.php
+msgid "Trait scale"
+msgstr ""
+
+#: src/Widgets/Free/Trait_Scale.php
+msgid "Traits"
+msgstr ""
+
+#: src/Widgets/Free/Trait_Scale.php
+msgid "Mild"
+msgstr ""
+
+#: src/Widgets/Free/Trait_Scale.php
+msgid "Sharp"
+msgstr ""
+
+#: src/Widgets/Free/Trait_Scale.php
+msgid "Delicate"
+msgstr ""
+
+#: src/Widgets/Free/Trait_Scale.php
+msgid "Intense"
+msgstr ""
+
+#: src/Widgets/Free/Trait_Scale.php
+msgid "Name of the trait (optional)"
+msgstr ""
+
+#: src/Widgets/Free/Trait_Scale.php
+msgid "Left pole"
+msgstr ""
+
+#: src/Widgets/Free/Trait_Scale.php
+msgid "Right pole"
+msgstr ""
+
+#: src/Widgets/Free/Trait_Scale.php
+msgid "Place of the marker"
+msgstr ""
+
+#: src/Widgets/Free/Trait_Scale.php
+msgid "Line with a marker"
+msgstr ""
+
+#: src/Widgets/Free/Trait_Scale.php
+msgid "Five dots"
+msgstr ""
+
+#: src/Widgets/Free/Trait_Scale.php
+msgid "Wide bar with a gradient"
+msgstr ""
+
+#: src/Widgets/Free/Trait_Scale.php
+#, php-format
+msgid "%d on a scale from 0 (the first) to 100 (the second)"
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgid "Elements with a brace"
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgid "Torn paper edge"
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgid "At the top and bottom"
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgid "On all sides"
+msgstr ""

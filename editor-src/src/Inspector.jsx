@@ -14,7 +14,7 @@ const SECTIONS = [
 	[ 'section_look', [ 'text_color' ] ],
 	[ 'section_bg', [ 'bg_color', 'bg_image', 'bg_size', 'bg_position', 'bg_repeat', 'bg_fixed', 'bg_grad_from', 'bg_grad_to', 'bg_grad_angle', 'overlay_color', 'overlay_opacity' ] ],
 	[ 'section_typo', [ 'text_align', 'font_size', 'font_weight' ] ],
-	[ 'section_border', [ 'border_width', 'border_style', 'border_color', 'radius', 'shadow', 'opacity' ] ],
+	[ 'section_border', [ 'border_width', 'border_style', 'border_color', 'radius', 'shadow', 'torn', 'opacity' ] ],
 	[ 'section_visibility', [ 'hide_desktop', 'hide_tablet', 'hide_mobile' ] ],
 	[ 'section_attrs', [ 'css_class', 'html_id' ] ],
 ];

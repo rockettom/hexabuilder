@@ -1,0 +1,27 @@
+.hxb-scale{container-type:inline-size;width:100%;--hxb-tc:var(--hxb-color-primary,#2563eb)}
+.hxb-scale--c-secondary{--hxb-tc:var(--hxb-color-secondary,#1e293b)}
+.hxb-scale--c-text{--hxb-tc:currentColor}
+.hxb-scale .hxb-scale__list{list-style:none;margin:0;padding:0;display:grid;gap:18px}
+.hxb-scale .hxb-scale__row{position:relative;display:grid;grid-template-columns:minmax(0,26%) minmax(0,1fr) minmax(0,26%);align-items:center;gap:4px 18px;margin:0;padding:0;line-height:1.35}
+.hxb-scale__name{grid-column:2;text-align:center}
+.hxb-scale__pole{grid-column:1;overflow-wrap:break-word;text-align:right}
+.hxb-scale__pole--right{grid-column:3;text-align:left}
+.hxb-scale__track{position:relative;height:18px;margin:0 9px}
+.hxb-scale__track::before{content:"";position:absolute;left:-9px;right:-9px;top:50%;height:4px;margin-top:-2px;border-radius:4px;background:currentColor;opacity:.2}
+.hxb-scale__track i{position:absolute;top:0;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--hxb-tc)}
+.hxb-scale--fade .hxb-scale__track::before{height:14px;margin-top:-7px;border-radius:14px;opacity:1;background:linear-gradient(90deg,color-mix(in srgb,var(--hxb-tc) 15%,transparent),var(--hxb-tc))}
+.hxb-scale--fade .hxb-scale__track{height:24px;margin:0 12px}
+.hxb-scale--fade .hxb-scale__track::before{left:-12px;right:-12px}
+.hxb-scale--fade .hxb-scale__track i{box-sizing:border-box;width:24px;height:24px;margin-left:-12px;background:#fff;border:5px solid var(--hxb-tc);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.hxb-scale--dots .hxb-scale__track{display:flex;justify-content:space-between;align-items:center;margin:0}
+.hxb-scale--dots .hxb-scale__track::before{left:9px;right:9px;height:2px;margin-top:-1px}
+.hxb-scale--dots .hxb-scale__track i{position:relative;box-sizing:border-box;margin:0;width:16px;height:16px;border:2px solid var(--hxb-tc);background:var(--hxb-color-surface,#fff)}
+.hxb-scale--dots .hxb-scale__track i.is-on{width:22px;height:22px;background:var(--hxb-tc)}
+.hxb-scale__sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@container (max-width:480px){
+.hxb-scale .hxb-scale__row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 12px}
+.hxb-scale__name{grid-column:1/-1;text-align:left}
+.hxb-scale__track{grid-column:1/-1;grid-row:3}
+.hxb-scale__pole{grid-row:2;text-align:left}
+.hxb-scale__pole--right{grid-column:2;text-align:right}
+}

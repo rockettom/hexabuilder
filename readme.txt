@@ -4,7 +4,7 @@ Tags: page builder, layout, containers, flexbox, grid
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.15.0
+Stable tag: 1.16.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,7 +22,7 @@ HexaBuilder builds pages from nested flexbox / CSS Grid containers and widgets.
 * No external requests and no tracking in the free version
 
 * Visual editor: layers tree with drag & drop, properties panel, live preview, Desktop / Tablet / Mobile editing, undo / redo, copy & paste
-* Widgets (32): Heading, Text, Button (with an icon), Image, Image box, Image carousel, HTML, Spacer, Divider, Icon list, Numbers, Notice, Quote, Video, Gallery, Social icons, Shortcode, Star rating, Icon, Map, Breadcrumbs, Table of contents, Accordion / FAQ (with FAQ structured data) and Tabs with any elements inside, Testimonial, Icon box, Connector (arrows between elements), Dimensions on a photo, Stamp, Slider, Progress bars, Animated numbers (switch them on or off under HexaBuilder > Widgets)
+* Widgets (37): Heading, Text, Button (with an icon), Image, Image box, Image carousel, HTML, Spacer, Divider, Icon list, Numbers, Notice, Quote, Video, Gallery, Social icons, Shortcode, Star rating, Icon, Map, Breadcrumbs, Table of contents, Accordion / FAQ (with FAQ structured data) and Tabs with any elements inside, Testimonial, Icon box, Connector (arrows between elements), Dimensions on a photo, Stamp, Brace, Winding path, Photo in parts, Paper photo, Trait scale, Slider, Progress bars, Animated numbers (switch them on or off under HexaBuilder > Widgets)
 * Container layouts: rows and columns, grid, honeycomb of hexagons, and even cards whose titles and buttons always line up
 * Container backgrounds: image, gradient and colour overlay, set per device; ready-made Hero and Call to action sections
 * Advanced settings for every widget and container: margin, width, alignment, typography, border, corner radius, shadow, opacity, hide on desktop / tablet / mobile, extra CSS class and anchor ID - compiled to safe, whitelisted CSS
@@ -90,6 +90,15 @@ No other external services are used.
 3. The Widgets screen: search, groups and switches for every widget.
 
 == Changelog ==
+= 1.16.0 =
+* New widget: Brace: a curly brace or a square bracket with a caption that embraces several elements next to it. It takes their height or width by itself.
+* New widget: Winding path: stages along a winding road or line, with numbers or icons. On a phone the path moves to the left side.
+* New widget: Photo in parts: one photo divided into strips or rectangles with gaps, like a picture made of several canvases.
+* New widget: Paper photo: a picture as an instant photo, a print or torn paper, with tape, rotation and a caption.
+* New widget: Trait scale: a marker between two poles, for example mild and sharp.
+* New: containers can have a torn paper edge at the top, at the bottom or on all sides, set per device.
+* New ready-made sections: Elements with a brace and Torn paper.
+
 = 1.15.0 =
 * New layout: Honeycomb: everything you put in the container (texts, icons, pictures, other containers) becomes a hexagon and the rows fit into each other, with a different number of columns on each device.
 * New layout: Even cards: titles, texts and buttons of neighbouring cards always stand in the same rows, whatever the length of the texts.
