@@ -29,6 +29,12 @@ use HexaBuilder\Widgets\Free\Winding_Path;
 use HexaBuilder\Widgets\Free\Split_Image;
 use HexaBuilder\Widgets\Free\Paper_Photo;
 use HexaBuilder\Widgets\Free\Trait_Scale;
+use HexaBuilder\Widgets\Free\Leaflet;
+use HexaBuilder\Widgets\Free\Envelope;
+use HexaBuilder\Widgets\Free\Metro_Line;
+use HexaBuilder\Widgets\Free\Exploded_Layers;
+use HexaBuilder\Widgets\Free\Photo_Letters;
+use HexaBuilder\Widgets\Free\Text_Wrap;
 use HexaBuilder\Widgets\Free\Accordion;
 use HexaBuilder\Widgets\Free\Tabs;
 use HexaBuilder\Widgets\Free\Testimonial;
@@ -58,7 +64,7 @@ final class Registry {
 		}
 		self::$ready = true;
 
-		$widgets = array( new Heading(), new Text(), new Button(), new Image(), new Spacer(), new Divider(), new Icon_List(), new Stats(), new Notice(), new Quote(), new Video(), new Gallery(), new Social_Icons(), new Shortcode(), new Rating(), new Icon(), new Map(), new Breadcrumbs(), new Toc(), new Html(), new Image_Box(), new Carousel(), new Connector(), new Dimensions(), new Stamp(), new Brace(), new Winding_Path(), new Split_Image(), new Paper_Photo(), new Trait_Scale(),
+		$widgets = array( new Heading(), new Text(), new Button(), new Image(), new Spacer(), new Divider(), new Icon_List(), new Stats(), new Notice(), new Quote(), new Video(), new Gallery(), new Social_Icons(), new Shortcode(), new Rating(), new Icon(), new Map(), new Breadcrumbs(), new Toc(), new Html(), new Image_Box(), new Carousel(), new Connector(), new Dimensions(), new Stamp(), new Brace(), new Winding_Path(), new Split_Image(), new Paper_Photo(), new Trait_Scale(), new Leaflet(), new Envelope(), new Metro_Line(), new Exploded_Layers(), new Photo_Letters(), new Text_Wrap(),
 			new Accordion(), new Tabs(), new Testimonial(), new Icon_Box(), new Slider(), new Progress(), new Counter() );
 		/**
 		 * Filter the list of registered widget instances.

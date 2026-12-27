@@ -3094,3 +3094,443 @@ msgstr ""
 #: src/Builder/Editor_Screen.php
 msgid "On all sides"
 msgstr ""
+
+#: src/Widgets/Free/Exploded_Layers.php
+msgid "Exploded layers"
+msgstr ""
+
+#: src/Widgets/Free/Exploded_Layers.php
+msgid "Layers, from the top"
+msgstr ""
+
+#: src/Widgets/Free/Exploded_Layers.php
+msgid "Top layer"
+msgstr ""
+
+#: src/Widgets/Free/Exploded_Layers.php
+msgid "What it is made of and what it does."
+msgstr ""
+
+#: src/Widgets/Free/Exploded_Layers.php
+msgid "Middle layer"
+msgstr ""
+
+#: src/Widgets/Free/Exploded_Layers.php
+msgid "Base"
+msgstr ""
+
+#: src/Widgets/Free/Exploded_Layers.php
+msgid "Description"
+msgstr ""
+
+#: src/Widgets/Free/Exploded_Layers.php
+msgid "Picture of the layer (empty = a plain sheet)"
+msgstr ""
+
+#: src/Widgets/Free/Exploded_Layers.php
+msgid "Color of the sheet without a picture"
+msgstr ""
+
+#: src/Widgets/Free/Exploded_Layers.php
+msgid "Blue"
+msgstr ""
+
+#: src/Widgets/Free/Exploded_Layers.php
+msgid "Orange"
+msgstr ""
+
+#: src/Widgets/Free/Exploded_Layers.php
+msgid "Green"
+msgstr ""
+
+#: src/Widgets/Free/Exploded_Layers.php
+msgid "Light"
+msgstr ""
+
+#: src/Widgets/Free/Exploded_Layers.php
+msgid "Dark"
+msgstr ""
+
+#: src/Widgets/Free/Exploded_Layers.php
+msgid "View"
+msgstr ""
+
+#: src/Widgets/Free/Exploded_Layers.php
+msgid "Lying, turned by a corner"
+msgstr ""
+
+#: src/Widgets/Free/Exploded_Layers.php
+msgid "Lying, seen from the front"
+msgstr ""
+
+#: src/Widgets/Free/Exploded_Layers.php
+msgid "As in the picture (for pictures already drawn at an angle)"
+msgstr ""
+
+#: src/Widgets/Free/Exploded_Layers.php
+msgid "Moves apart"
+msgstr ""
+
+#: src/Widgets/Free/Exploded_Layers.php
+msgid "By itself, when it comes into view"
+msgstr ""
+
+#: src/Widgets/Free/Exploded_Layers.php
+msgid "After a click"
+msgstr ""
+
+#: src/Widgets/Free/Exploded_Layers.php
+msgid "Plain text"
+msgstr ""
+
+#: src/Widgets/Free/Exploded_Layers.php
+msgid "Button that moves the layers apart"
+msgstr ""
+
+#: src/Widgets/Free/Exploded_Layers.php
+msgid "Take apart"
+msgstr ""
+
+#: src/Widgets/Free/Exploded_Layers.php
+msgid "Button that puts them together"
+msgstr ""
+
+#: src/Widgets/Free/Exploded_Layers.php
+msgid "Put together"
+msgstr ""
+
+#: src/Widgets/Free/Photo_Letters.php
+msgid "Letters with photos"
+msgstr ""
+
+#: src/Widgets/Free/Photo_Letters.php
+msgid "Text (up to 40 characters, short words look best)"
+msgstr ""
+
+#: src/Widgets/Free/Photo_Letters.php
+msgid "HELLO"
+msgstr ""
+
+#: src/Widgets/Free/Photo_Letters.php
+msgid "Photos, one for every letter in turn"
+msgstr ""
+
+#: src/Widgets/Free/Photo_Letters.php
+msgid "Size (100 = the longest word fills the width)"
+msgstr ""
+
+#: src/Widgets/Free/Photo_Letters.php
+msgid "Capital letters"
+msgstr ""
+
+#: src/Widgets/Free/Photo_Letters.php
+msgid "Thin outline (for light photos)"
+msgstr ""
+
+#: src/Widgets/Free/Metro_Line.php
+msgid "Metro line"
+msgstr ""
+
+#: src/Widgets/Free/Metro_Line.php
+msgid "Red"
+msgstr ""
+
+#: src/Widgets/Free/Metro_Line.php
+msgid "Purple"
+msgstr ""
+
+#: src/Widgets/Free/Metro_Line.php
+msgid "Name of the line"
+msgstr ""
+
+#: src/Widgets/Free/Metro_Line.php
+msgid "Stops"
+msgstr ""
+
+#: src/Widgets/Free/Metro_Line.php
+msgid "First stop"
+msgstr ""
+
+#: src/Widgets/Free/Metro_Line.php
+msgid "Interchange"
+msgstr ""
+
+#: src/Widgets/Free/Metro_Line.php
+msgid "Stop with a branch"
+msgstr ""
+
+#: src/Widgets/Free/Metro_Line.php
+msgid "Extra stop"
+msgstr ""
+
+#: src/Widgets/Free/Metro_Line.php
+msgid "End of the branch"
+msgstr ""
+
+#: src/Widgets/Free/Metro_Line.php
+msgid "Last stop"
+msgstr ""
+
+#: src/Widgets/Free/Metro_Line.php
+msgid "Interchange: other lines, after commas"
+msgstr ""
+
+#: src/Widgets/Free/Metro_Line.php
+msgid "Branch: its stops, one per line"
+msgstr ""
+
+#: src/Widgets/Free/Metro_Line.php
+msgid "Color of the branch"
+msgstr ""
+
+#: src/Widgets/Free/Metro_Line.php
+msgid "From the top down"
+msgstr ""
+
+#: src/Widgets/Free/Metro_Line.php
+msgid "From left to right (up to 8 stops; down on a narrow screen)"
+msgstr ""
+
+#: src/Widgets/Free/Metro_Line.php
+msgid "Color of the line"
+msgstr ""
+
+#: src/Widgets/Free/Metro_Line.php
+msgid "Interchange:"
+msgstr ""
+
+#: src/Widgets/Free/Leaflet.php
+msgid "Folded leaflet"
+msgstr ""
+
+#: src/Widgets/Free/Leaflet.php
+msgid "Title on the cover"
+msgstr ""
+
+#: src/Widgets/Free/Leaflet.php
+msgid "Our offer"
+msgstr ""
+
+#: src/Widgets/Free/Leaflet.php
+msgid "Text on the cover"
+msgstr ""
+
+#: src/Widgets/Free/Leaflet.php
+msgid "Picture on the cover"
+msgstr ""
+
+#: src/Widgets/Free/Leaflet.php
+msgid "Panels"
+msgstr ""
+
+#: src/Widgets/Free/Leaflet.php
+msgid "Color of the cover"
+msgstr ""
+
+#: src/Widgets/Free/Leaflet.php
+msgid "Light paper"
+msgstr ""
+
+#: src/Widgets/Free/Leaflet.php
+msgid "Button on the cover"
+msgstr ""
+
+#: src/Widgets/Free/Leaflet.php
+msgid "Unfold"
+msgstr ""
+
+#: src/Widgets/Free/Leaflet.php
+msgid "Button that folds it back"
+msgstr ""
+
+#: src/Widgets/Free/Leaflet.php
+msgid "Fold"
+msgstr ""
+
+#: src/Widgets/Free/Text_Wrap.php
+msgid "Text around a shape"
+msgstr ""
+
+#: src/Widgets/Free/Text_Wrap.php
+msgid "The text follows"
+msgstr ""
+
+#: src/Widgets/Free/Text_Wrap.php
+msgid "The edge of a cut-out picture (PNG or WebP with a transparent background)"
+msgstr ""
+
+#: src/Widgets/Free/Text_Wrap.php
+msgid "A circle"
+msgstr ""
+
+#: src/Widgets/Free/Text_Wrap.php
+msgid "An oval"
+msgstr ""
+
+#: src/Widgets/Free/Text_Wrap.php
+msgid "A slanted cut"
+msgstr ""
+
+#: src/Widgets/Free/Text_Wrap.php
+msgid "A diamond"
+msgstr ""
+
+#: src/Widgets/Free/Text_Wrap.php
+msgid "Place of the picture"
+msgstr ""
+
+#: src/Widgets/Free/Text_Wrap.php
+msgid "Width of the picture"
+msgstr ""
+
+#: src/Widgets/Free/Text_Wrap.php
+msgid "Space between the picture and the text"
+msgstr ""
+
+#: src/Widgets/Free/Text_Wrap.php
+msgid "Write a longer text here, so that it can flow along the edge of the picture."
+msgstr ""
+
+#: src/Widgets/Free/Envelope.php
+msgid "Envelope"
+msgstr ""
+
+#: src/Widgets/Free/Envelope.php
+msgid "Text on the envelope"
+msgstr ""
+
+#: src/Widgets/Free/Envelope.php
+msgid "For you"
+msgstr ""
+
+#: src/Widgets/Free/Envelope.php
+msgid "Cards inside"
+msgstr ""
+
+#: src/Widgets/Free/Envelope.php
+msgid "You are invited"
+msgstr ""
+
+#: src/Widgets/Free/Envelope.php
+msgid "Write here what is in the envelope: an invitation, a coupon or a thank-you note."
+msgstr ""
+
+#: src/Widgets/Free/Envelope.php
+msgid "Paper of the envelope"
+msgstr ""
+
+#: src/Widgets/Free/Envelope.php
+msgid "Brown paper"
+msgstr ""
+
+#: src/Widgets/Free/Envelope.php
+msgid "Cream"
+msgstr ""
+
+#: src/Widgets/Free/Envelope.php
+msgid "Sign on the seal"
+msgstr ""
+
+#: src/Widgets/Free/Envelope.php
+msgid "No seal"
+msgstr ""
+
+#: src/Widgets/Free/Envelope.php
+msgid "Button that opens it"
+msgstr ""
+
+#: src/Widgets/Free/Envelope.php
+msgid "Open the envelope"
+msgstr ""
+
+#: src/Widgets/Free/Envelope.php
+msgid "Button that closes it"
+msgstr ""
+
+#: src/Widgets/Free/Envelope.php
+msgid "Close the envelope"
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgid "Free board"
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgid "Stairs"
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgid "Newspaper"
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgid "Cork board"
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgid "Shape of the board"
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgid "Full width of the board (px)"
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgid "At this width the elements have their own size. On a narrower or wider screen the whole board, with its texts, gets smaller or larger like a picture. For a phone you can set a smaller number and arrange the elements again. If the theme changes text sizes on phones, give the texts their own font size."
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgid "Place on the board"
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgid "From the left (%)"
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgid "From the top (%)"
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgid "Width (% of the board)"
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgid "Rotation (degrees)"
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgid "Drag to change the width"
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgid "Free board (drag elements anywhere)"
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgid "Stairs (each element lower and further)"
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgid "Newspaper (text in columns)"
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgid "Cork board (pinned notes)"
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgid "Drag the elements on the page to any place, also over each other. The one further down the list lies on top. Elements can have different places on a tablet and a phone."
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgid "Every element starts lower and further to the right than the one before. The number of columns decides how wide the steps are."
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgid "Headings and pictures at the beginning take the whole width. The texts after them flow from column to column."
+msgstr ""
+
+#: src/Builder/Editor_Screen.php
+msgid "Every element is a coloured note with a pin and a picture gets a white frame. The colours can be changed in the elements."
+msgstr ""

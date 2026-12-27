@@ -1,0 +1,9 @@
+.hxb-pletters{container-type:inline-size;width:100%;text-align:center}
+.hxb-pletters--left{text-align:left}
+.hxb-pletters--right{text-align:right}
+.hxb-pletters .hxb-pletters__text{margin:0;font-size:calc(var(--hxb-pl)*1cqw);font-weight:900;line-height:1;letter-spacing:0;text-transform:none}
+.hxb-pletters__word{display:inline-block;white-space:nowrap}
+.hxb-pletters__letter{display:inline-block;padding:.03em .01em;background-size:cover;background-position:50% 50%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.hxb-pletters--outline .hxb-pletters__letter{-webkit-text-stroke:max(1px,.008em) rgba(15,23,42,.55)}
+@media (forced-colors:active){.hxb-pletters__letter{background:none!important;color:CanvasText;-webkit-text-fill-color:CanvasText}}
+@media print{.hxb-pletters__letter{print-color-adjust:exact;-webkit-print-color-adjust:exact}}

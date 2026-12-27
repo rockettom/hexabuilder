@@ -2,7 +2,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 're
 import { createPortal } from 'react-dom';
 import { cfg, t } from './config.js';
 import { useStore } from './store.js';
-import { compile, globalCss } from './css.js';
+import { boardSpot, compile, effective, globalCss } from './css.js';
 import { NodeView } from './preview.jsx';
 import * as T from './tree.js';
 
@@ -28,6 +28,9 @@ body{font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(
 .hxb-ed-ico--mv:hover:not(:disabled){background:#334155}
 .hxb-ed-ico--mv:disabled{opacity:.35;cursor:default}
 .hxb-ed-box.is-out .hxb-ed-ico{top:calc(-24px * var(--hxb-ed-k,1));border-radius:4px 4px 0 0}
+.hxb-ed-ico--size{top:auto;bottom:0;right:0;border-radius:4px 0 0 0;cursor:ew-resize;touch-action:none}
+.hxb-stage.is-dragging *{cursor:move}
+.hxb-stage.is-dragging{user-select:none;-webkit-user-select:none}
 .hxb-ed-emptyw{padding:18px;text-align:center;color:#64748b;font:14px system-ui,sans-serif;border:1px dashed #94a3b8;min-height:56px;box-sizing:border-box}
 .hxb-ed-ph{opacity:.45;font-style:italic}
 .hxb-ed-empty-state{padding:80px 24px;text-align:center;color:#64748b;font:15px system-ui,sans-serif}
@@ -66,6 +69,73 @@ function rectOf( el ) {
 	return u;
 }
 
+/** The free board an element stands on, on the current device: { board, node, index } or null. */
+function onBoard( tree, id, device ) {
+	const loc = id && T.locate( tree, id );
+	const board = loc && loc.parentId ? T.getNode( tree, loc.parentId ) : null;
+	return board && board.type === 'container' && effective( board, device ).display === 'board' ? { board, node: board.children[ loc.index ], index: loc.index } : null;
+}
+
+/** Element with the styles of a node: the wrapper of a widget preview has no box of its own. */
+const boxOf = ( stage, id ) => stage.querySelector( '.hxb-' + id );
+const tenth = ( n ) => Math.round( n * 10 ) / 10;
+
+/**
+ * Dragging on a free board: moves the element that stands on the board (with everything inside it) or, by its
+ * handle, changes its width. The page follows at once; the layout is changed when the pointer is released.
+ */
+function startDrag( e, stage, id, resize ) {
+	const { tree, device, setProps, select } = useStore.getState();
+	const at = onBoard( tree, id, device );
+	const el = at && boxOf( stage, id );
+	const area = at && boxOf( stage, at.board.id );
+	if ( ! el || ! area || e.button ) return;
+	const spot = boardSpot( effective( at.node, device ), at.index );
+	const boardWidth = effective( at.board, device ).board_width ?? 1200;
+	const { width, height } = area.getBoundingClientRect();
+	const from = { x: e.clientX, y: e.clientY };
+	const view = stage.ownerDocument.defaultView;
+	const limit = ( key, n ) => Math.max( cfg.schema[ key ][ 1 ], Math.min( cfg.schema[ key ][ 2 ], tenth( n ) ) );
+	let next = null;
+	const move = ( ev ) => {
+		const dx = ev.clientX - from.x;
+		const dy = ev.clientY - from.y;
+		if ( ! next && Math.hypot( dx, dy ) < 4 ) return;
+		if ( ! next ) {
+			stage.classList.add( 'is-dragging' );
+			stage.setPointerCapture( e.pointerId );
+		}
+		if ( resize ) {
+			next = { pos_w: limit( 'pos_w', spot.pos_w + ( dx / width ) * 100 ) };
+			el.style.setProperty( 'width', ( next.pos_w * boardWidth ) / 100 + 'px', 'important' );
+		} else {
+			next = { pos_x: limit( 'pos_x', spot.pos_x + ( dx / width ) * 100 ), pos_y: limit( 'pos_y', spot.pos_y + ( dy / height ) * 100 ) };
+			el.style.setProperty( 'left', next.pos_x + '%', 'important' );
+			el.style.setProperty( 'top', next.pos_y + '%', 'important' );
+		}
+	};
+	const end = ( ev ) => {
+		[ 'pointermove', 'pointerup', 'pointercancel' ].forEach( ( n ) => view.removeEventListener( n, n === 'pointermove' ? move : end ) );
+		if ( ! next ) return;
+		stage.classList.remove( 'is-dragging' );
+		// The click that follows a drag must not select what is under the pointer.
+		const swallow = ( c ) => { c.stopPropagation(); c.preventDefault(); };
+		view.addEventListener( 'click', swallow, { capture: true, once: true } );
+		setTimeout( () => view.removeEventListener( 'click', swallow, true ), 0 );
+		if ( ev.type === 'pointerup' ) {
+			setProps( id, next );
+			select( id );
+		}
+		[ 'left', 'top', 'width' ].forEach( ( p ) => el.style.removeProperty( p ) );
+	};
+	view.addEventListener( 'pointermove', move );
+	view.addEventListener( 'pointerup', end );
+	view.addEventListener( 'pointercancel', end );
+}
+
+const ICON_RESIZE = (
+	<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M3 12h18" /></svg>
+);
 const ICON_PROPS = (
 	<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0" /><circle cx="16" cy="6" r="2" /><circle cx="8" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></svg>
 );
@@ -103,6 +173,7 @@ function Overlay( { stageRef } ) {
 				sel: i === 0,
 				parentId: loc.parentId,
 				container: node && node.type === 'container',
+				board: !! onBoard( tree, id, device ),
 				left: Math.round( r.left - sr.left ),
 				top: Math.round( r.top - sr.top ),
 				width: Math.round( r.right - r.left ),
@@ -161,6 +232,9 @@ function Overlay( { stageRef } ) {
 						>
 							{ ICON_BOX }
 						</button>
+					) }
+					{ b.sel && b.board && (
+						<button type="button" tabIndex={ -1 } className="hxb-ed-ico hxb-ed-ico--size" title={ t( 'board_resize' ) } aria-label={ t( 'board_resize' ) } onClick={ stop } onPointerDown={ ( e ) => { e.stopPropagation(); e.preventDefault(); startDrag( e.nativeEvent, stageRef.current, b.id, true ); } }>{ ICON_RESIZE }</button>
 					) }
 					{ b.sel && b.many && (
 						<>
@@ -223,8 +297,19 @@ function Stage() {
 	const stageRef = useRef( null );
 	const css = useMemo( () => globalCss( cfg.tokens, cfg.containerWidth ) + '\n' + compile( tree, cfg.breakpoints, { editor: true } ), [ tree, tokensRev ] );
 	const extCss = useExtCss( tree );
+	const down = ( e ) => {
+		if ( picking || e.target.closest( '.hxb-ed-ov' ) ) return;
+		const { tree: now, device } = useStore.getState();
+		// The innermost element under the pointer that stands on a free board.
+		for ( let el = e.target.closest( '[data-hxb-id]' ); el; el = el.parentElement && el.parentElement.closest( '[data-hxb-id]' ) ) {
+			if ( onBoard( now, el.dataset.hxbId, device ) ) {
+				startDrag( e.nativeEvent, stageRef.current, el.dataset.hxbId, false );
+				return;
+			}
+		}
+	};
 	return (
-		<div className={ picking ? 'hxb-stage is-picking' : 'hxb-stage' } ref={ stageRef } onClick={ () => select( null ) } onMouseLeave={ () => hover( null ) }>
+		<div className={ picking ? 'hxb-stage is-picking' : 'hxb-stage' } ref={ stageRef } onClick={ () => select( null ) } onMouseLeave={ () => hover( null ) } onPointerDown={ down } onDragStart={ ( e ) => e.preventDefault() }>
 			<style>{ css }</style>
 			{ extCss && <style>{ extCss }</style> }
 			{ tree.length === 0 ? <div className="hxb-ed-empty-state">{ t( 'empty_tree' ) }</div> : tree.map( ( n ) => <NodeView key={ n.id } node={ n } /> ) }

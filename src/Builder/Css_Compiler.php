@@ -17,7 +17,7 @@ final class Css_Compiler {
 	 */
 	private const SCHEMA = array(
 		'tag'           => array( 'enum', array( 'div', 'section', 'header', 'footer', 'nav', 'aside', 'main', 'article' ) ),
-		'display'       => array( 'enum', array( 'flex', 'grid', 'honeycomb', 'cards' ) ),
+		'display'       => array( 'enum', array( 'flex', 'grid', 'honeycomb', 'cards', 'board', 'stairs', 'newspaper', 'corkboard' ) ),
 		'direction'     => array( 'enum', array( 'row', 'column', 'row-reverse', 'column-reverse' ) ),
 		'wrap'          => array( 'bool' ),
 		'justify'       => array( 'enum', array( 'start', 'center', 'end', 'between', 'around', 'evenly' ) ),
@@ -25,6 +25,14 @@ final class Css_Compiler {
 		'gap'           => array( 'length' ),
 		'columns'       => array( 'int', 1, 12 ),
 		'max_width'     => array( 'maxw' ),
+		// Free board: its shape and the width at which its elements have their own size.
+		'board_ratio'   => array( 'enum', array( '21/9', '2/1', '16/9', '3/2', '4/3', '1/1', '3/4', '9/16' ) ),
+		'board_width'   => array( 'int', 320, 1920 ),
+		// Place of an element on a free board, in percent of the board.
+		'pos_x'         => array( 'num', -50, 150 ),
+		'pos_y'         => array( 'num', -50, 150 ),
+		'pos_w'         => array( 'num', 2, 200 ),
+		'pos_turn'      => array( 'num', -180, 180 ),
 		'padding'       => array( 'box' ),
 		// One side only; wins over the common value of the same device.
 		'padding_top'    => array( 'length' ),
@@ -77,7 +85,7 @@ final class Css_Compiler {
 		'margin', 'margin_top', 'margin_right', 'margin_bottom', 'margin_left',
 		'padding', 'padding_top', 'padding_right', 'padding_bottom', 'padding_left', 'width', 'max_width', 'min_height', 'self_align',
 		'text_align', 'font_size', 'font_weight', 'text_color', 'bg_color',
-		'border_width', 'border_style', 'border_color', 'radius', 'shadow', 'opacity',
+		'border_width', 'border_style', 'border_color', 'radius', 'shadow', 'opacity', 'pos_x', 'pos_y', 'pos_w', 'pos_turn',
 		'hide_desktop', 'hide_tablet', 'hide_mobile', 'css_class', 'html_id',
 	);
 
@@ -91,8 +99,12 @@ final class Css_Compiler {
 		array( 'bg_image', 'bg_size', 'bg_position', 'bg_repeat', 'bg_grad_from', 'bg_grad_to', 'bg_grad_angle', 'overlay_color', 'overlay_opacity' ),
 	);
 
-	/** Layouts of a container that also place its children (see layout()); both are built on the CSS grid. */
-	private const LAYOUTS = array( 'honeycomb', 'cards' );
+	/** Layouts of a container that also place its children (see layout()). */
+	private const LAYOUTS = array( 'honeycomb', 'cards', 'board', 'stairs', 'newspaper', 'corkboard' );
+
+	/** Rotation of the notes on a cork board in degrees and their colours. */
+	private const PIN_TURNS   = array( -2.5, 1.8, -1.2, 2.4, -1.7, 1.1 );
+	private const NOTE_COLORS = array( '#fef08a', '#fbcfe8', '#bae6fd', '#d9f99d' );
 
 	private const BG_POSITION = array(
 		'center' => 'center',
@@ -253,12 +265,19 @@ final class Css_Compiler {
 		if ( 'int' === $type ) {
 			if ( is_int( $value ) ) {
 				$int = $value;
-			} elseif ( is_string( $value ) && 1 === preg_match( '/^\d{1,3}$/', $value ) ) {
+			} elseif ( is_string( $value ) && 1 === preg_match( '/^\d{1,4}$/', $value ) ) {
 				$int = (int) $value;
 			} else {
 				return null;
 			}
 			return ( $int >= $spec[1] && $int <= $spec[2] ) ? $int : null;
+		}
+		if ( 'num' === $type ) {
+			if ( ! is_numeric( $value ) || (float) $value < $spec[1] || (float) $value > $spec[2] ) {
+				return null;
+			}
+			$num = round( (float) $value, 1 );
+			return $num === floor( $num ) ? (int) $num : $num;
 		}
 
 		$str = trim( (string) $value );
@@ -508,7 +527,7 @@ final class Css_Compiler {
 	}
 
 	/**
-	 * Rules of the layouts that place the children one by one: honeycomb and cards with even rows.
+	 * Rules of the layouts that place the children one by one.
 	 * The children are named by their IDs, so layers added inside the container by extensions do not count.
 	 *
 	 * @param array<string,mixed> $node   Container.
@@ -523,7 +542,120 @@ final class Css_Compiler {
 		}
 		$sel  = '.hxb-c.hxb-' . $node['id'];
 		$cols = (int) ( $p['columns'] ?? 3 );
-		return 'honeycomb' === $mode ? self::honeycomb( $sel, $kids, $cols, self::val( (string) ( $p['gap'] ?? '0px' ) ) ) : self::cards( $sel, $kids, $cols, $device );
+		$gap  = self::val( (string) ( $p['gap'] ?? ( 'honeycomb' === $mode ? '0px' : '24px' ) ) );
+		$gap  = '0' === $gap ? '0px' : $gap; // calc() needs a unit.
+		return match ( $mode ) {
+			'honeycomb' => self::honeycomb( $sel, $kids, $cols, $gap ),
+			'cards'     => self::cards( $sel, $kids, $cols, $device ),
+			'board'     => self::board( $sel, $kids, (string) ( $p['board_ratio'] ?? '16/9' ), (int) ( $p['board_width'] ?? 1200 ), $device ),
+			'stairs'    => self::stairs( $sel, $kids, $cols, $gap ),
+			'newspaper' => self::newspaper( $sel, $kids, $cols, $gap ),
+			default     => self::corkboard( $sel, $kids, $cols, $gap ),
+		};
+	}
+
+	/**
+	 * Free board: every child stands at its own place, given in percent of the board. The children are laid out
+	 * for a board of the given width and scaled with it, texts included, so the whole board behaves like a picture.
+	 * The scale is the width of the board divided by that width: tan(atan2()) turns two lengths into a number and
+	 * the registered property --hxb-cw (core.css) makes both of them pixels, which Firefox needs.
+	 *
+	 * @param array<int,array<string,mixed>> $kids Shown children.
+	 */
+	private static function board( string $sel, array $kids, string $ratio, int $width, string $device ): string {
+		$css  = $sel . '{display:block;position:relative;container-type:inline-size;width:100%;height:auto;min-height:0;aspect-ratio:' . $ratio . ';padding:0;overflow:hidden}';
+		$css .= self::pick( $sel, array_column( $kids, 'id' ) ) . '{--hxb-cw:100cqw;--hxb-k:calc(tan(atan2(var(--hxb-cw),' . $width . 'px)));position:absolute;box-sizing:border-box;max-width:none;margin:0;scale:var(--hxb-k);translate:calc(50%*(var(--hxb-k) - 1)) calc(50%*(var(--hxb-k) - 1))}';
+		foreach ( $kids as $i => $kid ) {
+			$p    = self::effective( $kid, $device );
+			$turn = $p['pos_turn'] ?? 0;
+			// Elements without a place yet stand one under another, each a little to the right.
+			$css .= $sel . ' .hxb-' . $kid['id'] . '{left:' . ( $p['pos_x'] ?? 4 + $i % 4 * 8 ) . '%;top:' . ( $p['pos_y'] ?? 4 + $i % 8 * 11 ) . '%;width:' . round( (float) ( $p['pos_w'] ?? 30 ) * $width / 100 ) . 'px' . ( $turn ? ';rotate:' . $turn . 'deg' : '' ) . '}';
+		}
+		return $css;
+	}
+
+	/**
+	 * Stairs: every child starts lower and further to the right than the one before. With enough columns for all
+	 * of them the steps stand side by side and each one starts at half the height of the previous one.
+	 *
+	 * @param array<int,array<string,mixed>> $kids Shown children.
+	 */
+	private static function stairs( string $sel, array $kids, int $cols, string $gap ): string {
+		$count = count( $kids );
+		$width = 1 === $cols ? '85%' : '(100% - ' . ( $cols - 1 ) . '*' . $gap . ')/' . $cols;
+		$last  = max( $count, $cols, 2 ) - 1;
+		$rows  = $cols > 1 && $count <= $cols ? 2 : 1;
+		$css   = $sel . '{grid-template-columns:minmax(0,1fr);justify-items:start;align-items:start}' . self::pick( $sel, array_column( $kids, 'id' ) ) . '{grid-column:1;box-sizing:border-box;width:calc(' . $width . ');max-width:none;margin-right:0}';
+		foreach ( $kids as $i => $kid ) {
+			$css .= $sel . ' .hxb-' . $kid['id'] . '{grid-row:' . ( $i + 1 ) . '/span ' . $rows . ';margin-left:calc((100% - ' . ( 1 === $cols ? $width : '(' . $width . ')' ) . ')*' . $i . '/' . $last . ')}';
+		}
+		return $css;
+	}
+
+	/**
+	 * Newspaper: headings and pictures at the beginning span the whole width, everything after them flows
+	 * through the columns.
+	 *
+	 * @param array<int,array<string,mixed>> $kids Shown children.
+	 */
+	private static function newspaper( string $sel, array $kids, int $cols, string $gap ): string {
+		$lead  = array();
+		$text  = array();
+		$whole = array();
+		foreach ( $kids as $kid ) {
+			$widget = (string) ( $kid['widget'] ?? '' );
+			if ( ! $text && ! $whole && in_array( $widget, array( 'hxb/heading', 'hxb/image' ), true ) ) {
+				$lead[] = $kid['id'];
+			} elseif ( 'hxb/text' === $widget ) {
+				$text[] = $kid['id'];
+			} else {
+				$whole[] = $kid['id'];
+			}
+		}
+		$css = $sel . '{display:block;column-count:' . $cols . ';column-gap:' . $gap . ';column-rule:1px solid color-mix(in srgb,currentColor 25%,transparent)}' . self::pick( $sel, array_column( $kids, 'id' ) ) . '{margin-bottom:' . $gap . '}';
+		if ( $lead ) {
+			$css .= self::pick( $sel, $lead ) . '{column-span:all}' . self::pick( $sel, $lead ) . ':is(.hxb-image) :is(img,svg){width:100%;max-width:none}';
+		}
+		if ( $text ) {
+			$css .= ':where(.hxb-' . implode( ',.hxb-', $text ) . '){text-align:justify;hyphens:auto}';
+		}
+		return $css . ( $whole ? self::pick( $sel, $whole ) . '{break-inside:avoid}' : '' );
+	}
+
+	/**
+	 * Cork board: every child is a note, or a photo with a white frame, pinned a little askew.
+	 *
+	 * @param array<int,array<string,mixed>> $kids Shown children.
+	 */
+	private static function corkboard( string $sel, array $kids, int $cols, string $gap ): string {
+		$ids    = array_column( $kids, 'id' );
+		$photos = array();
+		$notes  = array();
+		$css    = ':where(' . $sel . '){padding:40px 28px;background:#c89a67 radial-gradient(rgba(110,65,20,.28) 1px,transparent 1.6px) 0 0/9px 9px}';
+		$css   .= $sel . '{grid-template-columns:repeat(' . $cols . ',minmax(0,1fr));align-items:start;row-gap:calc(' . $gap . ' + 10px)}';
+		$css   .= self::pick( $sel, $ids ) . '{position:relative;box-sizing:border-box;width:auto;max-width:none;margin:0;justify-self:stretch}';
+		$css   .= self::pick( $sel, $ids ) . '::before{content:"";position:absolute;z-index:1;top:-9px;left:50%;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.85),transparent 45%),#dc2626;box-shadow:2px 6px 4px rgba(0,0,0,.35)}';
+		foreach ( $kids as $i => $kid ) {
+			$one  = $sel . ' .hxb-' . $kid['id'];
+			$css .= $one . '{rotate:' . self::PIN_TURNS[ $i % 6 ] . 'deg}';
+			if ( $i % 3 ) {
+				$css .= $one . '::before{background-color:' . ( 1 === $i % 3 ? '#2563eb' : '#15803d' ) . '}';
+			}
+			$widget = (string) ( $kid['widget'] ?? '' );
+			if ( 'hxb/image' === $widget ) {
+				$photos[] = $kid['id'];
+			} elseif ( in_array( $widget, array( '', 'hxb/heading', 'hxb/text' ), true ) ) {
+				$css    .= ':where(.hxb-' . $kid['id'] . '){background-color:' . self::NOTE_COLORS[ count( $notes ) % 4 ] . '}';
+				$notes[] = $kid['id'];
+			}
+		}
+		if ( $notes ) {
+			$css .= ':where(.hxb-' . implode( ',.hxb-', $notes ) . '){padding:30px 20px 22px;color:#1f2937;box-shadow:0 6px 14px rgba(0,0,0,.28)}';
+		}
+		if ( $photos ) {
+			$css .= ':where(.hxb-' . implode( ',.hxb-', $photos ) . '){padding:10px 10px 32px;background-color:#fff;box-shadow:0 6px 14px rgba(0,0,0,.28)}' . self::pick( $sel, $photos ) . ' :is(img,svg){width:100%}';
+		}
+		return $css;
 	}
 
 	/**
@@ -534,7 +666,6 @@ final class Css_Compiler {
 	 * @param array<int,array<string,mixed>> $kids Shown children.
 	 */
 	private static function honeycomb( string $sel, array $kids, int $cols, string $gap ): string {
-		$gap    = '0' === $gap ? '0px' : $gap; // calc() needs a unit.
 		$ids    = array_column( $kids, 'id' );
 		$images = array_column( array_filter( $kids, static fn( array $n ): bool => 'hxb/image' === ( $n['widget'] ?? '' ) ), 'id' );
 		$starts = array();

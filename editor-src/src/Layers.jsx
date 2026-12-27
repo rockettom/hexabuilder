@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { cfg, t, cx, widgetById, isOff } from './config.js';
 import { Ico, WidgetIcon, containerIcon } from './icons.jsx';
 import { useStore } from './store.js';
+import { LAYOUTS } from './css.js';
 import * as T from './tree.js';
 
 let dragId = null;
@@ -37,7 +38,7 @@ function kindOf( node ) {
 	// "Section", "Header", "Footer"...; a plain block is named after its layout.
 	if ( p.tag && p.tag !== 'div' && cfg.i18n[ 'o_' + p.tag ] ) return t( 'o_' + p.tag );
 	if ( p.display === 'grid' ) return t( 'o_grid' );
-	if ( p.display === 'honeycomb' || p.display === 'cards' ) return t( 'preset_' + p.display );
+	if ( LAYOUTS.includes( p.display ) ) return t( 'preset_' + p.display );
 	return String( p.direction || '' ).startsWith( 'row' ) ? t( 'kind_row' ) : t( 'container' );
 }
 

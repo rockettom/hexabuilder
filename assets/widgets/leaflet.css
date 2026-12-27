@@ -1,0 +1,50 @@
+.hxb-leaflet{container-type:inline-size;width:100%;--hxb-lc:var(--hxb-color-primary,#2563eb);--hxb-lt:#fff}
+.hxb-leaflet--secondary{--hxb-lc:var(--hxb-color-secondary,#1e293b)}
+.hxb-leaflet--light{--hxb-lc:#f5efe2;--hxb-lt:#1f2937}
+.hxb-leaflet__sheet{display:grid;grid-template-columns:minmax(0,1fr);perspective:2200px}
+.hxb-leaflet--2 .hxb-leaflet__sheet{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hxb-leaflet--3 .hxb-leaflet__sheet{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hxb-leaflet__panel,.hxb-leaflet__cover{box-sizing:border-box;min-width:0;box-shadow:0 8px 24px rgba(15,23,42,.16)}
+.hxb-leaflet__panel{grid-row:2;padding:28px 24px;background:#fff;color:#1f2937;overflow-wrap:break-word}
+.hxb-leaflet__panel--left,.hxb-leaflet--2 .hxb-leaflet__panel--mid{border-right:1px solid #e2e8f0}
+.hxb-leaflet__panel--right{border-left:1px solid #e2e8f0}
+.hxb-leaflet .hxb-leaflet__title{margin:0 0 .5em;font-size:1.3em;font-weight:700;line-height:1.25;color:inherit}
+.hxb-leaflet__panel>:last-child{margin-bottom:0}
+.hxb-leaflet__cover{grid-row:1;grid-column:1/-1;display:flex;flex-direction:column;background:var(--hxb-lc);color:var(--hxb-lt);text-align:center}
+.hxb-leaflet .hxb-leaflet__img{display:block;width:100%;height:auto;flex:1 1 180px;min-height:0;object-fit:cover}
+.hxb-leaflet__front{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:32px 22px}
+.hxb-leaflet .hxb-leaflet__name,.hxb-leaflet .hxb-leaflet__text{margin:0;color:inherit;max-width:100%;overflow-wrap:break-word}
+.hxb-leaflet__name{font-size:1.7em;font-weight:800;line-height:1.2}
+.hxb-leaflet .hxb-leaflet__open,.hxb-leaflet .hxb-leaflet__close{display:none;margin:0;padding:.6em 1.3em;border:2px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:inherit;font-weight:600;line-height:1.3;cursor:pointer}
+.hxb-leaflet.is-js .hxb-leaflet__open{display:inline-block}
+.hxb-leaflet.is-js .hxb-leaflet__close{display:block;margin:20px auto 0}
+.hxb-leaflet.is-js.is-closed .hxb-leaflet__close{visibility:hidden}
+.hxb-leaflet__open:focus-visible,.hxb-leaflet__close:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+@container (min-width:641px){
+.hxb-leaflet.is-js .hxb-leaflet__panel{grid-row:1;grid-column:1}
+.hxb-leaflet--3.is-js .hxb-leaflet__panel--mid,.hxb-leaflet--2.is-js .hxb-leaflet__panel--right{grid-column:2}
+.hxb-leaflet--3.is-js .hxb-leaflet__panel--right{grid-column:3}
+.hxb-leaflet.is-js .hxb-leaflet__panel--left{position:relative;z-index:1;transform-origin:100% 50%;transform-style:preserve-3d}
+.hxb-leaflet.is-js .hxb-leaflet__panel--left::after{content:"";position:absolute;inset:0;background:#e9edf3;transform:translateZ(-1px)}
+.hxb-leaflet.is-js .hxb-leaflet__panel--right{position:relative;z-index:2;transform-origin:0 50%;backface-visibility:hidden}
+.hxb-leaflet.is-js .hxb-leaflet__cover{grid-row:1;grid-column:1;position:relative;z-index:3;cursor:pointer;transform-origin:100% 50%;backface-visibility:hidden;transform:rotateY(180deg)}
+.hxb-leaflet--3.is-js .hxb-leaflet__cover{grid-column:2}
+.hxb-leaflet.is-js.is-closed .hxb-leaflet__cover{transform:none}
+.hxb-leaflet.is-js.is-closed .hxb-leaflet__panel--left{transform:rotateY(179deg)}
+.hxb-leaflet.is-js.is-closed .hxb-leaflet__panel--right{transform:rotateY(-180deg)}
+.hxb-leaflet.is-ready .hxb-leaflet__cover,.hxb-leaflet.is-ready .hxb-leaflet__panel--right{transition:transform .8s ease-in-out}
+.hxb-leaflet.is-ready .hxb-leaflet__panel--left{transition:transform .8s ease-in-out .45s}
+.hxb-leaflet.is-ready.is-closed .hxb-leaflet__cover,.hxb-leaflet.is-ready.is-closed .hxb-leaflet__panel--right{transition-delay:.45s}
+.hxb-leaflet.is-ready.is-closed .hxb-leaflet__panel--left{transition-delay:0s}
+}
+@container (max-width:640px){
+.hxb-leaflet .hxb-leaflet__sheet{grid-template-columns:minmax(0,1fr)}
+.hxb-leaflet .hxb-leaflet__panel{grid-row:auto;border:0;border-top:1px solid #e2e8f0;transform-origin:50% 0}
+.hxb-leaflet .hxb-leaflet__cover{min-height:260px}
+.hxb-leaflet.is-js.is-closed .hxb-leaflet__panel,.hxb-leaflet.is-js:not(.is-closed) .hxb-leaflet__cover{display:none}
+.hxb-leaflet.is-ready .hxb-leaflet__panel{animation:hxb-leaflet-down .5s ease-out backwards}
+.hxb-leaflet.is-ready .hxb-leaflet__panel:nth-child(2){animation-delay:.25s}
+.hxb-leaflet.is-ready .hxb-leaflet__panel:nth-child(3){animation-delay:.5s}
+}
+@keyframes hxb-leaflet-down{from{transform:rotateX(-90deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.hxb-leaflet .hxb-leaflet__panel,.hxb-leaflet .hxb-leaflet__cover{transition:none!important;animation:none!important}}

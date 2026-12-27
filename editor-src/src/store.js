@@ -267,16 +267,22 @@ export const useStore = create( ( set, get ) => ( {
 		get().commit( T.moveNode( s.tree, id, parentId, index ), null, t( 'h_moved' ) + ' · ' + nodeLabel( s.tree, id ) );
 	},
 	setProp( id, key, value ) {
+		get().setProps( id, { [ key ]: value } );
+	},
+	/** Set several properties of a node on the current device in one step. */
+	setProps( id, values ) {
 		const s = get();
 		const device = s.device;
 		const next = T.updateNode( s.tree, id, ( n ) => {
 			const apply = ( obj ) => {
 				const o = { ...( obj || {} ) };
-				if ( value === undefined || value === null || value === '' ) delete o[ key ];
-				else o[ key ] = value;
+				Object.entries( values ).forEach( ( [ key, value ] ) => {
+					if ( value === undefined || value === null || value === '' ) delete o[ key ];
+					else o[ key ] = value;
+				} );
 				return o;
 			};
-			if ( device === 'desktop' || [ 'tag', 'hide_desktop', 'hide_tablet', 'hide_mobile', 'css_class', 'html_id' ].includes( key ) ) return { ...n, props: apply( n.props ) };
+			if ( device === 'desktop' || [ 'tag', 'hide_desktop', 'hide_tablet', 'hide_mobile', 'css_class', 'html_id' ].includes( Object.keys( values )[ 0 ] ) ) return { ...n, props: apply( n.props ) };
 			const responsive = { ...( n.responsive || {} ) };
 			const dev = apply( responsive[ device ] );
 			if ( Object.keys( dev ).length ) responsive[ device ] = dev;
@@ -286,7 +292,7 @@ export const useStore = create( ( set, get ) => ( {
 			else delete out.responsive;
 			return out;
 		} );
-		get().commit( next, 'prop:' + id + ':' + key + ':' + device, t( 'h_props' ) + ' · ' + nodeLabel( next, id ) );
+		get().commit( next, 'prop:' + id + ':' + Object.keys( values ).join() + ':' + device, t( 'h_props' ) + ' · ' + nodeLabel( next, id ) );
 	},
 	setName( id, name ) {
 		const s = get();

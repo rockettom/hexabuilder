@@ -2,6 +2,19 @@
 
 The latest releases are listed in readme.txt. Full history:
 
+## 1.17.0
+* New container layout: Free board. Drag the elements with the mouse to any place, also over each other, change their width with a handle and rotate them. The whole board, with its texts, scales like a picture; a tablet and a phone can have their own arrangement.
+* New container layout: Stairs. Every element starts lower and further to the right than the one before.
+* New container layout: Newspaper. The text flows through several columns under a shared heading and picture.
+* New container layout: Cork board. Elements become notes and photos pinned a little askew.
+* New widget: Folded leaflet: a cover and three panels that unfold after a click. Every panel can hold any elements.
+* New widget: Envelope: opens after a click and lets out a card with an invitation, a coupon or any elements.
+* New widget: Metro line: stops, interchanges and branches, from left to right or from the top down.
+* New widget: Exploded layers: the layers of a product move apart, each with its description.
+* New widget: Letters with photos: big lettering with a different photo in every letter.
+* New widget: Text around a shape: a text that flows along the edge of a cut-out picture, a circle, an oval, a diamond or a slanted cut.
+* New ready-made sections: Free board, Stairs, Newspaper and Cork board.
+
 ## 1.16.0
 * New widget: Brace: a curly brace or a square bracket with a caption that embraces several elements next to it. It takes their height or width by itself.
 * New widget: Winding path: stages along a winding road or line, with numbers or icons. On a phone the path moves to the left side.

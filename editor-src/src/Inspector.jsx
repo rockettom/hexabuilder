@@ -5,11 +5,11 @@ import { Section } from './Section.jsx';
 import { useStore } from './store.js';
 import { extSections } from './clip.js';
 import * as T from './tree.js';
-import { SIDES, boxSide, isGrid } from './css.js';
+import { SIDES, LAYOUTS, boardSpot, boxSide, effective as onDevice, isGrid } from './css.js';
 import { Field, TextInput, SelectInput, ValidatedInput, ColorInput, ImageControl, MediaUrlControl, GalleryControl, RepeaterControl, RichTextControl, MediaFileControl, IconControl, RangeControl, NodeControl, showIf } from './controls.jsx';
 
 const SECTIONS = [
-	[ 'section_layout', [ 'tag', 'display', 'direction', 'wrap', 'justify', 'align', 'gap', 'columns' ] ],
+	[ 'section_layout', [ 'tag', 'display', 'direction', 'wrap', 'justify', 'align', 'gap', 'columns', 'board_ratio', 'board_width' ] ],
 	[ 'section_size', [ 'max_width', 'padding', 'margin', 'min_height', 'grow', 'basis' ] ],
 	[ 'section_look', [ 'text_color' ] ],
 	[ 'section_bg', [ 'bg_color', 'bg_image', 'bg_size', 'bg_position', 'bg_repeat', 'bg_fixed', 'bg_grad_from', 'bg_grad_to', 'bg_grad_angle', 'overlay_color', 'overlay_opacity' ] ],
@@ -18,6 +18,15 @@ const SECTIONS = [
 	[ 'section_visibility', [ 'hide_desktop', 'hide_tablet', 'hide_mobile' ] ],
 	[ 'section_attrs', [ 'css_class', 'html_id' ] ],
 ];
+// Place of an element on a free board; shown only for the children of one.
+const BOARD_SECTION = [ 'section_board', [ 'pos_x', 'pos_y', 'pos_w', 'pos_turn' ] ];
+
+/** Number of a node among the children of a free board, or -1 when it does not stand on one on this device. */
+function boardIndex( tree, node, device ) {
+	const loc = T.locate( tree, node.id );
+	const parent = loc && loc.parentId ? T.getNode( tree, loc.parentId ) : null;
+	return parent && parent.type === 'container' && onDevice( parent, device ).display === 'board' ? loc.index : -1;
+}
 // Image options only matter once an image is chosen.
 const NEEDS_IMAGE = [ 'bg_size', 'bg_position', 'bg_repeat', 'bg_fixed' ];
 // Advanced sections for widgets (a widget has no flex/grid layout of its own).
@@ -55,7 +64,8 @@ function PropControl( { node, name, device } ) {
 	const value = o[ name ];
 	const overridden = value !== undefined;
 	const effective = { ...inh, ...o };
-	const placeholder = inh[ name ] !== undefined ? String( inh[ name ] ) : '';
+	const spot = useStore( ( s ) => ( name.startsWith( 'pos_' ) ? boardIndex( s.tree, node, device ) : -1 ) );
+	const placeholder = inh[ name ] !== undefined ? String( inh[ name ] ) : spot > -1 ? String( boardSpot( {}, spot )[ name ] ) : name === 'board_width' ? '1200' : '';
 	const inheritedLabel = ( text ) => ( placeholder ? t( 'inherited' ) + ': ' + text : '—' );
 	const commit = ( v ) => setProp( node.id, name, v );
 	const type = spec[ 0 ];
@@ -83,6 +93,8 @@ function PropControl( { node, name, device } ) {
 		);
 	} else if ( type === 'int' ) {
 		control = <ValidatedInput spec={ spec } value={ value } onCommit={ commit } placeholder={ placeholder } />;
+	} else if ( type === 'num' ) {
+		control = <ValidatedInput spec={ spec } value={ value } onCommit={ commit } placeholder={ placeholder } listId="" />;
 	} else if ( type === 'imgurl' ) {
 		control = <MediaUrlControl value={ value } placeholder={ placeholder } onChange={ ( v ) => commit( v || undefined ) } />;
 	} else if ( type === 'color' ) {
@@ -95,12 +107,14 @@ function PropControl( { node, name, device } ) {
 
 	// Context-dependent visibility.
 	if ( ( name === 'direction' || name === 'wrap' ) && isGrid( effective.display ) ) return null;
-	if ( name === 'columns' && ! isGrid( effective.display ) ) return null;
+	const board = effective.display === 'board';
+	if ( name === 'columns' && ( ! isGrid( effective.display ) || board ) ) return null;
+	if ( name.startsWith( 'board_' ) !== board && ( name.startsWith( 'board_' ) || name === 'gap' ) ) return null;
 	if ( ( name === 'justify' || name === 'align' ) && isGrid( effective.display ) && effective.display !== 'grid' ) return null;
 	if ( NEEDS_IMAGE.includes( name ) && ! effective.bg_image ) return null;
 
 	return (
-		<Field label={ label } overridden={ overridden } onReset={ reset } hint={ name === 'display' && isGrid( effective.display ) && effective.display !== 'grid' ? t( 'layout_' + effective.display ) : undefined }>
+		<Field label={ label } overridden={ overridden } onReset={ reset } hint={ name === 'display' && LAYOUTS.includes( effective.display ) ? t( 'layout_' + effective.display ) : name === 'board_width' ? t( 'board_width_hint' ) : undefined }>
 			{ control }
 			{ SPACING.includes( name ) && <SidesControl node={ node } name={ name } device={ device } /> }
 		</Field>
@@ -149,14 +163,15 @@ function SidesControl( { node, name, device } ) {
 
 function ContainerInspector( { node } ) {
 	const device = useStore( ( s ) => s.device );
+	const onBoard = useStore( ( s ) => boardIndex( s.tree, node, device ) > -1 );
 	return (
 		<>
 			{ device !== 'desktop' && <p className="hxb-device-note">{ t( 'editing_for' ) } <strong>{ t( device ) }</strong></p> }
-			{ SECTIONS.map( ( [ title, names ], i ) => {
+			{ ( onBoard ? [ BOARD_SECTION, ...SECTIONS ] : SECTIONS ).map( ( [ title, names ] ) => {
 				const shown = names.filter( ( n ) => ! ( DESKTOP_ONLY.includes( n ) && device !== 'desktop' ) );
 				if ( ! shown.length ) return null;
 				return (
-					<Section key={ title } id={ 'c-' + title } title={ t( title ) } used={ isUsed( node, device, shown ) } first={ i === 0 }>
+					<Section key={ title } id={ 'c-' + title } title={ t( title ) } used={ isUsed( node, device, shown ) } first={ title === 'section_layout' || title === 'section_board' }>
 						{ shown.map( ( n ) => <PropControl key={ node.id + device + n } node={ node } name={ n } device={ device } /> ) }
 					</Section>
 				);
@@ -273,15 +288,16 @@ function ExtSections( { node } ) {
 
 function AdvancedSections( { node } ) {
 	const device = useStore( ( s ) => s.device );
+	const onBoard = useStore( ( s ) => boardIndex( s.tree, node, device ) > -1 );
 	return (
 		<>
 			<h3 className="hxb-adv-title">{ t( 'advanced' ) }</h3>
 			{ device !== 'desktop' && <p className="hxb-device-note">{ t( 'editing_for' ) } <strong>{ t( device ) }</strong></p> }
-			{ WIDGET_SECTIONS.map( ( [ title, names ] ) => {
+			{ ( onBoard ? [ BOARD_SECTION, ...WIDGET_SECTIONS ] : WIDGET_SECTIONS ).map( ( [ title, names ] ) => {
 				const shown = names.filter( ( n ) => ! ( DESKTOP_ONLY.includes( n ) && device !== 'desktop' ) && ! skipFor( node, n ) );
 				if ( ! shown.length ) return null;
 				return (
-					<Section key={ title } id={ 'w-' + title } title={ t( title ) } used={ isUsed( node, device, shown ) }>
+					<Section key={ title } id={ 'w-' + title } first={ title === 'section_board' } title={ t( title ) } used={ isUsed( node, device, shown ) }>
 						{ shown.map( ( n ) => <PropControl key={ node.id + device + n } node={ node } name={ n } device={ device } /> ) }
 					</Section>
 				);

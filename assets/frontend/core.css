@@ -1,4 +1,6 @@
 /* HexaBuilder - core stylesheet (tiny; per-page CSS lives in uploads/hxb/css) */
+/* Width of a free board; registered, so that it is always in px (see Css_Compiler::board()). */
+@property --hxb-cw{syntax:"<length>";inherits:false;initial-value:1200px}
 .hxb-c{box-sizing:border-box;min-width:0}
 .hxb-c>*{min-width:0}
 .hxb-w{box-sizing:border-box}

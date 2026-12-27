@@ -240,7 +240,7 @@ check( 'dyn: filled at runtime', str_contains( $live, 'LIVE:7</div>' ) && ! str_
 check( 'dyn: untouched without marker', Renderer::fill_dynamic( '<p>x</p>', $dyn ) === '<p>x</p>' );
 
 // --- Tree helpers ----------------------------------------------------------------------
-check( 'used_widgets', Tree::used_widgets( $tree ) === array( 'hxb/heading', 'hxb/text', 'hxb/button', 'hxb/image' ), implode( ',', Tree::used_widgets( $tree ) ) );
+check( 'used_widgets', Tree::used_widgets( $tree ) === array( 'hxb/heading', 'hxb/text', 'hxb/button', 'hxb/image', 'hxb/connector' ), implode( ',', Tree::used_widgets( $tree ) ) );
 check( 'find', ( Tree::find( $tree, 'hero_h' )['widget'] ?? '' ) === 'hxb/heading' );
 
 // --- Theme_Bridge (pure helpers) -------------------------------------------------------
