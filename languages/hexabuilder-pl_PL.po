@@ -2521,3 +2521,183 @@ msgstr "Wszystko, co teraz dodasz, trafi do tej pozycji. Jej tytuł i kolejnoś�
 #: src/Builder/Editor_Screen.php
 msgid "Elements cannot be added here: the nesting would be too deep."
 msgstr "Nie można tu dodać elementów: zagnieżdżenie byłoby za głębokie."
+
+#: src/Widgets/Free/Dimensions.php
+msgid "Dimensions on a photo"
+msgstr "Wymiary na zdjęciu"
+
+#: src/Widgets/Free/Dimensions.php
+msgid "Dimensions"
+msgstr "Wymiary"
+
+#: src/Widgets/Free/Dimensions.php
+msgid "Text (e.g. 120 cm)"
+msgstr "Tekst (np. 120 cm)"
+
+#: src/Widgets/Free/Dimensions.php
+msgid "Start: from the left"
+msgstr "Początek: od lewej"
+
+#: src/Widgets/Free/Dimensions.php
+msgid "Start: from the top"
+msgstr "Początek: od góry"
+
+#: src/Widgets/Free/Dimensions.php
+msgid "End: from the left"
+msgstr "Koniec: od lewej"
+
+#: src/Widgets/Free/Dimensions.php
+msgid "End: from the top"
+msgstr "Koniec: od góry"
+
+#: src/Widgets/Free/Dimensions.php
+msgid "Ends of the lines"
+msgstr "Końce linii"
+
+#: src/Widgets/Free/Dimensions.php
+msgid "Arrows"
+msgstr "Strzałki"
+
+#: src/Widgets/Free/Dimensions.php
+msgid "Short bars"
+msgstr "Krótkie kreski"
+
+#: src/Widgets/Free/Dimensions.php
+msgid "Dark (for bright photos)"
+msgstr "Ciemny (na jasne zdjęcia)"
+
+#: src/Widgets/Free/Dimensions.php
+msgid "Light (for dark photos)"
+msgstr "Jasny (na ciemne zdjęcia)"
+
+#: src/Widgets/Free/Connector.php
+msgid "Connector"
+msgstr "Łącznik"
+
+#: src/Widgets/Free/Connector.php
+msgid "From element"
+msgstr "Od elementu"
+
+#: src/Widgets/Free/Connector.php
+msgid "To element"
+msgstr "Do elementu"
+
+#: src/Widgets/Free/Connector.php
+msgid "Curve"
+msgstr "Krzywa"
+
+#: src/Widgets/Free/Connector.php
+msgid "Straight line"
+msgstr "Prosta linia"
+
+#: src/Widgets/Free/Connector.php
+msgid "Right angles"
+msgstr "Pod kątem prostym"
+
+#: src/Widgets/Free/Connector.php
+msgid "Arrowheads"
+msgstr "Groty strzałki"
+
+#: src/Widgets/Free/Connector.php
+msgid "At both ends"
+msgstr "Na obu końcach"
+
+#: src/Widgets/Free/Connector.php
+msgid "Caption on the line (optional)"
+msgstr "Podpis na linii (opcjonalnie)"
+
+#: src/Widgets/Free/Connector.php
+msgid "Connector: choose the two elements it joins in the properties."
+msgstr "Łącznik: wybierz we właściwościach dwa elementy, które ma połączyć."
+
+#: src/Widgets/Free/Stamp.php
+msgid "Stamp"
+msgstr "Pieczątka"
+
+#: src/Widgets/Free/Stamp.php
+msgid "Text at the top (along the arc)"
+msgstr "Tekst u góry (po łuku)"
+
+#: src/Widgets/Free/Stamp.php
+msgid "Quality checked"
+msgstr "Sprawdzona jakość"
+
+#: src/Widgets/Free/Stamp.php
+msgid "Text at the bottom (along the arc)"
+msgstr "Tekst na dole (po łuku)"
+
+#: src/Widgets/Free/Stamp.php
+msgid "Made by hand"
+msgstr "Zrobione ręcznie"
+
+#: src/Widgets/Free/Stamp.php
+msgid "Texts of up to about 20 characters look best."
+msgstr "Najlepiej wyglądają teksty do około 20 znaków."
+
+#: src/Widgets/Free/Stamp.php
+msgid "Icon in the middle"
+msgstr "Ikona w środku"
+
+#: src/Widgets/Free/Stamp.php
+msgid "Text in the middle"
+msgstr "Tekst w środku"
+
+#: src/Widgets/Free/Stamp.php
+msgid "Red ink"
+msgstr "Czerwony tusz"
+
+#: src/Widgets/Free/Stamp.php
+msgid "Blue ink"
+msgstr "Niebieski tusz"
+
+#: src/Widgets/Free/Stamp.php
+msgid "Green ink"
+msgstr "Zielony tusz"
+
+#: src/Widgets/Free/Stamp.php
+msgid "Rotation"
+msgstr "Obrót"
+
+#: src/Widgets/Free/Stamp.php
+msgid "Worn ink"
+msgstr "Przetarty tusz"
+
+#: src/Builder/Editor_Screen.php
+msgid "Honeycomb"
+msgstr "Plaster miodu"
+
+#: src/Builder/Editor_Screen.php
+msgid "Even cards"
+msgstr "Równe karty"
+
+#: src/Builder/Editor_Screen.php
+msgid "Honeycomb (hexagons)"
+msgstr "Plaster miodu (sześciokąty)"
+
+#: src/Builder/Editor_Screen.php
+msgid "Even cards (titles and buttons line up)"
+msgstr "Równe karty (tytuły i przyciski w jednej linii)"
+
+#: src/Builder/Editor_Screen.php
+msgid "Every element inside becomes a hexagon. What does not fit in it is cut off, so keep the texts short or choose fewer columns."
+msgstr "Każdy element w środku staje się sześciokątem. To, co się w nim nie zmieści, zostanie przycięte, więc pisz krótko albo wybierz mniej kolumn."
+
+#: src/Builder/Editor_Screen.php
+msgid "Every container inside is a card. The first elements of all cards share one row, the second ones the next row and so on."
+msgstr "Każdy kontener w środku to karta. Pierwsze elementy wszystkich kart stoją w jednym rzędzie, drugie w następnym i tak dalej."
+
+#: src/Builder/Editor_Screen.php
+msgid "Choose an element"
+msgstr "Wybierz element"
+
+#: src/Builder/Editor_Screen.php
+msgid "The chosen element is no longer on the page."
+msgstr "Wybranego elementu nie ma już na stronie."
+
+#: src/Builder/Editor_Screen.php
+msgid "Point to it on the page"
+msgstr "Wskaż na stronie"
+
+#: src/Builder/Editor_Screen.php
+msgid "Click an element on the page (Esc cancels)"
+msgstr "Kliknij element na stronie (Esc anuluje)"

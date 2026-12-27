@@ -58,7 +58,9 @@ function cleanFields( fields, raw ) {
 			out[ key ] = Object.prototype.hasOwnProperty.call( field.options || {}, v ) ? v : field.default;
 		} else if ( field.type === 'url' ) {
 			out[ key ] = v === '' || SAFE_URL.test( v.trim() ) ? v.trim() : '';
-		} else if ( field.type === 'slot' ) {
+		} else if ( field.type === 'range' ) {
+			out[ key ] = Number.isFinite( parseFloat( v ) ) ? String( Math.max( field.min, Math.min( field.max, parseFloat( v ) ) ) ) : field.default;
+		} else if ( field.type === 'slot' || field.type === 'node' ) {
 			out[ key ] = ID_RE.test( v ) ? v : '';
 		} else if ( field.type === 'image' ) {
 			out[ key ] = /^\d{1,10}$/.test( v ) ? v : '';

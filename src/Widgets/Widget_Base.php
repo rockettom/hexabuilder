@@ -10,6 +10,8 @@ defined( 'ABSPATH' ) || exit;
  * Field spec: [ 'type' => text|textarea|richtext|url|select|checkbox|image (attachment id),
  *               |repeater (list of items; needs 'item_fields' and optional 'max_items'),
  *               |code (raw HTML code; the widget itself decides in guard() who may save it),
+ *               |range (number picked with a slider; needs min, max, step and optional unit),
+ *               |node (another element of the page, stored as its node ID; copies of both keep the link),
  *               |slot (only in 'item_fields': the item can hold other elements, see child_slots()),
  *               'label' => string, 'default' => mixed, 'options' => [..],
  *               'translatable' => bool ]
@@ -50,9 +52,10 @@ abstract class Widget_Base {
 	/**
 	 * Widget-specific front-end assets, relative to assets/widgets/.
 	 *
+	 * "editor_js" => true also runs the script in the canvas of the editor.
 	 * "uses" names other widgets whose assets this one shares (IDs).
 	 *
-	 * @return array{css?:string,js?:string,uses?:string[]}
+	 * @return array{css?:string,js?:string,uses?:string[],editor_js?:bool}
 	 */
 	public function assets(): array {
 		return array();
@@ -137,6 +140,12 @@ abstract class Widget_Base {
 				case 'code':
 					$clean[ $key ] = wp_check_invalid_utf8( $value );
 					break;
+				case 'range':
+					$number        = is_numeric( $value ) ? (float) $value : (float) ( $field['default'] ?? 0 );
+					$number        = max( (float) ( $field['min'] ?? 0 ), min( (float) ( $field['max'] ?? 100 ), $number ) );
+					$clean[ $key ] = (string) round( $number, 2 );
+					break;
+				case 'node':
 				case 'slot':
 					$clean[ $key ] = 1 === preg_match( '/^[a-z0-9_]{1,24}$/', $value ) ? $value : '';
 					break;

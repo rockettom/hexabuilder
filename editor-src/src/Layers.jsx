@@ -37,10 +37,11 @@ function kindOf( node ) {
 	// "Section", "Header", "Footer"...; a plain block is named after its layout.
 	if ( p.tag && p.tag !== 'div' && cfg.i18n[ 'o_' + p.tag ] ) return t( 'o_' + p.tag );
 	if ( p.display === 'grid' ) return t( 'o_grid' );
+	if ( p.display === 'honeycomb' || p.display === 'cards' ) return t( 'preset_' + p.display );
 	return String( p.direction || '' ).startsWith( 'row' ) ? t( 'kind_row' ) : t( 'container' );
 }
 
-function labelOf( node ) {
+export function labelOf( node ) {
 	if ( node.name ) return node.name;
 	const w = widgetById[ node.widget ];
 	const kind = node.type === 'container' ? kindOf( node ) : w ? w.title : t( 'widget_off' ) + ' · ' + node.widget;

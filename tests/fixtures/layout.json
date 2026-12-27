@@ -153,6 +153,170 @@
     }
    },
    "children": []
+  },
+  {
+   "id": "honey1",
+   "type": "container",
+   "props": {
+    "display": "honeycomb",
+    "columns": 3,
+    "gap": "token:gap-s"
+   },
+   "responsive": {
+    "mobile": {
+     "columns": 2,
+     "gap": "0"
+    }
+   },
+   "children": [
+    {
+     "id": "hx1",
+     "type": "widget",
+     "widget": "hxb/heading",
+     "data": {
+      "text": "1"
+     }
+    },
+    {
+     "id": "hx2",
+     "type": "widget",
+     "widget": "hxb/image",
+     "data": {
+      "image": "5"
+     }
+    },
+    {
+     "id": "hx3",
+     "type": "container",
+     "props": {
+      "padding": "10%"
+     },
+     "children": []
+    },
+    {
+     "id": "hx4",
+     "type": "widget",
+     "widget": "hxb/heading",
+     "data": {
+      "text": "4"
+     },
+     "props": {
+      "hide_mobile": true
+     }
+    },
+    {
+     "id": "hx5",
+     "type": "widget",
+     "widget": "hxb/heading",
+     "data": {
+      "text": "5"
+     }
+    },
+    {
+     "id": "hx6",
+     "type": "widget",
+     "widget": "hxb/heading",
+     "data": {
+      "text": "6"
+     }
+    }
+   ]
+  },
+  {
+   "id": "cards1",
+   "type": "container",
+   "props": {
+    "display": "cards",
+    "gap": "20px"
+   },
+   "responsive": {
+    "tablet": {
+     "columns": 2
+    },
+    "mobile": {
+     "columns": 1
+    }
+   },
+   "children": [
+    {
+     "id": "kc1",
+     "type": "container",
+     "props": {
+      "display": "flex",
+      "direction": "column",
+      "align": "start"
+     },
+     "children": [
+      {
+       "id": "kc1_0",
+       "type": "widget",
+       "widget": "hxb/heading",
+       "data": {
+        "text": "x"
+       }
+      },
+      {
+       "id": "kc1_b",
+       "type": "widget",
+       "widget": "hxb/button",
+       "data": {
+        "text": "b"
+       }
+      }
+     ]
+    },
+    {
+     "id": "kc2",
+     "type": "container",
+     "props": {
+      "display": "flex",
+      "direction": "column"
+     },
+     "children": [
+      {
+       "id": "kc2_0",
+       "type": "widget",
+       "widget": "hxb/heading",
+       "data": {
+        "text": "x"
+       }
+      },
+      {
+       "id": "kc2_1",
+       "type": "widget",
+       "widget": "hxb/heading",
+       "data": {
+        "text": "x"
+       }
+      },
+      {
+       "id": "kc2_2",
+       "type": "widget",
+       "widget": "hxb/heading",
+       "data": {
+        "text": "x"
+       }
+      },
+      {
+       "id": "kc2_b",
+       "type": "widget",
+       "widget": "hxb/button",
+       "data": {
+        "text": "b"
+       }
+      }
+     ]
+    },
+    {
+     "id": "kc3",
+     "type": "container",
+     "props": {
+      "display": "flex",
+      "direction": "row"
+     },
+     "children": []
+    }
+   ]
   }
  ]
 }

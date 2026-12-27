@@ -127,15 +127,26 @@ export function moveNode( nodes, id, parentId, index ) {
 	return insertAt( without, parentId, idx, node );
 }
 
-export function cloneWithNewIds( node ) {
+export function cloneWithNewIds( node, widgets = {} ) {
 	const copy = JSON.parse( JSON.stringify( node ) );
+	const ids = {};
 	const walk = ( n ) => {
-		n.id = uid();
+		const old = n.id;
+		n.id = ids[ old ] = uid();
 		// An anchor ID must stay unique on the page: copies (duplicate / paste) do not take it over.
 		if ( n.props && n.props.html_id !== undefined ) delete n.props.html_id;
 		( n.children || [] ).forEach( walk );
 	};
 	walk( copy );
+	// Links between copied elements (fields of the type "node") lead to the copies.
+	const relink = ( n ) => {
+		const fields = ( widgets[ n.widget ] || {} ).fields || {};
+		Object.keys( fields ).forEach( ( k ) => {
+			if ( fields[ k ].type === 'node' && ids[ n.data[ k ] ] ) n.data[ k ] = ids[ n.data[ k ] ];
+		} );
+		( n.children || [] ).forEach( relink );
+	};
+	relink( copy );
 	return copy;
 }
 

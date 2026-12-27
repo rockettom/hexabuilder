@@ -17,7 +17,7 @@ final class Css_Compiler {
 	 */
 	private const SCHEMA = array(
 		'tag'           => array( 'enum', array( 'div', 'section', 'header', 'footer', 'nav', 'aside', 'main', 'article' ) ),
-		'display'       => array( 'enum', array( 'flex', 'grid' ) ),
+		'display'       => array( 'enum', array( 'flex', 'grid', 'honeycomb', 'cards' ) ),
 		'direction'     => array( 'enum', array( 'row', 'column', 'row-reverse', 'column-reverse' ) ),
 		'wrap'          => array( 'bool' ),
 		'justify'       => array( 'enum', array( 'start', 'center', 'end', 'between', 'around', 'evenly' ) ),
@@ -89,6 +89,9 @@ final class Css_Compiler {
 		array( 'grow', 'basis' ),
 		array( 'bg_image', 'bg_size', 'bg_position', 'bg_repeat', 'bg_grad_from', 'bg_grad_to', 'bg_grad_angle', 'overlay_color', 'overlay_opacity' ),
 	);
+
+	/** Layouts of a container that also place its children (see layout()); both are built on the CSS grid. */
+	private const LAYOUTS = array( 'honeycomb', 'cards' );
 
 	private const BG_POSITION = array(
 		'center' => 'center',
@@ -314,7 +317,7 @@ final class Css_Compiler {
 		$d = array();
 
 		if ( isset( $p['display'] ) ) {
-			$d[] = 'display:' . $p['display'];
+			$d[] = 'display:' . ( in_array( $p['display'], self::LAYOUTS, true ) ? 'grid' : $p['display'] );
 		}
 		if ( isset( $p['direction'] ) ) {
 			$d[] = 'flex-direction:' . $p['direction'];
@@ -436,6 +439,136 @@ final class Css_Compiler {
 	}
 
 	/**
+	 * Props of a node as they apply on a device (tablet and mobile inherit from the wider ones).
+	 *
+	 * @param array<string,mixed> $node   Node.
+	 * @param string              $device desktop, tablet or mobile.
+	 * @return array<string,mixed>
+	 */
+	private static function effective( array $node, string $device ): array {
+		$p = (array) ( $node['props'] ?? array() );
+		if ( 'desktop' !== $device ) {
+			$p = array_merge( $p, (array) ( $node['responsive']['tablet'] ?? array() ) );
+		}
+		return 'mobile' === $device ? array_merge( $p, (array) ( $node['responsive']['mobile'] ?? array() ) ) : $p;
+	}
+
+	/**
+	 * Children of a container that take a place in it on a device (a connector only draws a line).
+	 *
+	 * @param array<string,mixed> $node   Node.
+	 * @param string              $device Device.
+	 * @return array<int,array<string,mixed>>
+	 */
+	private static function shown( array $node, string $device ): array {
+		return array_values(
+			array_filter(
+				(array) ( $node['children'] ?? array() ),
+				static fn( $n ): bool => is_array( $n ) && 1 === preg_match( '/^[a-z0-9_]{1,24}$/', (string) ( $n['id'] ?? '' ) ) && 'hxb/connector' !== ( $n['widget'] ?? '' ) && empty( $n['props'][ 'hide_' . $device ] )
+			)
+		);
+	}
+
+	/** Selector of the listed elements inside a container. */
+	private static function pick( string $sel, array $ids ): string {
+		return $sel . ' :is(.hxb-' . implode( ',.hxb-', $ids ) . ')';
+	}
+
+	/**
+	 * Rules of the layouts that place the children one by one: honeycomb and cards with even rows.
+	 * The children are named by their IDs, so layers added inside the container by extensions do not count.
+	 *
+	 * @param array<string,mixed> $node   Container.
+	 * @param string              $device Device.
+	 */
+	private static function layout( array $node, string $device ): string {
+		$p    = self::effective( $node, $device );
+		$mode = $p['display'] ?? '';
+		$kids = in_array( $mode, self::LAYOUTS, true ) ? self::shown( $node, $device ) : array();
+		if ( ! $kids ) {
+			return '';
+		}
+		$sel  = '.hxb-c.hxb-' . $node['id'];
+		$cols = (int) ( $p['columns'] ?? 3 );
+		return 'honeycomb' === $mode ? self::honeycomb( $sel, $kids, $cols, self::val( (string) ( $p['gap'] ?? '0px' ) ) ) : self::cards( $sel, $kids, $cols, $device );
+	}
+
+	/**
+	 * Honeycomb: every child is a hexagon with a point at the top. A hexagon takes two grid columns and every
+	 * second row has one hexagon less and starts one column later, so the rows fit into each other.
+	 * 1.1547 = height to width (2 / sqrt 3), 28.87% of the width = a quarter of the height, .866 = sqrt 3 / 2.
+	 *
+	 * @param array<int,array<string,mixed>> $kids Shown children.
+	 */
+	private static function honeycomb( string $sel, array $kids, int $cols, string $gap ): string {
+		$gap    = '0' === $gap ? '0px' : $gap; // calc() needs a unit.
+		$ids    = array_column( $kids, 'id' );
+		$images = array_column( array_filter( $kids, static fn( array $n ): bool => 'hxb/image' === ( $n['widget'] ?? '' ) ), 'id' );
+		$starts = array();
+		$count  = count( $ids );
+		$long   = true;
+		for ( $i = 0; $i < $count; ) {
+			$size  = $long ? $cols : max( 1, $cols - 1 );
+			$start = $long || 1 === $cols ? 1 : 2;
+			// An incomplete last row moves towards the middle, by whole hexagons so that it still fits the row above.
+			$free                                  = max( 0, $size - ( $count - $i ) );
+			$starts[ $start + $free - $free % 2 ][] = $ids[ $i ];
+			$i   += $size;
+			$long = ! $long;
+		}
+		$css  = ':where(.hxb-' . implode( ',.hxb-', $ids ) . '){display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12%}';
+		$css .= $sel . '{grid-template-columns:repeat(' . 2 * $cols . ',minmax(0,1fr));gap:calc(' . $gap . '*.866) ' . $gap . '}';
+		$css .= $sel . '::after{content:"";grid-column:1/span 2;padding-top:28.87%;margin-top:calc(' . $gap . '*-.866)}';
+		$css .= self::pick( $sel, $ids ) . '{grid-column:auto/span 2;align-self:start;justify-self:stretch;width:auto;max-width:none;min-height:0;aspect-ratio:1/1.1547;margin:0 0 -28.87%;overflow:hidden;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}';
+		foreach ( $starts as $start => $list ) {
+			$css .= self::pick( $sel, $list ) . '{grid-column:' . $start . '/span 2}';
+		}
+		if ( $images ) {
+			$css .= self::pick( $sel, $images ) . '{padding:0}' . self::pick( $sel, $images ) . ' :is(a,img,svg){display:block;width:100%;height:100%;max-width:none;object-fit:cover}';
+		}
+		return $css;
+	}
+
+	/**
+	 * Cards with even rows: the first elements of neighbouring cards share one row of the grid, the second
+	 * elements the next one and so on, whatever the length of their texts.
+	 *
+	 * @param array<int,array<string,mixed>> $kids Shown children.
+	 */
+	private static function cards( string $sel, array $kids, int $cols, string $device ): string {
+		if ( 1 === $cols ) {
+			return ''; // One card under another: there is nothing to line up.
+		}
+		$cards = array();
+		$last  = array();
+		$extra = '';
+		$rows  = 1;
+		foreach ( $kids as $kid ) {
+			$p = self::effective( $kid, $device );
+			// Only containers whose elements stand one under another have rows to line up.
+			if ( 'container' !== ( $kid['type'] ?? '' ) || ! ( isset( $p['display'] ) ? 'flex' === $p['display'] && 'column' === ( $p['direction'] ?? '' ) : true ) ) {
+				continue;
+			}
+			$inside  = self::shown( $kid, $device );
+			$cards[] = $kid['id'];
+			$rows    = max( $rows, count( $inside ) );
+			$end     = end( $inside );
+			if ( count( $inside ) > 1 && 'hxb/button' === ( $end['widget'] ?? '' ) ) {
+				$last[] = $end['id'];
+			}
+			if ( isset( $p['align'] ) ) {
+				$extra .= $sel . ' .hxb-' . $kid['id'] . '{justify-items:' . $p['align'] . '}';
+			}
+		}
+		$css = $sel . '{grid-template-columns:repeat(' . $cols . ',minmax(0,1fr));align-items:stretch}' . self::pick( $sel, array_column( $kids, 'id' ) ) . '{grid-row:span ' . $rows . '}';
+		if ( $cards ) {
+			$css .= self::pick( $sel, $cards ) . '{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;align-items:start;align-content:start}' . $extra;
+		}
+		// A button that closes a card stands in the last row also when the card has fewer elements.
+		return $css . ( $last ? self::pick( $sel, $last ) . '{grid-row:-2/span 1}' : '' );
+	}
+
+	/**
 	 * Compile a sanitized tree into CSS.
 	 *
 	 * @param array<string,mixed> $tree        Sanitized tree.
@@ -446,6 +579,10 @@ final class Css_Compiler {
 		$tablet = array();
 		$mobile = array();
 
+		$layouts = array();
+		$tab     = (int) ( $breakpoints['tablet'] ?? 1024 );
+		$mob     = (int) ( $breakpoints['mobile'] ?? 768 );
+
 		$hide = array(
 			'desktop' => array(),
 			'tablet'  => array(),
@@ -454,7 +591,7 @@ final class Css_Compiler {
 
 		self::walk(
 			$tree['root'] ?? array(),
-			static function ( array $node ) use ( &$base, &$tablet, &$mobile, &$hide ): void {
+			static function ( array $node ) use ( &$base, &$tablet, &$mobile, &$hide, &$layouts, $tab, $mob ): void {
 				$type = (string) ( $node['type'] ?? '' );
 				if ( ! in_array( $type, array( 'container', 'widget' ), true ) || 1 !== preg_match( '/^[a-z0-9_]{1,24}$/', (string) ( $node['id'] ?? '' ) ) ) {
 					return;
@@ -477,6 +614,19 @@ final class Css_Compiler {
 				if ( '' !== $rdec ) {
 					$mobile[] = $sel . '{' . $rdec . '}';
 				}
+				if ( 'container' === $type ) {
+					$d = self::layout( $node, 'desktop' );
+					$t = self::layout( $node, 'tablet' );
+					$m = self::layout( $node, 'mobile' );
+					if ( $d === $t && $t === $m ) {
+						$layouts[] = $d;
+					} else {
+						// Each device has its own range, so nothing of a wider layout has to be undone.
+						$layouts[] = $d === $t ? self::media( 'min-width:' . ( $mob + 1 ) . 'px', $d ) : self::media( 'min-width:' . ( $tab + 1 ) . 'px', $d );
+						$layouts[] = $d === $t || $t === $m ? '' : self::media( 'min-width:' . ( $mob + 1 ) . 'px) and (max-width:' . $tab . 'px', $t );
+						$layouts[] = self::media( 'max-width:' . ( $t === $m ? $tab : $mob ) . 'px', $m );
+					}
+				}
 				foreach ( array( 'desktop', 'tablet', 'mobile' ) as $device ) {
 					if ( ! empty( $node['props'][ 'hide_' . $device ] ) ) {
 						$hide[ $device ][] = $sel;
@@ -492,8 +642,10 @@ final class Css_Compiler {
 		if ( $mobile ) {
 			$css .= "\n@media (max-width:" . (int) ( $breakpoints['mobile'] ?? 768 ) . 'px){' . implode( '', $mobile ) . '}';
 		}
-		$tab = (int) ( $breakpoints['tablet'] ?? 1024 );
-		$mob = (int) ( $breakpoints['mobile'] ?? 768 );
+		$layouts = array_filter( $layouts );
+		if ( $layouts ) {
+			$css .= "\n" . implode( "\n", $layouts );
+		}
 		$off = '{display:none!important}';
 		if ( $hide['desktop'] ) {
 			$css .= "\n@media (min-width:" . ( $tab + 1 ) . 'px){' . implode( $off, $hide['desktop'] ) . $off . '}';
@@ -505,6 +657,10 @@ final class Css_Compiler {
 			$css .= "\n@media (max-width:" . $mob . 'px){' . implode( $off, $hide['mobile'] ) . $off . '}';
 		}
 		return trim( $css );
+	}
+
+	private static function media( string $query, string $css ): string {
+		return '' === $css ? '' : '@media (' . $query . '){' . $css . '}';
 	}
 
 	/**

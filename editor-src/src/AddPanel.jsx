@@ -57,6 +57,34 @@ const cta = () =>
 		]
 	);
 
+const hexagon = ( icon, n ) => ( {
+	id: uid(),
+	type: 'container',
+	props: { display: 'flex', direction: 'column', align: 'center', justify: 'center', gap: '8px', padding: '12%', text_align: 'center', text_color: '#ffffff', bg_color: n % 2 ? 'token:color-primary' : 'token:color-secondary' },
+	children: [ wnode( 'hxb/icon', { icon, align: 'center', color: 'text' } ), wnode( 'hxb/heading', { text: t( 'item_n' ).replace( '%d', n ), tag: 'h3', align: 'center' } ) ].map( ( w, i ) => ( i ? { ...w, props: { font_size: '1rem' } } : w ) ),
+} );
+
+const honeycomb = () =>
+	section(
+		{ display: 'honeycomb', columns: 3, direction: undefined, gap: '12px', max_width: '760px' },
+		[ 'star', 'heart', 'check', 'phone', 'clock' ].map( ( icon, i ) => hexagon( icon, i + 1 ) ),
+		{ mobile: { columns: 2, gap: '8px' } }
+	);
+
+const card = ( n, text ) => ( {
+	id: uid(),
+	type: 'container',
+	props: { display: 'flex', direction: 'column', align: 'start', gap: 'token:gap-s', padding: '24px', radius: '12px', border_width: '1px', border_color: '#d1d5db' },
+	children: [ wnode( 'hxb/heading', { text: t( 'item_n' ).replace( '%d', n ), tag: 'h3' } ), wnode( 'hxb/text', { content: '<p>' + text + '</p>' } ), wnode( 'hxb/button', { text: t( 'sample_button' ) } ) ],
+} );
+
+const cards = () =>
+	section(
+		{ display: 'cards', columns: 3, direction: undefined },
+		[ card( 1, t( 'sample_cta_text' ) ), card( 2, t( 'sample_hero_text' ) ), card( 3, t( 'sample_cta_text' ) ) ],
+		{ mobile: { columns: 1 } }
+	);
+
 const PRESETS = [
 	{ key: 'preset_1', icon: 'square', build: () => section() },
 	{ key: 'preset_2', icon: 'columns-2', build: () => section( { direction: 'row', wrap: true }, [ col(), col() ] ) },
@@ -80,6 +108,8 @@ const PRESETS = [
 		build: () =>
 			section( { display: 'grid', columns: 3, direction: undefined }, [], { tablet: { columns: 2 }, mobile: { columns: 1 } } ),
 	},
+	{ key: 'preset_cards', icon: 'align-vertical-justify-start', build: cards },
+	{ key: 'preset_honeycomb', icon: 'hexagon', build: honeycomb },
 	{ key: 'preset_hero', icon: 'layout-template', build: hero },
 	{ key: 'preset_cta', icon: 'megaphone', build: cta },
 ];

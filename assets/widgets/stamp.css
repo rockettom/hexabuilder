@@ -1,0 +1,9 @@
+.hxb-stamp{line-height:0}
+.hxb-stamp--red{color:#b91c1c}
+.hxb-stamp--blue{color:#1e40af}
+.hxb-stamp--green{color:#166534}
+.hxb-stamp--primary{color:var(--hxb-color-primary,#2563eb)}
+.hxb-stamp__svg{display:inline-block;width:170px;max-width:100%;height:auto;overflow:visible;fill:none;stroke:currentColor}
+.hxb-stamp--s .hxb-stamp__svg{width:120px}
+.hxb-stamp--l .hxb-stamp__svg{width:240px}
+.hxb-stamp__ink{fill:currentColor;stroke:none;font-weight:800;letter-spacing:.04em}

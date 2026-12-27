@@ -137,6 +137,7 @@ final class Editor_Screen {
 
 		$widgets = array();
 		$css     = array();
+		$scripts = array();
 		foreach ( Registry::all() as $widget ) {
 			$widgets[] = array(
 				'locked'  => ! Feature_Gate::can_edit_pack( $widget->pack() ),
@@ -153,6 +154,9 @@ final class Editor_Screen {
 			$url    = ! empty( $assets['css'] ) && str_ends_with( (string) $assets['css'], '.css' ) ? $widget->asset_url( (string) $assets['css'] ) : '';
 			if ( '' !== $url ) {
 				$css[] = $url;
+			}
+			if ( ! empty( $assets['editor_js'] ) && ! empty( $assets['js'] ) ) {
+				$scripts[] = add_query_arg( 'ver', $widget->asset_version(), $widget->asset_url( (string) $assets['js'] ) );
 			}
 		}
 
@@ -194,6 +198,7 @@ final class Editor_Screen {
 				'inline' => $global_inline,
 				'widgets' => $css,
 			),
+			'canvasJs'       => array_filter( $scripts ), // Scripts of widgets that also draw in the canvas.
 			'exitUrl'        => (string) get_edit_post_link( $post->ID, 'raw' ),
 			'hasBackup'      => '' !== trim( (string) get_post_meta( $post->ID, Storage::META_BACKUP, true ) ) && $enabled,
 			'historyUrl'     => self::history_url( $post ),
@@ -328,6 +333,8 @@ final class Editor_Screen {
 			'preset_3'        => __( '3 columns', 'hexabuilder' ),
 			'preset_sidebar'  => __( 'Sidebar 70/30', 'hexabuilder' ),
 			'preset_grid'     => __( 'Grid 3x2', 'hexabuilder' ),
+			'preset_honeycomb' => __( 'Honeycomb', 'hexabuilder' ),
+			'preset_cards'    => __( 'Even cards', 'hexabuilder' ),
 			'preset_hero'     => __( 'Hero section', 'hexabuilder' ),
 			'preset_cta'      => __( 'Call to action', 'hexabuilder' ),
 			'sample_hero_title' => __( 'A clear headline for your page', 'hexabuilder' ),
@@ -425,6 +432,14 @@ final class Editor_Screen {
 			'o_article'       => __( 'Article', 'hexabuilder' ),
 			'o_flex'          => __( 'Flexible (row or column)', 'hexabuilder' ),
 			'o_grid'          => __( 'Grid', 'hexabuilder' ),
+			'o_honeycomb'     => __( 'Honeycomb (hexagons)', 'hexabuilder' ),
+			'o_cards'         => __( 'Even cards (titles and buttons line up)', 'hexabuilder' ),
+			'layout_honeycomb' => __( 'Every element inside becomes a hexagon. What does not fit in it is cut off, so keep the texts short or choose fewer columns.', 'hexabuilder' ),
+			'layout_cards'    => __( 'Every container inside is a card. The first elements of all cards share one row, the second ones the next row and so on.', 'hexabuilder' ),
+			'node_none'       => __( 'Choose an element', 'hexabuilder' ),
+			'node_gone'       => __( 'The chosen element is no longer on the page.', 'hexabuilder' ),
+			'node_pick'       => __( 'Point to it on the page', 'hexabuilder' ),
+			'node_picking'    => __( 'Click an element on the page (Esc cancels)', 'hexabuilder' ),
 			'o_row'           => __( 'Side by side', 'hexabuilder' ),
 			'o_column'        => __( 'One under another', 'hexabuilder' ),
 			'o_row-reverse'   => __( 'Side by side, reversed', 'hexabuilder' ),

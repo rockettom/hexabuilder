@@ -48,5 +48,8 @@ run "e2e stage 3"                     node e2e-stage3.mjs
 prep
 run "widgets 1.14"                    php widgets_1140_test.php
 run "e2e elements inside widgets"     node e2e-slots.mjs # uses the page made by the line above
+prep
+run "blocks 1.15"                     php widgets_1150_test.php
+run "e2e blocks 1.15"                 node e2e-blocks.mjs # uses the pages made by the line above
 echo "----"; echo "$((total - fails)) of $total groups passed"
 exit $((fails > 0))

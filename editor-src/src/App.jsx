@@ -252,6 +252,8 @@ export function App() {
 		} else if ( e.altKey && ! mod && ! typing && ( e.key === 'ArrowUp' || e.key === 'ArrowDown' ) && s.selectedId ) {
 			e.preventDefault();
 			s.moveBy( s.selectedId, e.key === 'ArrowUp' ? -1 : 1 );
+		} else if ( e.key === 'Escape' && s.picking ) {
+			s.pick( null );
 		} else if ( ! typing && e.key === 'Escape' ) {
 			s.select( null );
 		}
