@@ -17,6 +17,8 @@ const BG_POSITION = { center: 'center', top: 'center top', bottom: 'center botto
 
 const JUSTIFY = { start: 'flex-start', center: 'center', end: 'flex-end', between: 'space-between', around: 'space-around', evenly: 'space-evenly' };
 const FONT_WEIGHT = { normal: '400', medium: '500', semibold: '600', bold: '700' };
+// Depth of a torn paper edge in px, at every 2% of its length.
+const TEAR = [ 5, 8, 3, 6, 11, 7, 9, 4, 2, 6, 3, 8, 12, 9, 10, 5, 7, 2, 0, 4, 3, 7, 11, 8, 9, 6, 2, 5, 1, 4, 8, 6, 10, 12, 8, 9, 5, 7, 3, 1, 4, 2, 6, 9, 7, 11, 8, 4, 6, 3, 5 ];
 const SHADOW = { none: 'none', sm: '0 1px 3px rgba(0,0,0,.15)', md: '0 4px 12px rgba(0,0,0,.15)', lg: '0 12px 32px rgba(0,0,0,.2)' };
 const ALIGN = { start: 'flex-start', center: 'center', end: 'flex-end', stretch: 'stretch', baseline: 'baseline' };
 
@@ -127,6 +129,7 @@ export function declarations( p ) {
 	if ( p.radius !== undefined ) d.push( 'border-radius:' + box( p.radius ) );
 	if ( p.shadow !== undefined ) d.push( 'box-shadow:' + SHADOW[ p.shadow ] );
 	if ( p.opacity !== undefined ) d.push( 'opacity:' + parseInt( p.opacity, 10 ) / 100 );
+	if ( p.torn !== undefined ) d.push( 'clip-path:' + torn( p.torn ) );
 	if ( p.grow !== undefined || p.basis !== undefined ) {
 		const grow = p.grow !== undefined ? parseInt( p.grow, 10 ) : 0;
 		const basis = p.basis !== undefined ? val( p.basis ) : '0%';
@@ -140,6 +143,18 @@ function walk( nodes, cb ) {
 		cb( n );
 		if ( n.children && n.children.length ) walk( n.children, cb );
 	}
+}
+
+/** Outline of a container with torn paper edges, mirrors Css_Compiler::torn(). */
+function torn( edges ) {
+	if ( edges === 'none' ) return 'none';
+	const all = edges === 'all';
+	return 'polygon(' + [
+		...( all || edges !== 'bottom' ? TEAR.map( ( px, i ) => 2 * i + '% ' + px + 'px' ) : [ '0 0', '100% 0' ] ),
+		...( all ? TEAR.map( ( px, i ) => 'calc(100% - ' + px + 'px) ' + 2 * i + '%' ) : [] ),
+		...( all || edges !== 'top' ? TEAR.map( ( px, i ) => 100 - 2 * i + '% calc(100% - ' + px + 'px)' ) : [ '100% 100%', '0 100%' ] ),
+		...( all ? TEAR.map( ( px, i ) => px + 'px ' + ( 100 - 2 * i ) + '%' ) : [] ),
+	].join( ',' ) + ')';
 }
 
 const GROUPS = [ [ 'border_width', 'border_style', 'border_color' ], [ 'grow', 'basis' ], [ 'bg_image', 'bg_size', 'bg_position', 'bg_repeat', 'bg_grad_from', 'bg_grad_to', 'bg_grad_angle', 'overlay_color', 'overlay_opacity' ] ];

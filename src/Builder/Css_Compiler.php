@@ -64,6 +64,7 @@ final class Css_Compiler {
 		'radius'        => array( 'box' ),
 		'shadow'        => array( 'enum', array( 'none', 'sm', 'md', 'lg' ) ),
 		'opacity'       => array( 'int', 0, 100 ),
+		'torn'          => array( 'enum', array( 'none', 'top', 'bottom', 'both', 'all' ) ),
 		'hide_desktop'  => array( 'bool' ),
 		'hide_tablet'   => array( 'bool' ),
 		'hide_mobile'   => array( 'bool' ),
@@ -159,6 +160,9 @@ final class Css_Compiler {
 		'md'   => '0 4px 12px rgba(0,0,0,.15)',
 		'lg'   => '0 12px 32px rgba(0,0,0,.2)',
 	);
+
+	/** Depth of a torn paper edge in px, at every 2% of its length. */
+	private const TEAR = array( 5, 8, 3, 6, 11, 7, 9, 4, 2, 6, 3, 8, 12, 9, 10, 5, 7, 2, 0, 4, 3, 7, 11, 8, 9, 6, 2, 5, 1, 4, 8, 6, 10, 12, 8, 9, 5, 7, 3, 1, 4, 2, 6, 9, 7, 11, 8, 4, 6, 3, 5 );
 
 	private const TEXT_ALIGN = array(
 		'left'    => 'left',
@@ -429,6 +433,9 @@ final class Css_Compiler {
 		if ( isset( $p['opacity'] ) ) {
 			$d[] = 'opacity:' . ( (int) $p['opacity'] / 100 );
 		}
+		if ( isset( $p['torn'] ) ) {
+			$d[] = 'clip-path:' . self::torn( $p['torn'] );
+		}
 		if ( isset( $p['grow'] ) || isset( $p['basis'] ) ) {
 			$grow  = isset( $p['grow'] ) ? (int) $p['grow'] : 0;
 			$basis = isset( $p['basis'] ) ? self::val( $p['basis'] ) : '0%';
@@ -436,6 +443,32 @@ final class Css_Compiler {
 		}
 
 		return implode( ';', $d );
+	}
+
+	/** Outline of a container with torn paper edges: at the top, at the bottom, both or on all sides. */
+	private static function torn( string $edges ): string {
+		if ( 'none' === $edges ) {
+			return 'none';
+		}
+		$all    = 'all' === $edges;
+		$top    = $all || 'bottom' !== $edges;
+		$bottom = $all || 'top' !== $edges;
+		$points = array( array(), array(), array(), array() );
+		foreach ( self::TEAR as $i => $px ) {
+			$points[0][] = 2 * $i . '% ' . $px . 'px';
+			$points[1][] = 'calc(100% - ' . $px . 'px) ' . 2 * $i . '%';
+			$points[2][] = 100 - 2 * $i . '% calc(100% - ' . $px . 'px)';
+			$points[3][] = $px . 'px ' . ( 100 - 2 * $i ) . '%';
+		}
+		return 'polygon(' . implode(
+			',',
+			array_merge(
+				$top ? $points[0] : array( '0 0', '100% 0' ),
+				$all ? $points[1] : array(),
+				$bottom ? $points[2] : array( '100% 100%', '0 100%' ),
+				$all ? $points[3] : array()
+			)
+		) . ')';
 	}
 
 	/**

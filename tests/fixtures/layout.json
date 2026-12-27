@@ -317,6 +317,42 @@
      "children": []
     }
    ]
+  },
+  {
+   "id": "torn1",
+   "type": "container",
+   "props": {
+    "display": "flex",
+    "opacity": 90,
+    "torn": "both",
+    "grow": 1
+   },
+   "responsive": {
+    "tablet": {
+     "torn": "all"
+    },
+    "mobile": {
+     "torn": "none"
+    }
+   },
+   "children": [
+    {
+     "id": "torn2",
+     "type": "container",
+     "props": {
+      "torn": "top"
+     },
+     "children": []
+    },
+    {
+     "id": "torn3",
+     "type": "container",
+     "props": {
+      "torn": "bottom"
+     },
+     "children": []
+    }
+   ]
   }
  ]
 }

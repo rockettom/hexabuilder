@@ -17,7 +17,7 @@ run() { # name, command...
 	total=$((total + 1))
 	local out; out="$("$@" 2>&1)"; local rc=$?
 	if [ $rc -ne 0 ] || grep -qE '^(FAIL|FAILED)|Fatal error|Uncaught' <<<"$out"; then
-		fails=$((fails + 1)); echo "FAIL  $name"; grep -E '^(FAIL|FAILED)|Fatal error|Uncaught|Error' <<<"$out" | head -5 | sed 's/^/        /'
+		fails=$((fails + 1)); echo "FAIL  $name"; grep -E '^(FAIL|FAILED)|Fatal error|Uncaught|Error|waiting for |resolved to|\.mjs:[0-9]+' <<<"$out" | head -12 | sed 's/^/        /'
 	else
 		echo "ok    $name ($(grep -cE '^ok' <<<"$out") checks)"
 	fi
@@ -51,5 +51,8 @@ run "e2e elements inside widgets"     node e2e-slots.mjs # uses the page made by
 prep
 run "blocks 1.15"                     php widgets_1150_test.php
 run "e2e blocks 1.15"                 node e2e-blocks.mjs # uses the pages made by the line above
+prep
+run "blocks 1.16"                     php widgets_1160_test.php
+run "e2e blocks 1.16"                 node e2e-blocks2.mjs # uses the pages made by the line above
 echo "----"; echo "$((total - fails)) of $total groups passed"
 exit $((fails > 0))

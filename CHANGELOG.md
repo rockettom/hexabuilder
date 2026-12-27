@@ -2,6 +2,15 @@
 
 The latest releases are listed in readme.txt. Full history:
 
+## 1.16.0
+* New widget: Brace: a curly brace or a square bracket with a caption that embraces several elements next to it. It takes their height or width by itself.
+* New widget: Winding path: stages along a winding road or line, with numbers or icons. On a phone the path moves to the left side.
+* New widget: Photo in parts: one photo divided into strips or rectangles with gaps, like a picture made of several canvases.
+* New widget: Paper photo: a picture as an instant photo, a print or torn paper, with tape, rotation and a caption.
+* New widget: Trait scale: a marker between two poles, for example mild and sharp.
+* New: containers can have a torn paper edge at the top, at the bottom or on all sides, set per device.
+* New ready-made sections: Elements with a brace and Torn paper.
+
 ## 1.15.0
 * New layout: Honeycomb: everything you put in the container (texts, icons, pictures, other containers) becomes a hexagon and the rows fit into each other, with a different number of columns on each device.
 * New layout: Even cards: titles, texts and buttons of neighbouring cards always stand in the same rows, whatever the length of the texts.
