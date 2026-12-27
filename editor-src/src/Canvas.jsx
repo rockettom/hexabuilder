@@ -11,6 +11,8 @@ html,body{margin:0;padding:0}
 body{font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--hxb-color-text,#1f2937);background:var(--hxb-color-bg,#fff)}
 .hxb-stage{min-height:100vh}
 [data-hxb-id]{cursor:pointer}
+.hxb-stage.is-picking [data-hxb-id]{cursor:crosshair}
+.hxb-conn__svg path,.hxb-conn__label{pointer-events:auto;cursor:pointer}
 .hxb-c:empty{min-height:56px;outline:1px dashed #94a3b8;outline-offset:-1px}
 .hxb-stage{position:relative}
 .hxb-ed-ov{position:absolute;left:0;top:0;width:0;height:0;z-index:2147483000;pointer-events:none}
@@ -37,7 +39,7 @@ function buildSrcDoc() {
 	const themeLinks = ( tc.links || [] ).map( ( u ) => '<link rel="stylesheet" href="' + u.replace( /"/g, '&quot;' ) + '">' ).join( '' );
 	const themeInline = tc.inline ? '<style id="hxb-theme-inline">' + tc.inline.replace( /<\/style/gi, '' ) + '</style>' : '';
 	const links = [ cfg.css.core, ...( cfg.css.widgets || [] ) ].map( ( u ) => '<link rel="stylesheet" href="' + u.replace( /"/g, '&quot;' ) + '">' ).join( '' );
-	return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + themeLinks + themeInline + links + '<style id="hxb-base">' + BASE_CSS + '</style></head><body><div id="root"></div></body></html>';
+	return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + themeLinks + themeInline + links + '<style id="hxb-base">' + BASE_CSS + '</style>' + ( cfg.canvasJs || [] ).map( ( u ) => '<script defer src="' + u.replace( /"/g, '&quot;' ) + '"></script>' ).join( '' ) + '</head><body><div id="root"></div></body></html>';
 }
 
 export function deviceWidth( device ) {
@@ -217,11 +219,12 @@ function Stage() {
 	const select = useStore( ( s ) => s.select );
 	const hover = useStore( ( s ) => s.hover );
 	const tokensRev = useStore( ( s ) => s.tokensRev );
+	const picking = useStore( ( s ) => !! s.picking );
 	const stageRef = useRef( null );
 	const css = useMemo( () => globalCss( cfg.tokens, cfg.containerWidth ) + '\n' + compile( tree, cfg.breakpoints, { editor: true } ), [ tree, tokensRev ] );
 	const extCss = useExtCss( tree );
 	return (
-		<div className="hxb-stage" ref={ stageRef } onClick={ () => select( null ) } onMouseLeave={ () => hover( null ) }>
+		<div className={ picking ? 'hxb-stage is-picking' : 'hxb-stage' } ref={ stageRef } onClick={ () => select( null ) } onMouseLeave={ () => hover( null ) }>
 			<style>{ css }</style>
 			{ extCss && <style>{ extCss }</style> }
 			{ tree.length === 0 ? <div className="hxb-ed-empty-state">{ t( 'empty_tree' ) }</div> : tree.map( ( n ) => <NodeView key={ n.id } node={ n } /> ) }

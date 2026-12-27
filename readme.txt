@@ -4,7 +4,7 @@ Tags: page builder, layout, containers, flexbox, grid
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.14.0
+Stable tag: 1.15.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,7 +22,8 @@ HexaBuilder builds pages from nested flexbox / CSS Grid containers and widgets.
 * No external requests and no tracking in the free version
 
 * Visual editor: layers tree with drag & drop, properties panel, live preview, Desktop / Tablet / Mobile editing, undo / redo, copy & paste
-* Widgets (29): Heading, Text, Button (with an icon), Image, Image box, Image carousel, HTML, Spacer, Divider, Icon list, Numbers, Notice, Quote, Video, Gallery, Social icons, Shortcode, Star rating, Icon, Map, Breadcrumbs, Table of contents, Accordion / FAQ (with FAQ structured data) and Tabs with any elements inside, Testimonial, Icon box, Slider, Progress bars, Animated numbers (switch them on or off under HexaBuilder > Widgets)
+* Widgets (32): Heading, Text, Button (with an icon), Image, Image box, Image carousel, HTML, Spacer, Divider, Icon list, Numbers, Notice, Quote, Video, Gallery, Social icons, Shortcode, Star rating, Icon, Map, Breadcrumbs, Table of contents, Accordion / FAQ (with FAQ structured data) and Tabs with any elements inside, Testimonial, Icon box, Connector (arrows between elements), Dimensions on a photo, Stamp, Slider, Progress bars, Animated numbers (switch them on or off under HexaBuilder > Widgets)
+* Container layouts: rows and columns, grid, honeycomb of hexagons, and even cards whose titles and buttons always line up
 * Container backgrounds: image, gradient and colour overlay, set per device; ready-made Hero and Call to action sections
 * Advanced settings for every widget and container: margin, width, alignment, typography, border, corner radius, shadow, opacity, hide on desktop / tablet / mobile, extra CSS class and anchor ID - compiled to safe, whitelisted CSS
 * Copy and paste a style between elements, import and export layouts as JSON files
@@ -89,6 +90,14 @@ No other external services are used.
 3. The Widgets screen: search, groups and switches for every widget.
 
 == Changelog ==
+= 1.15.0 =
+* New layout: Honeycomb: everything you put in the container (texts, icons, pictures, other containers) becomes a hexagon and the rows fit into each other, with a different number of columns on each device.
+* New layout: Even cards: titles, texts and buttons of neighbouring cards always stand in the same rows, whatever the length of the texts.
+* New widget: Connector: an arrow or a line between any two elements of the page. It follows them when the layout changes, for example when columns go one under another on a phone.
+* New widget: Dimensions on a photo: lines with arrows and measurements on a picture, for example the width and height of a piece of furniture.
+* New widget: Stamp: a round stamp with texts along the arc, an icon or a text in the middle and an optional worn ink effect.
+* Developers: field types `range` (a number with a slider) and `node` (another element of the page), and `editor_js` in assets() for a script that also draws in the editor.
+
 = 1.14.0 =
 * New widget: Image box: a picture, a heading and a text in one element, with the picture above, on the left or on the right and an optional link.
 * New widget: Image carousel: several pictures side by side (a different number on desktop, tablet and phone), with arrows, dots, swiping, optional autoplay with a pause button and a lightbox.

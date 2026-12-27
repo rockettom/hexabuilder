@@ -72,9 +72,14 @@ const val = ( v ) => ( isToken( v ) ? 'var(--hxb-' + v.slice( 6 ) + ')' : v );
 export const SIDES = [ 'top', 'right', 'bottom', 'left' ];
 const box = ( v ) => v.split( /\s+/ ).map( val ).join( ' ' );
 
+/** Layouts of a container that also place its children (see layout()). */
+const LAYOUTS = [ 'honeycomb', 'cards' ];
+/** Whether a container is laid out on the CSS grid. */
+export const isGrid = ( display ) => display === 'grid' || LAYOUTS.includes( display );
+
 export function declarations( p ) {
 	const d = [];
-	if ( p.display !== undefined ) d.push( 'display:' + p.display );
+	if ( p.display !== undefined ) d.push( 'display:' + ( LAYOUTS.includes( p.display ) ? 'grid' : p.display ) );
 	if ( p.direction !== undefined ) d.push( 'flex-direction:' + p.direction );
 	if ( p.wrap !== undefined ) d.push( 'flex-wrap:' + ( p.wrap ? 'wrap' : 'nowrap' ) );
 	if ( p.justify !== undefined ) d.push( 'justify-content:' + JUSTIFY[ p.justify ] );
@@ -156,12 +161,78 @@ function complete( p, inh ) {
 	return out;
 }
 
+const effective = ( n, dv ) => {
+	const r = n.responsive || {};
+	return { ...( n.props || {} ), ...( dv !== 'desktop' ? r.tablet : {} ), ...( dv === 'mobile' ? r.mobile : {} ) };
+};
+const pick = ( sel, ids ) => sel + ' :is(.hxb-' + ids.join( ',.hxb-' ) + ')';
+
+/** Mirrors Css_Compiler::layout(): rules of the layouts that place the children one by one. */
+function layout( node, dv, all ) {
+	const p = effective( node, dv );
+	const shown = ( n ) => ( n.children || [] ).filter( ( k ) => /^[a-z0-9_]{1,24}$/.test( k.id ) && k.widget !== 'hxb/connector' && ( all || ! ( k.props && k.props[ 'hide_' + dv ] ) ) );
+	const kids = LAYOUTS.includes( p.display ) ? shown( node ) : [];
+	if ( ! kids.length ) return '';
+	const sel = '.hxb-c.hxb-' + node.id;
+	const cols = parseInt( p.columns ?? 3, 10 );
+	return p.display === 'honeycomb' ? honeycomb( sel, kids, cols, val( p.gap ?? '0px' ) ) : cards( sel, kids, cols, dv, shown );
+}
+
+function honeycomb( sel, kids, cols, g ) {
+	const gap = g === '0' ? '0px' : g;
+	const ids = kids.map( ( k ) => k.id );
+	const images = kids.filter( ( k ) => k.widget === 'hxb/image' ).map( ( k ) => k.id );
+	const starts = new Map();
+	let long = true;
+	for ( let i = 0; i < ids.length; ) {
+		const size = long ? cols : Math.max( 1, cols - 1 );
+		const free = Math.max( 0, size - ( ids.length - i ) );
+		const start = ( long || cols === 1 ? 1 : 2 ) + free - ( free % 2 );
+		starts.set( start, [ ...( starts.get( start ) || [] ), ids[ i ] ] );
+		i += size;
+		long = ! long;
+	}
+	let css = ':where(.hxb-' + ids.join( ',.hxb-' ) + '){display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12%}';
+	css += sel + '{grid-template-columns:repeat(' + 2 * cols + ',minmax(0,1fr));gap:calc(' + gap + '*.866) ' + gap + '}';
+	css += sel + '::after{content:"";grid-column:1/span 2;padding-top:28.87%;margin-top:calc(' + gap + '*-.866)}';
+	css += pick( sel, ids ) + '{grid-column:auto/span 2;align-self:start;justify-self:stretch;width:auto;max-width:none;min-height:0;aspect-ratio:1/1.1547;margin:0 0 -28.87%;overflow:hidden;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}';
+	starts.forEach( ( list, start ) => { css += pick( sel, list ) + '{grid-column:' + start + '/span 2}'; } );
+	if ( images.length ) css += pick( sel, images ) + '{padding:0}' + pick( sel, images ) + ' :is(a,img,svg){display:block;width:100%;height:100%;max-width:none;object-fit:cover}';
+	return css;
+}
+
+function cards( sel, kids, cols, dv, shown ) {
+	if ( cols === 1 ) return '';
+	const list = [];
+	const last = [];
+	let extra = '';
+	let rows = 1;
+	kids.forEach( ( kid ) => {
+		const p = effective( kid, dv );
+		if ( kid.type !== 'container' || ( p.display !== undefined && ( p.display !== 'flex' || p.direction !== 'column' ) ) ) return;
+		const inside = shown( kid );
+		list.push( kid.id );
+		rows = Math.max( rows, inside.length );
+		const end = inside[ inside.length - 1 ];
+		if ( inside.length > 1 && end.widget === 'hxb/button' ) last.push( end.id );
+		if ( p.align !== undefined ) extra += sel + ' .hxb-' + kid.id + '{justify-items:' + p.align + '}';
+	} );
+	let css = sel + '{grid-template-columns:repeat(' + cols + ',minmax(0,1fr));align-items:stretch}' + pick( sel, kids.map( ( k ) => k.id ) ) + '{grid-row:span ' + rows + '}';
+	if ( list.length ) css += pick( sel, list ) + '{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;align-items:start;align-content:start}' + extra;
+	return css + ( last.length ? pick( sel, last ) + '{grid-row:-2/span 1}' : '' );
+}
+
+const media = ( query, css ) => ( css ? '@media (' + query + '){' + css + '}' : '' );
+
 /** opts.editor: elements hidden on the current device are shown faded instead of removed, so they stay selectable. */
 export function compile( root, bp, opts = {} ) {
 	const base = [];
 	const tablet = [];
 	const mobile = [];
 	const hide = { desktop: [], tablet: [], mobile: [] };
+	const layouts = [];
+	const tab = parseInt( bp.tablet || 1024, 10 );
+	const mob = parseInt( bp.mobile || 768, 10 );
 	walk( root, ( n ) => {
 		if ( ( n.type !== 'container' && n.type !== 'widget' ) || ! /^[a-z0-9_]{1,24}$/.test( n.id ) ) return;
 		const sel = ( n.type === 'widget' ? '.hxb-w.hxb-w.hxb-' : '.hxb-' ) + n.id;
@@ -173,6 +244,15 @@ export function compile( root, bp, opts = {} ) {
 		if ( rt ) tablet.push( sel + '{' + rt + '}' );
 		const rm = declarations( complete( ( n.responsive && n.responsive.mobile ) || {}, { ...pb, ...pt } ) );
 		if ( rm ) mobile.push( sel + '{' + rm + '}' );
+		if ( n.type === 'container' ) {
+			const [ d, t, m ] = [ 'desktop', 'tablet', 'mobile' ].map( ( dv ) => layout( n, dv, opts.editor ) );
+			if ( d === t && t === m ) layouts.push( d );
+			else {
+				layouts.push( media( 'min-width:' + ( ( d === t ? mob : tab ) + 1 ) + 'px', d ) );
+				if ( d !== t && t !== m ) layouts.push( media( 'min-width:' + ( mob + 1 ) + 'px) and (max-width:' + tab + 'px', t ) );
+				layouts.push( media( 'max-width:' + ( t === m ? tab : mob ) + 'px', m ) );
+			}
+		}
 		[ 'desktop', 'tablet', 'mobile' ].forEach( ( dv ) => {
 			if ( n.props && n.props[ 'hide_' + dv ] ) hide[ dv ].push( sel );
 		} );
@@ -180,8 +260,7 @@ export function compile( root, bp, opts = {} ) {
 	let css = base.join( '\n' );
 	if ( tablet.length ) css += '\n@media (max-width:' + parseInt( bp.tablet || 1024, 10 ) + 'px){' + tablet.join( '' ) + '}';
 	if ( mobile.length ) css += '\n@media (max-width:' + parseInt( bp.mobile || 768, 10 ) + 'px){' + mobile.join( '' ) + '}';
-	const tab = parseInt( bp.tablet || 1024, 10 );
-	const mob = parseInt( bp.mobile || 768, 10 );
+	if ( layouts.some( Boolean ) ) css += '\n' + layouts.filter( Boolean ).join( '\n' );
 	const off = opts.editor ? '{opacity:.35!important;outline:2px dashed #f59e0b!important;outline-offset:-2px}' : '{display:none!important}';
 	if ( hide.desktop.length ) css += '\n@media (min-width:' + ( tab + 1 ) + 'px){' + hide.desktop.join( off ) + off + '}';
 	if ( hide.tablet.length ) css += '\n@media (min-width:' + ( mob + 1 ) + 'px) and (max-width:' + tab + 'px){' + hide.tablet.join( off ) + off + '}';

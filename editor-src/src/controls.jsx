@@ -6,6 +6,8 @@ import { validate, isToken, setUploadsUrl } from './css.js';
 setUploadsUrl( cfg.uploadsUrl );
 import { sanitizeHtml } from './sanitize.js';
 import { useStore } from './store.js';
+import { labelOf } from './Layers.jsx';
+import * as T from './tree.js';
 
 const tokenNames = Object.keys( cfg.tokens || {} ).map( ( n ) => 'token:' + n );
 
@@ -58,6 +60,40 @@ export function SelectInput( { value, options, onChange, emptyLabel, disabled } 
 				<option key={ v } value={ v }>{ l }</option>
 			) ) }
 		</select>
+	);
+}
+
+/** A number picked with a slider or typed in. */
+export function RangeControl( { field, value, onChange } ) {
+	const v = value ?? field.default ?? '';
+	const own = { min: field.min, max: field.max, step: field.step || 1, value: v, onChange: ( e ) => onChange( e.target.value ) };
+	return (
+		<div className="hxb-range">
+			<input type="range" { ...own } />
+			<input type="number" aria-label={ field.label } { ...own } />
+			{ field.unit && <span>{ field.unit }</span> }
+		</div>
+	);
+}
+
+/** Another element of the page: chosen from the list or by clicking it on the page. */
+export function NodeControl( { node, name, value, onChange } ) {
+	const tree = useStore( ( s ) => s.tree );
+	const pick = useStore( ( s ) => s.pick );
+	const picking = useStore( ( s ) => !! s.picking && s.picking.id === node.id && s.picking.key === name );
+	useEffect( () => () => pick( null ), [ node.id ] );
+	const list = [];
+	const walk = ( nodes, depth ) => nodes.forEach( ( n ) => {
+		if ( n.id !== node.id && n.widget !== node.widget ) list.push( [ n.id, '\u00a0\u00a0'.repeat( depth ) + labelOf( n ) ] );
+		walk( n.children || [], depth + 1 );
+	} );
+	walk( tree, 0 );
+	return (
+		<>
+			<SelectInput value={ value } options={ list } emptyLabel={ t( 'node_none' ) } onChange={ onChange } />
+			<button type="button" className={ cx( 'hxb-btn-ghost hxb-btn-outline', picking && 'is-active' ) } aria-pressed={ picking } onClick={ () => pick( picking ? null : { id: node.id, key: name } ) }><Ico name="crosshair" size={ 14 } /> { t( picking ? 'node_picking' : 'node_pick' ) }</button>
+			{ value && ! T.getNode( tree, value ) && <p className="hxb-hint" role="status">{ t( 'node_gone' ) }</p> }
+		</>
 	);
 }
 
@@ -401,6 +437,8 @@ export function RepeaterControl( { field, value, onChange, parentData, node, nam
 								<RichTextControl compact value={ item[ k ] } onChange={ ( v ) => setItem( i, k, v ) } />
 							) : f.type === 'slot' ? (
 								<SlotControl node={ node } field={ name } index={ i } slot={ item[ k ] } />
+							) : f.type === 'range' ? (
+								<RangeControl field={ f } value={ item[ k ] } onChange={ ( v ) => setItem( i, k, v ) } />
 							) : f.type === 'image' ? (
 								<ImageControl value={ item[ k ] } onChange={ ( v ) => setItem( i, k, v ) } />
 							) : (

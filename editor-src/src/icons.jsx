@@ -18,6 +18,8 @@ export const WidgetIcon = ( { id, size = 16, className } ) => <Svg inner={ ( wid
 /** Icon of a container: shows how its content is laid out. */
 export function containerIcon( node ) {
 	const p = node.props || {};
+	if ( p.display === 'honeycomb' ) return 'hexagon';
+	if ( p.display === 'cards' ) return 'align-vertical-justify-start';
 	if ( p.display === 'grid' ) return 'grid-3x2';
 	return String( p.direction || '' ).startsWith( 'row' ) ? 'columns-2' : 'square-dashed';
 }

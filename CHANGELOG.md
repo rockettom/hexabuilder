@@ -2,6 +2,14 @@
 
 The latest releases are listed in readme.txt. Full history:
 
+## 1.15.0
+* New layout: Honeycomb: everything you put in the container (texts, icons, pictures, other containers) becomes a hexagon and the rows fit into each other, with a different number of columns on each device.
+* New layout: Even cards: titles, texts and buttons of neighbouring cards always stand in the same rows, whatever the length of the texts.
+* New widget: Connector: an arrow or a line between any two elements of the page. It follows them when the layout changes, for example when columns go one under another on a phone.
+* New widget: Dimensions on a photo: lines with arrows and measurements on a picture, for example the width and height of a piece of furniture.
+* New widget: Stamp: a round stamp with texts along the arc, an icon or a text in the middle and an optional worn ink effect.
+* Developers: field types `range` (a number with a slider) and `node` (another element of the page), and `editor_js` in assets() for a script that also draws in the editor.
+
 ## 1.14.0
 * New widget: Image box: a picture, a heading and a text in one element, with the picture above, on the left or on the right and an optional link.
 * New widget: Image carousel: several pictures side by side (a different number on desktop, tablet and phone), with arrows, dots, swiping, optional autoplay with a pause button and a lightbox.

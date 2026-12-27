@@ -5,8 +5,8 @@ import { Section } from './Section.jsx';
 import { useStore } from './store.js';
 import { extSections } from './clip.js';
 import * as T from './tree.js';
-import { SIDES, boxSide } from './css.js';
-import { Field, TextInput, SelectInput, ValidatedInput, ColorInput, ImageControl, MediaUrlControl, GalleryControl, RepeaterControl, RichTextControl, MediaFileControl, IconControl, showIf } from './controls.jsx';
+import { SIDES, boxSide, isGrid } from './css.js';
+import { Field, TextInput, SelectInput, ValidatedInput, ColorInput, ImageControl, MediaUrlControl, GalleryControl, RepeaterControl, RichTextControl, MediaFileControl, IconControl, RangeControl, NodeControl, showIf } from './controls.jsx';
 
 const SECTIONS = [
 	[ 'section_layout', [ 'tag', 'display', 'direction', 'wrap', 'justify', 'align', 'gap', 'columns' ] ],
@@ -94,12 +94,13 @@ function PropControl( { node, name, device } ) {
 	}
 
 	// Context-dependent visibility.
-	if ( ( name === 'direction' || name === 'wrap' ) && effective.display === 'grid' ) return null;
-	if ( name === 'columns' && effective.display !== 'grid' ) return null;
+	if ( ( name === 'direction' || name === 'wrap' ) && isGrid( effective.display ) ) return null;
+	if ( name === 'columns' && ! isGrid( effective.display ) ) return null;
+	if ( ( name === 'justify' || name === 'align' ) && isGrid( effective.display ) && effective.display !== 'grid' ) return null;
 	if ( NEEDS_IMAGE.includes( name ) && ! effective.bg_image ) return null;
 
 	return (
-		<Field label={ label } overridden={ overridden } onReset={ reset }>
+		<Field label={ label } overridden={ overridden } onReset={ reset } hint={ name === 'display' && isGrid( effective.display ) && effective.display !== 'grid' ? t( 'layout_' + effective.display ) : undefined }>
 			{ control }
 			{ SPACING.includes( name ) && <SidesControl node={ node } name={ name } device={ device } /> }
 		</Field>
@@ -337,6 +338,12 @@ function WidgetInspector( { node } ) {
 						break;
 					case 'gallery':
 						control = <GalleryControl value={ v } onChange={ set } />;
+						break;
+					case 'range':
+						control = <RangeControl field={ f } value={ v } onChange={ set } />;
+						break;
+					case 'node':
+						control = <NodeControl node={ node } name={ key } value={ v } onChange={ set } />;
 						break;
 					case 'url':
 						control = <TextInput type="url" value={ v } placeholder="https://" onChange={ set } />;

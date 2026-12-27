@@ -67,6 +67,7 @@ export const useStore = create( ( set, get ) => ( {
 	viewUrl: cfg.viewUrl,
 	selectedId: null,
 	hoverId: null,
+	picking: null,
 	device: 'desktop',
 	leftTab: 'layers',
 	collapsed: {},
@@ -167,7 +168,19 @@ export const useStore = create( ( set, get ) => ( {
 	},
 
 	// --- UI state ----------------------------------------------------------
-	select: ( id ) => set( { selectedId: id } ),
+	select( id ) {
+		const { picking, setData } = get();
+		if ( ! picking ) {
+			set( { selectedId: id } );
+			return;
+		}
+		// The click answers the question of a field ("which element?"), the selection stays.
+		if ( ! id || id === picking.id ) return;
+		set( { picking: null } );
+		setData( picking.id, picking.key, id );
+	},
+	/** Let the next click on an element fill a field of the selected widget; null cancels. */
+	pick: ( picking ) => set( { picking } ),
 	hover: ( id ) => set( ( s ) => ( s.hoverId === id ? s : { hoverId: id } ) ),
 	setDevice: ( device ) => set( { device } ),
 	setLeftTab: ( leftTab ) => set( { leftTab } ),
@@ -235,7 +248,7 @@ export const useStore = create( ( set, get ) => ( {
 		const node = T.getNode( s.tree, id );
 		const loc = T.locate( s.tree, id );
 		if ( ! node || ! loc || node.slot || isOff( node ) ) return;
-		const copy = T.cloneWithNewIds( node );
+		const copy = T.cloneWithNewIds( node, widgetById );
 		get().commit( T.insertAt( s.tree, loc.parentId, loc.index + 1, copy ), null, t( 'h_duplicated' ) + ' · ' + nodeLabel( s.tree, id ) );
 		set( { selectedId: copy.id } );
 	},
@@ -321,7 +334,7 @@ export const useStore = create( ( set, get ) => ( {
 			set( { error: t( 'paste_too_deep' ) } );
 			return;
 		}
-		get().addNode( T.cloneWithNewIds( node ) );
+		get().addNode( T.cloneWithNewIds( node, widgetById ) );
 	},
 
 	// --- entrance animation (extension) ----------------------------------------------
@@ -421,7 +434,7 @@ export const useStore = create( ( set, get ) => ( {
 			return 0;
 		}
 		const list = Array.isArray( data ) ? data : data && Array.isArray( data.root ) ? data.root : data && data.type ? [ data ] : null;
-		const nodes = ( list || [] ).map( ( n ) => cleanNode( n ) ).filter( Boolean ).map( T.cloneWithNewIds );
+		const nodes = ( list || [] ).map( ( n ) => cleanNode( n ) ).filter( Boolean ).map( ( n ) => T.cloneWithNewIds( n, widgetById ) );
 		if ( ! nodes.length ) {
 			set( { error: t( 'import_invalid' ) } );
 			return 0;
@@ -431,7 +444,7 @@ export const useStore = create( ( set, get ) => ( {
 	/** Insert already cleaned nodes at the top level: after the section holding the selection, or at the end. */
 	insertNodes( list, label, afterSelection = true ) {
 		const s = get();
-		const nodes = list.map( ( n ) => cleanNode( n ) ).filter( Boolean ).map( T.cloneWithNewIds );
+		const nodes = list.map( ( n ) => cleanNode( n ) ).filter( Boolean ).map( ( n ) => T.cloneWithNewIds( n, widgetById ) );
 		if ( ! nodes.length ) return 0;
 		const max = ( cfg.limits && cfg.limits.depth ) || 8;
 		if ( nodes.some( ( n ) => height( n ) > max ) ) {

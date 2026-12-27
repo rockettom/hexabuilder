@@ -275,3 +275,9 @@ button:disabled{opacity:.45;cursor:default}
 .hxb-slotctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .hxb-slotctl>span{flex:1 0 100%;font-size:12px}
 .hxb-slotnote{padding:10px 14px 0}
+.hxb-range{display:flex;align-items:center;gap:8px}
+.hxb-range input[type=range]{flex:1;min-width:0;padding:0;accent-color:#2563eb}
+.hxb-range input[type=number]{flex:none;width:68px}
+.hxb-range span{color:#475569;font-size:13px}
+.hxb-btn-outline.is-active{border-color:#2563eb;background:#eff6ff;color:#1d4ed8}
+.hxb-field select+.hxb-btn-outline{margin-top:6px}
