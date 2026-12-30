@@ -4,10 +4,13 @@ import { Ico, WidgetIcon } from './icons.jsx';
 import { useStore } from './store.js';
 import { uid } from './tree.js';
 
+// Texts that go into the page, in the language of the page (t() is for the editor itself).
+const s = ( key ) => ( cfg.samples && cfg.samples[ key ] ) || key;
+
 const sample = {
-	'hxb/heading': { text: 'Your heading' },
-	'hxb/text': { content: 'Edit this text in the Properties panel.' },
-	'hxb/button': { text: 'Button' },
+	'hxb/heading': { text: s( 'heading' ) },
+	'hxb/text': { content: s( 'text' ) },
+	'hxb/button': { text: s( 'button' ) },
 };
 
 function defaultsFor( w ) {
@@ -40,9 +43,9 @@ const hero = () =>
 	section(
 		{ max_width: 'full', min_height: '70vh', justify: 'center', align: 'center', padding: '96px 20px', text_color: '#ffffff', bg_color: 'token:color-secondary', bg_grad_from: 'token:color-secondary', bg_grad_to: 'token:color-primary', bg_grad_angle: 135 },
 		[
-			wnode( 'hxb/heading', { text: t( 'sample_hero_title' ), tag: 'h1', align: 'center' } ),
-			wnode( 'hxb/text', { content: '<p>' + t( 'sample_hero_text' ) + '</p>', align: 'center' } ),
-			wnode( 'hxb/button', { text: t( 'sample_button' ), style: 'primary', size: 'l' } ),
+			wnode( 'hxb/heading', { text: s( 'hero_title' ), tag: 'h1', align: 'center' } ),
+			wnode( 'hxb/text', { content: '<p>' + s( 'hero_text' ) + '</p>', align: 'center' } ),
+			wnode( 'hxb/button', { text: s( 'get_in_touch' ), style: 'primary', size: 'l' } ),
 		],
 		{ mobile: { min_height: '50vh', padding: '64px 16px' } }
 	);
@@ -51,9 +54,9 @@ const cta = () =>
 	section(
 		{ align: 'center', padding: '48px 32px', radius: '12px', text_color: '#ffffff', bg_color: 'token:color-primary', margin_top: '32px', margin_bottom: '32px' },
 		[
-			wnode( 'hxb/heading', { text: t( 'sample_cta_title' ), tag: 'h2', align: 'center' } ),
-			wnode( 'hxb/text', { content: '<p>' + t( 'sample_cta_text' ) + '</p>', align: 'center' } ),
-			wnode( 'hxb/button', { text: t( 'sample_button' ), style: 'secondary' } ),
+			wnode( 'hxb/heading', { text: s( 'cta_title' ), tag: 'h2', align: 'center' } ),
+			wnode( 'hxb/text', { content: '<p>' + s( 'cta_text' ) + '</p>', align: 'center' } ),
+			wnode( 'hxb/button', { text: s( 'get_in_touch' ), style: 'secondary' } ),
 		]
 	);
 
@@ -61,7 +64,7 @@ const hexagon = ( icon, n ) => ( {
 	id: uid(),
 	type: 'container',
 	props: { display: 'flex', direction: 'column', align: 'center', justify: 'center', gap: '8px', padding: '12%', text_align: 'center', text_color: '#ffffff', bg_color: n % 2 ? 'token:color-primary' : 'token:color-secondary' },
-	children: [ wnode( 'hxb/icon', { icon, align: 'center', color: 'text' } ), wnode( 'hxb/heading', { text: t( 'item_n' ).replace( '%d', n ), tag: 'h3', align: 'center' } ) ].map( ( w, i ) => ( i ? { ...w, props: { font_size: '1rem' } } : w ) ),
+	children: [ wnode( 'hxb/icon', { icon, align: 'center', color: 'text' } ), wnode( 'hxb/heading', { text: s( 'item_n' ).replace( '%d', n ), tag: 'h3', align: 'center' } ) ].map( ( w, i ) => ( i ? { ...w, props: { font_size: '1rem' } } : w ) ),
 } );
 
 const honeycomb = () =>
@@ -75,13 +78,13 @@ const card = ( n, text ) => ( {
 	id: uid(),
 	type: 'container',
 	props: { display: 'flex', direction: 'column', align: 'start', gap: 'token:gap-s', padding: '24px', radius: '12px', border_width: '1px', border_color: '#d1d5db' },
-	children: [ wnode( 'hxb/heading', { text: t( 'item_n' ).replace( '%d', n ), tag: 'h3' } ), wnode( 'hxb/text', { content: '<p>' + text + '</p>' } ), wnode( 'hxb/button', { text: t( 'sample_button' ) } ) ],
+	children: [ wnode( 'hxb/heading', { text: s( 'item_n' ).replace( '%d', n ), tag: 'h3' } ), wnode( 'hxb/text', { content: '<p>' + text + '</p>' } ), wnode( 'hxb/button', { text: s( 'get_in_touch' ) } ) ],
 } );
 
 const cards = () =>
 	section(
 		{ display: 'cards', columns: 3, direction: undefined },
-		[ card( 1, t( 'sample_cta_text' ) ), card( 2, t( 'sample_hero_text' ) ), card( 3, t( 'sample_cta_text' ) ) ],
+		[ card( 1, s( 'cta_text' ) ), card( 2, s( 'hero_text' ) ), card( 3, s( 'cta_text' ) ) ],
 		{ mobile: { columns: 1 } }
 	);
 
@@ -93,8 +96,8 @@ const board = () =>
 		{ display: 'board', direction: undefined, gap: undefined, padding: undefined, board_ratio: '2/1', bg_color: '#f1f5f9', text_color: '#1f2937' },
 		[
 			spot( wnode( 'hxb/image' ), 38, 8, 56 ),
-			spot( { id: uid(), type: 'container', props: { display: 'flex', direction: 'column', gap: 'token:gap-s', padding: '28px', bg_color: '#ffffff', radius: '12px', shadow: 'md' }, children: [ { ...wnode( 'hxb/heading', { text: t( 'sample_hero_title' ), tag: 'h2' } ), props: { font_size: '32px' } }, { ...wnode( 'hxb/text', { content: '<p>' + t( 'sample_hero_text' ) + '</p>' } ), props: { font_size: '18px' } }, wnode( 'hxb/button', { text: t( 'sample_button' ) } ) ] }, 6, 26, 42 ),
-			spot( { ...wnode( 'hxb/heading', { text: t( 'sample_cta_title' ), tag: 'h3', align: 'center' } ), props: { font_size: '22px', bg_color: '#fde047', padding: '14px 20px', radius: '8px' } }, 72, 74, 24, -6 ),
+			spot( { id: uid(), type: 'container', props: { display: 'flex', direction: 'column', gap: 'token:gap-s', padding: '28px', bg_color: '#ffffff', radius: '12px', shadow: 'md' }, children: [ { ...wnode( 'hxb/heading', { text: s( 'hero_title' ), tag: 'h2' } ), props: { font_size: '32px' } }, { ...wnode( 'hxb/text', { content: '<p>' + s( 'hero_text' ) + '</p>' } ), props: { font_size: '18px' } }, wnode( 'hxb/button', { text: s( 'get_in_touch' ) } ) ] }, 6, 26, 42 ),
+			spot( { ...wnode( 'hxb/heading', { text: s( 'cta_title' ), tag: 'h3', align: 'center' } ), props: { font_size: '22px', bg_color: '#fde047', padding: '14px 20px', radius: '8px' } }, 72, 74, 24, -6 ),
 		],
 		{ mobile: { display: 'flex', direction: 'column', padding: '20px' } }
 	);
@@ -103,7 +106,7 @@ const step = ( n, bg_color ) => ( {
 	id: uid(),
 	type: 'container',
 	props: { display: 'flex', direction: 'column', gap: 'token:gap-s', padding: '24px', radius: '12px', bg_color, text_color: '#ffffff' },
-	children: [ wnode( 'hxb/heading', { text: t( 'item_n' ).replace( '%d', n ), tag: 'h3' } ), wnode( 'hxb/text', { content: '<p>' + t( 'sample_cta_text' ) + '</p>' } ) ],
+	children: [ wnode( 'hxb/heading', { text: s( 'item_n' ).replace( '%d', n ), tag: 'h3' } ), wnode( 'hxb/text', { content: '<p>' + s( 'cta_text' ) + '</p>' } ) ],
 } );
 const stairs = () =>
 	section( { display: 'stairs', columns: 3, direction: undefined, gap: '12px' }, [ step( 1, '#1e3a8a' ), step( 2, '#1d4ed8' ), step( 3, '#0f766e' ) ], { mobile: { columns: 1 } } );
@@ -111,7 +114,7 @@ const stairs = () =>
 const newspaper = () =>
 	section(
 		{ display: 'newspaper', columns: 3, direction: undefined, gap: '28px' },
-		[ wnode( 'hxb/heading', { text: t( 'sample_hero_title' ), tag: 'h2', align: 'center' } ), wnode( 'hxb/image' ), wnode( 'hxb/text', { content: ( '<p>' + ( t( 'sample_hero_text' ) + ' ' + t( 'sample_cta_text' ) + ' ' ).repeat( 3 ).trim() + '</p>' ).repeat( 3 ) } ) ],
+		[ wnode( 'hxb/heading', { text: s( 'hero_title' ), tag: 'h2', align: 'center' } ), wnode( 'hxb/image' ), wnode( 'hxb/text', { content: ( '<p>' + ( s( 'hero_text' ) + ' ' + s( 'cta_text' ) + ' ' ).repeat( 3 ).trim() + '</p>' ).repeat( 3 ) } ) ],
 		{ tablet: { columns: 2 }, mobile: { columns: 1 } }
 	);
 
@@ -124,7 +127,7 @@ const note = ( title, text ) => ( {
 const corkboard = () =>
 	section(
 		{ display: 'corkboard', columns: 3, direction: undefined, gap: '28px', padding: undefined, radius: '10px' },
-		[ note( t( 'sample_cta_title' ), t( 'sample_cta_text' ) ), wnode( 'hxb/image' ), note( t( 'item_n' ).replace( '%d', 2 ), t( 'sample_hero_text' ) ) ],
+		[ note( s( 'cta_title' ), s( 'cta_text' ) ), wnode( 'hxb/image' ), note( s( 'item_n' ).replace( '%d', 2 ), s( 'hero_text' ) ) ],
 		{ mobile: { columns: 1 } }
 	);
 
@@ -135,13 +138,13 @@ const brace = () =>
 		[
 			col( { grow: 1, basis: '0%', gap: '12px' } ),
 			wnode( 'hxb/brace' ),
-		].map( ( c, i ) => ( i ? c : { ...c, children: [ 1, 2, 3 ].map( ( n ) => ( { ...wnode( 'hxb/heading', { text: t( 'item_n' ).replace( '%d', n ), tag: 'h3' } ), props: { padding: '14px 18px', border_width: '1px', border_color: '#d1d5db', radius: '8px', margin: '0' } } ) ) } ) )
+		].map( ( c, i ) => ( i ? c : { ...c, children: [ 1, 2, 3 ].map( ( n ) => ( { ...wnode( 'hxb/heading', { text: s( 'item_n' ).replace( '%d', n ), tag: 'h3' } ), props: { padding: '14px 18px', border_width: '1px', border_color: '#d1d5db', radius: '8px', margin: '0' } } ) ) } ) )
 	);
 
 const torn = () =>
 	section(
 		{ torn: 'both', bg_color: '#fef3c7', text_color: '#1f2937', align: 'center', padding: '56px 24px', margin_top: '32px', margin_bottom: '32px' },
-		[ wnode( 'hxb/heading', { text: t( 'sample_cta_title' ), tag: 'h2', align: 'center' } ), wnode( 'hxb/text', { content: '<p>' + t( 'sample_cta_text' ) + '</p>', align: 'center' } ) ]
+		[ wnode( 'hxb/heading', { text: s( 'cta_title' ), tag: 'h2', align: 'center' } ), wnode( 'hxb/text', { content: '<p>' + s( 'cta_text' ) + '</p>', align: 'center' } ) ]
 	);
 
 const PRESETS = [

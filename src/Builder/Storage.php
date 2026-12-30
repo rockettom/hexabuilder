@@ -101,7 +101,12 @@ final class Storage {
 		}
 
 		$warnings = array();
-		$tree     = Tree::sanitize( $raw, $warnings, self::load( $post_id ) );
+		$tree     = self::in_content_locale(
+			$post_id,
+			static function () use ( $raw, $post_id, &$warnings ): array {
+				return Tree::sanitize( $raw, $warnings, self::load( $post_id ) );
+			}
+		);
 		$html     = self::render_content( $post_id, $tree );
 		$settings = Settings::all();
 		$css      = Css_Compiler::compile( $tree, (array) $settings['breakpoints'] );
@@ -144,9 +149,22 @@ final class Storage {
 	 * @param array<string,mixed> $tree Sanitized tree.
 	 */
 	private static function render_content( int $post_id, array $tree ): string {
+		return self::in_content_locale( $post_id, static fn(): string => Renderer::render( $tree, false ) );
+	}
+
+	/**
+	 * Run a callback in the language of a page. For everything that ends up in the page (default texts
+	 * of widgets, ready-made layouts), because the person who works in the admin may use another language.
+	 *
+	 * @template T
+	 * @param int          $post_id  Post ID, 0 for the language of the site.
+	 * @param callable():T $callback What to run.
+	 * @return T
+	 */
+	public static function in_content_locale( int $post_id, callable $callback ) {
 		$switched = switch_to_locale( self::content_locale( $post_id ) );
 		try {
-			return Renderer::render( $tree, false );
+			return $callback();
 		} finally {
 			if ( $switched ) {
 				restore_previous_locale();
@@ -156,8 +174,8 @@ final class Storage {
 
 	/** Language of one post: its Polylang or WPML language, else the language of the site. */
 	private static function content_locale( int $post_id ): string {
-		$locale = function_exists( 'pll_get_post_language' ) ? (string) pll_get_post_language( $post_id, 'locale' ) : '';
-		if ( '' === $locale && defined( 'ICL_SITEPRESS_VERSION' ) ) {
+		$locale = $post_id && function_exists( 'pll_get_post_language' ) ? (string) pll_get_post_language( $post_id, 'locale' ) : '';
+		if ( '' === $locale && $post_id && defined( 'ICL_SITEPRESS_VERSION' ) ) {
 			$wpml   = apply_filters( 'wpml_post_language_details', null, $post_id ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WPML's own filter.
 			$locale = is_array( $wpml ) ? (string) ( $wpml['locale'] ?? '' ) : '';
 		}

@@ -3912,3 +3912,9 @@ msgstr ""
 
 msgid "Choose \"Loop\" of HexaAddOns to design the card of a post yourself."
 msgstr ""
+
+msgid "Your heading"
+msgstr ""
+
+msgid "Edit this text in the Properties panel."
+msgstr ""
