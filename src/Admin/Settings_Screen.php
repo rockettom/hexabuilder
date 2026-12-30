@@ -171,7 +171,6 @@ final class Settings_Screen {
 					<?php
 					$labels = Settings::token_labels();
 					$rows   = array(
-						__( 'Colours', 'hexabuilder' ) => array( 'color-', __( 'Used by every page built with HexaBuilder. The same colours can be changed in the editor, on the Style tab.', 'hexabuilder' ) ),
 						__( 'Spacing', 'hexabuilder' ) => array( 'gap-', __( 'Lengths such as 16px or 1rem.', 'hexabuilder' ) ),
 					);
 					foreach ( $rows as $title => list( $prefix, $note ) ) :
@@ -190,9 +189,6 @@ final class Settings_Screen {
 										<div class="hxb-adm__token">
 											<label for="<?php echo esc_attr( $id ); ?>" title="token:<?php echo esc_attr( (string) $token ); ?>"><?php echo esc_html( $labels[ $token ] ?? $token ); ?></label>
 											<span>
-												<?php if ( 'color-' === $prefix ) : ?>
-													<input type="color" value="<?php echo esc_attr( sanitize_hex_color( (string) $value ) ?: '#000000' ); ?>" aria-label="<?php echo esc_attr( $labels[ $token ] ?? $token ); ?>">
-												<?php endif; ?>
 												<input type="text" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>[tokens][<?php echo esc_attr( (string) $token ); ?>]" value="<?php echo esc_attr( (string) $value ); ?>">
 											</span>
 										</div>

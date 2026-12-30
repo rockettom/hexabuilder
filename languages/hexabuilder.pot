@@ -4,22 +4,19 @@ msgid ""
 msgstr ""
 "Project-Id-Version: HexaBuilder 1.12.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/hexabuilder\n"
+"POT-Creation-Date: 2026-12-25T11:36:53+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-25T11:36:53+00:00\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: hexabuilder\n"
+"X-Generator: WP-CLI 2.12.0\n"
 
 #. Plugin Name of the plugin
-#: hexabuilder.php
-#: src/Admin/Menu.php:33
-#: src/Admin/Menu.php:34
-#: src/Core/Privacy.php:20
-#: src/Core/Site_Health.php:33
+#: hexabuilder.php src/Admin/Menu.php:33 src/Admin/Menu.php:34
+#: src/Core/Privacy.php:20 src/Core/Site_Health.php:33
 #: src/Core/Site_Health.php:68
 msgid "HexaBuilder"
 msgstr ""
@@ -31,7 +28,9 @@ msgstr ""
 
 #. Description of the plugin
 #: hexabuilder.php
-msgid "A fast, container-based page builder for WordPress. Clean HTML, static CSS files, no lock-in of your content."
+msgid ""
+"A fast, container-based page builder for WordPress. Clean HTML, static CSS "
+"files, no lock-in of your content."
 msgstr ""
 
 #. Author of the plugin
@@ -45,30 +44,26 @@ msgid "https://hexaapp.org"
 msgstr ""
 
 #: hexabuilder.php:41
-msgid "HexaBuilder Free and HexaBuilder PRO cannot run together. The Free version is switched off while PRO is active - reload this page."
+msgid ""
+"HexaBuilder Free and HexaBuilder PRO cannot run together. The Free version "
+"is switched off while PRO is active - reload this page."
 msgstr ""
 
-#: src/Admin/Menu.php:43
-#: src/Admin/Menu.php:44
+#: src/Admin/Menu.php:43 src/Admin/Menu.php:44
 #: src/Admin/Settings_Screen.php:79
 msgid "Settings"
 msgstr ""
 
-#: src/Admin/Menu.php:52
-#: src/Admin/Menu.php:53
-#: src/Admin/Start_Screen.php:143
+#: src/Admin/Menu.php:52 src/Admin/Menu.php:53 src/Admin/Start_Screen.php:143
 msgid "Start"
 msgstr ""
 
-#: src/Admin/Menu.php:61
-#: src/Admin/Menu.php:62
-#: src/Admin/Widgets_Screen.php:124
-#: src/Builder/Editor_Screen.php:312
+#: src/Admin/Menu.php:61 src/Admin/Menu.php:62
+#: src/Admin/Widgets_Screen.php:124 src/Builder/Editor_Screen.php:312
 msgid "Widgets"
 msgstr ""
 
-#: src/Admin/Settings_Screen.php:54
-#: src/Admin/Widgets_Screen.php:51
+#: src/Admin/Settings_Screen.php:54 src/Admin/Widgets_Screen.php:51
 msgid "You are not allowed to do this."
 msgstr ""
 
@@ -88,16 +83,18 @@ msgstr[1] ""
 msgid "Enable the builder for"
 msgstr ""
 
-#: src/Admin/Settings_Screen.php:119
-#: src/Core/Site_Health.php:37
+#: src/Admin/Settings_Screen.php:119 src/Core/Site_Health.php:37
 msgid "Theme integration"
 msgstr ""
 
 #: src/Admin/Settings_Screen.php:123
-msgid "Use the active theme: its fonts, colour palette, content width and button style"
+msgid ""
+"Use the active theme: its fonts, colour palette, content width and button "
+"style"
 msgstr ""
 
-#. translators: 1: theme name, 2: "block" or "classic", 3: content width or dash.
+#. translators: 1: theme name, 2: "block" or "classic", 3: content width or
+#. dash.
 #: src/Admin/Settings_Screen.php:130
 #, php-format
 msgid "Active theme: %1$s (%2$s). Detected content width: %3$s."
@@ -112,7 +109,9 @@ msgid "classic theme"
 msgstr ""
 
 #: src/Admin/Settings_Screen.php:145
-msgid "This theme does not declare a colour palette, so only fonts, width and buttons are inherited."
+msgid ""
+"This theme does not declare a colour palette, so only fonts, width and "
+"buttons are inherited."
 msgstr ""
 
 #: src/Admin/Settings_Screen.php:150
@@ -131,8 +130,7 @@ msgid "Same as the theme"
 msgstr ""
 
 #. translators: %s: width, e.g. 1140px
-#: src/Admin/Settings_Screen.php:155
-#: src/Admin/Settings_Screen.php:157
+#: src/Admin/Settings_Screen.php:155 src/Admin/Settings_Screen.php:157
 msgid "Own width"
 msgstr ""
 
@@ -144,28 +142,20 @@ msgstr ""
 msgid "Breakpoints (max-width, px)"
 msgstr ""
 
-#: src/Admin/Settings_Screen.php:164
-#: src/Builder/Editor_Screen.php:287
+#: src/Admin/Settings_Screen.php:164 src/Builder/Editor_Screen.php:287
 msgid "Tablet"
 msgstr ""
 
-#: src/Admin/Settings_Screen.php:167
-#: src/Builder/Editor_Screen.php:288
+#: src/Admin/Settings_Screen.php:167 src/Builder/Editor_Screen.php:288
 msgid "Mobile"
 msgstr ""
 
-#: src/Admin/Settings_Screen.php:174
-#: src/Builder/Editor_Screen.php:241
+#: src/Admin/Settings_Screen.php:174 src/Builder/Editor_Screen.php:241
 #: src/Widgets/Free/Social_Icons.php:75
 msgid "Colours"
 msgstr ""
 
-#: src/Admin/Settings_Screen.php:174
-msgid "Used by every page built with HexaBuilder. The same colours can be changed in the editor, on the Style tab."
-msgstr ""
-
-#: src/Admin/Settings_Screen.php:175
-#: src/Builder/Editor_Screen.php:242
+#: src/Admin/Settings_Screen.php:175 src/Builder/Editor_Screen.php:242
 #: src/Widgets/Free/Gallery.php:53
 msgid "Spacing"
 msgstr ""
@@ -183,7 +173,9 @@ msgid "Delete all plugin data when the plugin is uninstalled"
 msgstr ""
 
 #: src/Admin/Settings_Screen.php:212
-msgid "Removes settings, layout data and generated CSS files. Page content already saved in your posts is never deleted."
+msgid ""
+"Removes settings, layout data and generated CSS files. Page content already "
+"saved in your posts is never deleted."
 msgstr ""
 
 #: src/Admin/Settings_Screen.php:220
@@ -195,7 +187,8 @@ msgid "Rebuild CSS"
 msgstr ""
 
 #: src/Admin/Settings_Screen.php:225
-msgid "Regenerates the stylesheet of every builder page and the design tokens file."
+msgid ""
+"Regenerates the stylesheet of every builder page and the design tokens file."
 msgstr ""
 
 #: src/Admin/Start_Screen.php:41
@@ -238,16 +231,7 @@ msgstr ""
 msgid "Set your colours"
 msgstr ""
 
-#: src/Admin/Start_Screen.php:112
-msgid "The colours and spacing set here are used by every page you build."
-msgstr ""
-
-#: src/Admin/Start_Screen.php:114
-msgid "Open settings"
-msgstr ""
-
-#: src/Admin/Start_Screen.php:118
-#: src/Builder/Editor_Screen.php:451
+#: src/Admin/Start_Screen.php:118 src/Builder/Editor_Screen.php:451
 msgid "Publish"
 msgstr ""
 
@@ -269,10 +253,6 @@ msgstr ""
 
 #: src/Admin/Start_Screen.php:154
 msgid "done"
-msgstr ""
-
-#: src/Admin/Start_Screen.php:164
-msgid "Your plugins"
 msgstr ""
 
 #: src/Admin/Start_Screen.php:174
@@ -371,20 +351,20 @@ msgid "Widgets saved."
 msgstr ""
 
 #: src/Admin/Widgets_Screen.php:128
-msgid "A widget that is switched off only disappears from the \"Add\" panel. Pages that use it keep working."
+msgid ""
+"A widget that is switched off only disappears from the \"Add\" panel. Pages "
+"that use it keep working."
 msgstr ""
 
 #: src/Admin/Widgets_Screen.php:132
 msgid "Plugin"
 msgstr ""
 
-#: src/Admin/Widgets_Screen.php:138
-#: src/Builder/Editor_Screen.php:313
+#: src/Admin/Widgets_Screen.php:138 src/Builder/Editor_Screen.php:313
 msgid "Search widgets"
 msgstr ""
 
-#: src/Admin/Widgets_Screen.php:152
-#: src/Builder/Editor_Screen.php:314
+#: src/Admin/Widgets_Screen.php:152 src/Builder/Editor_Screen.php:314
 msgid "No widgets found."
 msgstr ""
 
@@ -397,7 +377,9 @@ msgid "HexaBuilder PRO widgets"
 msgstr ""
 
 #: src/Admin/Widgets_Screen.php:158
-msgid "These widgets are part of HexaBuilder PRO and are not included in this free version."
+msgid ""
+"These widgets are part of HexaBuilder PRO and are not included in this free "
+"version."
 msgstr ""
 
 #: src/Admin/Widgets_Screen.php:160
@@ -408,10 +390,8 @@ msgstr ""
 msgid "You are not allowed to edit this item."
 msgstr ""
 
-#: src/Builder/Editor_Screen.php:42
-#: src/Rest/Rest.php:100
-#: src/Rest/Rest.php:238
-#: src/Rest/Rest.php:263
+#: src/Builder/Editor_Screen.php:42 src/Rest/Rest.php:100
+#: src/Rest/Rest.php:238 src/Rest/Rest.php:263
 msgid "The builder is not enabled for this content type."
 msgstr ""
 
@@ -472,7 +452,9 @@ msgid "This page already has content."
 msgstr ""
 
 #: src/Builder/Editor_Screen.php:226
-msgid "Import it to convert the existing content into containers and widgets. You can review and undo before saving; a backup of the original is kept."
+msgid ""
+"Import it to convert the existing content into containers and widgets. You "
+"can review and undo before saving; a backup of the original is kept."
 msgstr ""
 
 #: src/Builder/Editor_Screen.php:227
@@ -523,15 +505,14 @@ msgstr ""
 msgid "Cut"
 msgstr ""
 
-#: src/Builder/Editor_Screen.php:239
-#: src/Widgets/Free/Button.php:41
-#: src/Widgets/Free/Icon.php:35
-#: src/Widgets/Free/Social_Icons.php:65
+#: src/Builder/Editor_Screen.php:239 src/Widgets/Free/Button.php:41
+#: src/Widgets/Free/Icon.php:35 src/Widgets/Free/Social_Icons.php:65
 msgid "Style"
 msgstr ""
 
 #: src/Builder/Editor_Screen.php:240
-msgid "Global design tokens: changes apply to every page built with HexaBuilder."
+msgid ""
+"Global design tokens: changes apply to every page built with HexaBuilder."
 msgstr ""
 
 #: src/Builder/Editor_Screen.php:243
@@ -567,7 +548,10 @@ msgid "Restore original content"
 msgstr ""
 
 #: src/Builder/Editor_Screen.php:251
-msgid "Restore the original content and switch the builder off for this page? Unsaved changes will be lost. Your builder layout is kept and returns when you save in the builder again."
+msgid ""
+"Restore the original content and switch the builder off for this page? "
+"Unsaved changes will be lost. Your builder layout is kept and returns when "
+"you save in the builder again."
 msgstr ""
 
 #: src/Builder/Editor_Screen.php:252
@@ -579,7 +563,9 @@ msgid "Change history"
 msgstr ""
 
 #: src/Builder/Editor_Screen.php:254
-msgid "Click a step to return to it. Later steps stay available until you make a new change."
+msgid ""
+"Click a step to return to it. Later steps stay available until you make a "
+"new change."
 msgstr ""
 
 #: src/Builder/Editor_Screen.php:255
@@ -699,7 +685,9 @@ msgid "The editor needs a wider screen"
 msgstr ""
 
 #: src/Builder/Editor_Screen.php:284
-msgid "On a phone the panels cover the page. Open the editor on a computer or a tablet held sideways."
+msgid ""
+"On a phone the panels cover the page. Open the editor on a computer or a "
+"tablet held sideways."
 msgstr ""
 
 #: src/Builder/Editor_Screen.php:285
@@ -768,8 +756,7 @@ msgstr ""
 msgid "No icons found."
 msgstr ""
 
-#: src/Builder/Editor_Screen.php:304
-#: src/Widgets/Free/Gallery.php:169
+#: src/Builder/Editor_Screen.php:304 src/Widgets/Free/Gallery.php:169
 msgid "Close"
 msgstr ""
 
@@ -784,11 +771,15 @@ msgid "Premium widget: requires an active licence"
 msgstr ""
 
 #: src/Builder/Editor_Screen.php:308
-msgid "Your licence has expired. Premium widgets stay editable for a few more days - please renew."
+msgid ""
+"Your licence has expired. Premium widgets stay editable for a few more days "
+"- please renew."
 msgstr ""
 
 #: src/Builder/Editor_Screen.php:309
-msgid "Your licence has expired. Premium widgets are read-only: you can keep or remove them, but not add or change them. Published pages are not affected."
+msgid ""
+"Your licence has expired. Premium widgets are read-only: you can keep or "
+"remove them, but not add or change them. Published pages are not affected."
 msgstr ""
 
 #: src/Builder/Editor_Screen.php:310
@@ -804,7 +795,10 @@ msgid "Unavailable widget"
 msgstr ""
 
 #: src/Builder/Editor_Screen.php:316
-msgid "The plugin or module of this widget is switched off. The widget stays in the layout and works again after you switch it back on. You can move, rename or delete it."
+msgid ""
+"The plugin or module of this widget is switched off. The widget stays in the"
+" layout and works again after you switch it back on. You can move, rename or"
+" delete it."
 msgstr ""
 
 #: src/Builder/Editor_Screen.php:317
@@ -895,8 +889,7 @@ msgstr ""
 msgid "Editing for:"
 msgstr ""
 
-#: src/Builder/Editor_Screen.php:339
-#: src/Widgets/Free/Tabs.php:43
+#: src/Builder/Editor_Screen.php:339 src/Widgets/Free/Tabs.php:43
 msgid "Layout"
 msgstr ""
 
@@ -908,10 +901,8 @@ msgstr ""
 msgid "Appearance"
 msgstr ""
 
-#: src/Builder/Editor_Screen.php:342
-#: src/Widgets/Free/Accordion.php:35
-#: src/Widgets/Free/Tabs.php:38
-#: src/Widgets/Free/Text.php:26
+#: src/Builder/Editor_Screen.php:342 src/Widgets/Free/Accordion.php:35
+#: src/Widgets/Free/Tabs.php:38 src/Widgets/Free/Text.php:26
 msgid "Content"
 msgstr ""
 
@@ -935,13 +926,11 @@ msgstr ""
 msgid "Something is set in this group"
 msgstr ""
 
-#: src/Builder/Editor_Screen.php:348
-#: src/Core/Site_Health.php:27
+#: src/Builder/Editor_Screen.php:348 src/Core/Site_Health.php:27
 msgid "Yes"
 msgstr ""
 
-#: src/Builder/Editor_Screen.php:349
-#: src/Core/Site_Health.php:28
+#: src/Builder/Editor_Screen.php:349 src/Core/Site_Health.php:28
 msgid "No"
 msgstr ""
 
@@ -953,8 +942,7 @@ msgstr ""
 msgid "Margin"
 msgstr ""
 
-#: src/Builder/Editor_Screen.php:352
-#: src/Widgets/Free/Divider.php:47
+#: src/Builder/Editor_Screen.php:352 src/Widgets/Free/Divider.php:47
 msgid "Width"
 msgstr ""
 
@@ -1018,8 +1006,7 @@ msgstr ""
 msgid "Anchor ID"
 msgstr ""
 
-#: src/Builder/Editor_Screen.php:368
-#: src/Widgets/Free/Heading.php:32
+#: src/Builder/Editor_Screen.php:368 src/Widgets/Free/Heading.php:32
 msgid "HTML tag"
 msgstr ""
 
@@ -1047,10 +1034,8 @@ msgstr ""
 msgid "Gap"
 msgstr ""
 
-#: src/Builder/Editor_Screen.php:375
-#: src/Widgets/Free/Counter.php:46
-#: src/Widgets/Free/Gallery.php:35
-#: src/Widgets/Free/Stats.php:41
+#: src/Builder/Editor_Screen.php:375 src/Widgets/Free/Counter.php:46
+#: src/Widgets/Free/Gallery.php:35 src/Widgets/Free/Stats.php:41
 msgid "Columns"
 msgstr ""
 
@@ -1126,8 +1111,7 @@ msgstr ""
 msgid "Background image"
 msgstr ""
 
-#: src/Builder/Editor_Screen.php:389
-#: src/Widgets/Free/Gallery.php:77
+#: src/Builder/Editor_Screen.php:389 src/Widgets/Free/Gallery.php:77
 #: src/Widgets/Free/Image.php:32
 msgid "Image size"
 msgstr ""
@@ -1176,16 +1160,11 @@ msgstr ""
 msgid "Original size"
 msgstr ""
 
-#: src/Builder/Editor_Screen.php:401
-#: src/Widgets/Free/Divider.php:71
-#: src/Widgets/Free/Heading.php:49
-#: src/Widgets/Free/Icon.php:51
-#: src/Widgets/Free/Icon_Box.php:36
-#: src/Widgets/Free/Image.php:62
-#: src/Widgets/Free/Quote.php:33
-#: src/Widgets/Free/Rating.php:50
-#: src/Widgets/Free/Slider.php:70
-#: src/Widgets/Free/Social_Icons.php:99
+#: src/Builder/Editor_Screen.php:401 src/Widgets/Free/Divider.php:71
+#: src/Widgets/Free/Heading.php:49 src/Widgets/Free/Icon.php:51
+#: src/Widgets/Free/Icon_Box.php:36 src/Widgets/Free/Image.php:62
+#: src/Widgets/Free/Quote.php:33 src/Widgets/Free/Rating.php:50
+#: src/Widgets/Free/Slider.php:70 src/Widgets/Free/Social_Icons.php:99
 #: src/Widgets/Free/Text.php:36
 msgid "Center"
 msgstr ""
@@ -1198,28 +1177,19 @@ msgstr ""
 msgid "Bottom"
 msgstr ""
 
-#: src/Builder/Editor_Screen.php:404
-#: src/Widgets/Free/Divider.php:70
-#: src/Widgets/Free/Heading.php:48
-#: src/Widgets/Free/Icon.php:51
-#: src/Widgets/Free/Icon_Box.php:35
-#: src/Widgets/Free/Image.php:61
-#: src/Widgets/Free/Quote.php:32
-#: src/Widgets/Free/Rating.php:50
-#: src/Widgets/Free/Slider.php:70
-#: src/Widgets/Free/Social_Icons.php:98
+#: src/Builder/Editor_Screen.php:404 src/Widgets/Free/Divider.php:70
+#: src/Widgets/Free/Heading.php:48 src/Widgets/Free/Icon.php:51
+#: src/Widgets/Free/Icon_Box.php:35 src/Widgets/Free/Image.php:61
+#: src/Widgets/Free/Quote.php:32 src/Widgets/Free/Rating.php:50
+#: src/Widgets/Free/Slider.php:70 src/Widgets/Free/Social_Icons.php:98
 #: src/Widgets/Free/Text.php:35
 msgid "Left"
 msgstr ""
 
-#: src/Builder/Editor_Screen.php:405
-#: src/Widgets/Free/Divider.php:72
-#: src/Widgets/Free/Heading.php:50
-#: src/Widgets/Free/Icon.php:51
-#: src/Widgets/Free/Image.php:63
-#: src/Widgets/Free/Rating.php:50
-#: src/Widgets/Free/Social_Icons.php:100
-#: src/Widgets/Free/Text.php:37
+#: src/Builder/Editor_Screen.php:405 src/Widgets/Free/Divider.php:72
+#: src/Widgets/Free/Heading.php:50 src/Widgets/Free/Icon.php:51
+#: src/Widgets/Free/Image.php:63 src/Widgets/Free/Rating.php:50
+#: src/Widgets/Free/Social_Icons.php:100 src/Widgets/Free/Text.php:37
 msgid "Right"
 msgstr ""
 
@@ -1323,8 +1293,7 @@ msgstr ""
 msgid "Semi-bold"
 msgstr ""
 
-#: src/Builder/Editor_Screen.php:431
-#: src/Builder/Editor_Screen.php:463
+#: src/Builder/Editor_Screen.php:431 src/Builder/Editor_Screen.php:463
 msgid "Bold"
 msgstr ""
 
@@ -1332,18 +1301,15 @@ msgstr ""
 msgid "Solid line"
 msgstr ""
 
-#: src/Builder/Editor_Screen.php:433
-#: src/Widgets/Free/Divider.php:31
+#: src/Builder/Editor_Screen.php:433 src/Widgets/Free/Divider.php:31
 msgid "Dashed"
 msgstr ""
 
-#: src/Builder/Editor_Screen.php:434
-#: src/Widgets/Free/Divider.php:32
+#: src/Builder/Editor_Screen.php:434 src/Widgets/Free/Divider.php:32
 msgid "Dotted"
 msgstr ""
 
-#: src/Builder/Editor_Screen.php:435
-#: src/Widgets/Free/Gallery.php:56
+#: src/Builder/Editor_Screen.php:435 src/Widgets/Free/Gallery.php:56
 msgid "None"
 msgstr ""
 
@@ -1380,7 +1346,9 @@ msgid "Invalid value. Use e.g. 16px, 2rem, 50% or token:gap-m."
 msgstr ""
 
 #: src/Builder/Editor_Screen.php:444
-msgid "This page already has content. Saving will replace it (a backup copy is kept)."
+msgid ""
+"This page already has content. Saving will replace it (a backup copy is "
+"kept)."
 msgstr ""
 
 #: src/Builder/Editor_Screen.php:445
@@ -1423,8 +1391,7 @@ msgstr ""
 msgid "Add title"
 msgstr ""
 
-#: src/Builder/Editor_Screen.php:456
-#: src/Widgets/Free/Accordion.php:34
+#: src/Builder/Editor_Screen.php:456 src/Widgets/Free/Accordion.php:34
 #: src/Widgets/Free/Toc.php:30
 msgid "Title"
 msgstr ""
@@ -1469,15 +1436,12 @@ msgstr ""
 msgid "Bulleted list"
 msgstr ""
 
-#: src/Builder/Editor_Screen.php:468
-#: src/Widgets/Free/Toc.php:41
+#: src/Builder/Editor_Screen.php:468 src/Widgets/Free/Toc.php:41
 msgid "Numbered list"
 msgstr ""
 
-#: src/Builder/Editor_Screen.php:469
-#: src/Widgets/Free/Quote.php:16
-#: src/Widgets/Free/Quote.php:25
-#: src/Widgets/Free/Testimonial.php:25
+#: src/Builder/Editor_Screen.php:469 src/Widgets/Free/Quote.php:16
+#: src/Widgets/Free/Quote.php:25 src/Widgets/Free/Testimonial.php:25
 msgid "Quote"
 msgstr ""
 
@@ -1497,8 +1461,7 @@ msgstr ""
 msgid "Clear formatting"
 msgstr ""
 
-#: src/Builder/Editor_Screen.php:474
-#: src/Widgets/Free/Button.php:36
+#: src/Builder/Editor_Screen.php:474 src/Widgets/Free/Button.php:36
 #: src/Widgets/Free/Image.php:48
 msgid "Link"
 msgstr ""
@@ -1511,58 +1474,61 @@ msgstr ""
 msgid "HTML view"
 msgstr ""
 
-#: src/Builder/Gutenberg_Bridge.php:45
-#: src/Builder/Gutenberg_Bridge.php:80
-#: src/Builder/Gutenberg_Bridge.php:96
-#: src/Builder/Gutenberg_Bridge.php:112
+#: src/Builder/Gutenberg_Bridge.php:45 src/Builder/Gutenberg_Bridge.php:80
+#: src/Builder/Gutenberg_Bridge.php:96 src/Builder/Gutenberg_Bridge.php:112
 msgid "Edit with HexaBuilder"
 msgstr ""
 
 #: src/Builder/Gutenberg_Bridge.php:78
-msgid "This content is managed by HexaBuilder. Changes made to the content here are not kept - the page is always generated from its HexaBuilder layout."
+msgid ""
+"This content is managed by HexaBuilder. Changes made to the content here are"
+" not kept - the page is always generated from its HexaBuilder layout."
 msgstr ""
 
-#: src/Builder/Storage.php:86
-#: src/Rest/Rest.php:235
+#: src/Builder/Storage.php:86 src/Rest/Rest.php:235
 msgid "The selected post does not exist."
 msgstr ""
 
-#: src/Builder/Storage.php:91
-#: src/Rest/Rest.php:112
-#: src/Rest/Rest.php:288
+#: src/Builder/Storage.php:91 src/Rest/Rest.php:112 src/Rest/Rest.php:288
 msgid "Invalid JSON."
 msgstr ""
 
 #: src/Core/Privacy.php:21
-msgid "The free version of HexaBuilder does not send any data to external servers and does not set cookies."
+msgid ""
+"The free version of HexaBuilder does not send any data to external servers "
+"and does not set cookies."
 msgstr ""
 
 #: src/Core/Privacy.php:22
-msgid "If a page uses the Video widget with a YouTube or Vimeo video, or the Map widget, the player or map is loaded from that service only after the visitor clicks it. From then on the service (Google for YouTube and Google Maps, Vimeo, or the OpenStreetMap Foundation) receives the visitor's IP address and browser data and may set its own cookies, under its own privacy policy."
+msgid ""
+"If a page uses the Video widget with a YouTube or Vimeo video, or the Map "
+"widget, the player or map is loaded from that service only after the visitor"
+" clicks it. From then on the service (Google for YouTube and Google Maps, "
+"Vimeo, or the OpenStreetMap Foundation) receives the visitor's IP address "
+"and browser data and may set its own cookies, under its own privacy policy."
 msgstr ""
 
 #: src/Core/Privacy.php:23
-msgid "If you activate a paid licence, the licensing service receives, only after your explicit consent: your site address, the licence key, and the versions of WordPress, PHP and the plugin. Usage statistics are never collected unless you opt in separately. You can deactivate the licence at any time."
+msgid ""
+"If you activate a paid licence, the licensing service receives, only after "
+"your explicit consent: your site address, the licence key, and the versions "
+"of WordPress, PHP and the plugin. Usage statistics are never collected "
+"unless you opt in separately. You can deactivate the licence at any time."
 msgstr ""
 
-#: src/Core/Settings.php:45
-#: src/Widgets/Free/Icon.php:43
-#: src/Widgets/Free/Progress.php:54
-#: src/Widgets/Free/Rating.php:44
+#: src/Core/Settings.php:45 src/Widgets/Free/Icon.php:43
+#: src/Widgets/Free/Progress.php:54 src/Widgets/Free/Rating.php:44
 #: src/Widgets/Free/Social_Icons.php:80
 msgid "Primary colour"
 msgstr ""
 
-#: src/Core/Settings.php:46
-#: src/Widgets/Free/Icon.php:43
+#: src/Core/Settings.php:46 src/Widgets/Free/Icon.php:43
 #: src/Widgets/Free/Progress.php:54
 msgid "Secondary colour"
 msgstr ""
 
-#: src/Core/Settings.php:47
-#: src/Widgets/Free/Icon.php:43
-#: src/Widgets/Free/Progress.php:54
-#: src/Widgets/Free/Rating.php:44
+#: src/Core/Settings.php:47 src/Widgets/Free/Icon.php:43
+#: src/Widgets/Free/Progress.php:54 src/Widgets/Free/Rating.php:44
 #: src/Widgets/Free/Social_Icons.php:79
 msgid "Text colour"
 msgstr ""
@@ -1590,11 +1556,14 @@ msgstr ""
 #. translators: 1: entered value, 2: value used
 #: src/Core/Settings.php:161
 #, php-format
-msgid "A breakpoint of %1$d px is outside 320-2560 px and was changed to %2$d px."
+msgid ""
+"A breakpoint of %1$d px is outside 320-2560 px and was changed to %2$d px."
 msgstr ""
 
 #: src/Core/Settings.php:166
-msgid "The phone breakpoint must be smaller than the tablet one; the default breakpoints were restored."
+msgid ""
+"The phone breakpoint must be smaller than the tablet one; the default "
+"breakpoints were restored."
 msgstr ""
 
 #: src/Core/Settings.php:175
@@ -1660,7 +1629,8 @@ msgid "HexaBuilder can write its CSS files"
 msgstr ""
 
 #: src/Core/Site_Health.php:69
-msgid "The uploads directory is writable, so styles are served as cached files."
+msgid ""
+"The uploads directory is writable, so styles are served as cached files."
 msgstr ""
 
 #: src/Core/Site_Health.php:75
@@ -1668,7 +1638,10 @@ msgid "HexaBuilder cannot write its CSS files"
 msgstr ""
 
 #: src/Core/Site_Health.php:76
-msgid "The uploads directory is not writable. HexaBuilder falls back to inline styles, which works but is slower. Check the permissions of wp-content/uploads."
+msgid ""
+"The uploads directory is not writable. HexaBuilder falls back to inline "
+"styles, which works but is slower. Check the permissions of wp-"
+"content/uploads."
 msgstr ""
 
 #: src/Rest/Rest.php:106
@@ -1687,8 +1660,7 @@ msgstr ""
 msgid "Accordion / FAQ"
 msgstr ""
 
-#: src/Widgets/Free/Accordion.php:27
-#: src/Widgets/Free/Icon_List.php:28
+#: src/Widgets/Free/Accordion.php:27 src/Widgets/Free/Icon_List.php:28
 #: src/Widgets/Free/Stats.php:27
 msgid "Items"
 msgstr ""
@@ -1697,8 +1669,7 @@ msgstr ""
 msgid "First question"
 msgstr ""
 
-#: src/Widgets/Free/Accordion.php:30
-#: src/Widgets/Free/Accordion.php:31
+#: src/Widgets/Free/Accordion.php:30 src/Widgets/Free/Accordion.php:31
 msgid "The answer goes here."
 msgstr ""
 
@@ -1718,8 +1689,7 @@ msgstr ""
 msgid "Add FAQ structured data (JSON-LD). Use on one accordion per page."
 msgstr ""
 
-#: src/Widgets/Free/Breadcrumbs.php:19
-#: src/Widgets/Free/Breadcrumbs.php:148
+#: src/Widgets/Free/Breadcrumbs.php:19 src/Widgets/Free/Breadcrumbs.php:148
 msgid "Breadcrumbs"
 msgstr ""
 
@@ -1727,8 +1697,7 @@ msgstr ""
 msgid "Name of the home page"
 msgstr ""
 
-#: src/Widgets/Free/Breadcrumbs.php:32
-#: src/Widgets/Free/Breadcrumbs.php:101
+#: src/Widgets/Free/Breadcrumbs.php:32 src/Widgets/Free/Breadcrumbs.php:101
 msgid "Home"
 msgstr ""
 
@@ -1758,19 +1727,16 @@ msgstr ""
 msgid "Button"
 msgstr ""
 
-#: src/Widgets/Free/Button.php:30
-#: src/Widgets/Free/Progress.php:38
+#: src/Widgets/Free/Button.php:30 src/Widgets/Free/Progress.php:38
 #: src/Widgets/Free/Tabs.php:37
 msgid "Label"
 msgstr ""
 
-#: src/Widgets/Free/Button.php:44
-#: src/Widgets/Free/Divider.php:61
+#: src/Widgets/Free/Button.php:44 src/Widgets/Free/Divider.php:61
 msgid "Primary"
 msgstr ""
 
-#: src/Widgets/Free/Button.php:45
-#: src/Widgets/Free/Divider.php:62
+#: src/Widgets/Free/Button.php:45 src/Widgets/Free/Divider.php:62
 msgid "Secondary"
 msgstr ""
 
@@ -1782,47 +1748,33 @@ msgstr ""
 msgid "Theme button"
 msgstr ""
 
-#: src/Widgets/Free/Button.php:52
-#: src/Widgets/Free/Icon.php:29
-#: src/Widgets/Free/Rating.php:36
-#: src/Widgets/Free/Social_Icons.php:85
+#: src/Widgets/Free/Button.php:52 src/Widgets/Free/Icon.php:29
+#: src/Widgets/Free/Rating.php:36 src/Widgets/Free/Social_Icons.php:85
 msgid "Size"
 msgstr ""
 
-#: src/Widgets/Free/Button.php:55
-#: src/Widgets/Free/Gallery.php:57
-#: src/Widgets/Free/Icon.php:31
-#: src/Widgets/Free/Progress.php:48
-#: src/Widgets/Free/Rating.php:38
-#: src/Widgets/Free/Social_Icons.php:88
+#: src/Widgets/Free/Button.php:55 src/Widgets/Free/Gallery.php:57
+#: src/Widgets/Free/Icon.php:31 src/Widgets/Free/Progress.php:48
+#: src/Widgets/Free/Rating.php:38 src/Widgets/Free/Social_Icons.php:88
 msgid "Small"
 msgstr ""
 
-#: src/Widgets/Free/Button.php:56
-#: src/Widgets/Free/Divider.php:51
-#: src/Widgets/Free/Gallery.php:58
-#: src/Widgets/Free/Gallery.php:81
-#: src/Widgets/Free/Icon.php:31
-#: src/Widgets/Free/Image.php:36
-#: src/Widgets/Free/Progress.php:48
-#: src/Widgets/Free/Rating.php:38
+#: src/Widgets/Free/Button.php:56 src/Widgets/Free/Divider.php:51
+#: src/Widgets/Free/Gallery.php:58 src/Widgets/Free/Gallery.php:81
+#: src/Widgets/Free/Icon.php:31 src/Widgets/Free/Image.php:36
+#: src/Widgets/Free/Progress.php:48 src/Widgets/Free/Rating.php:38
 #: src/Widgets/Free/Social_Icons.php:89
 msgid "Medium"
 msgstr ""
 
-#: src/Widgets/Free/Button.php:57
-#: src/Widgets/Free/Gallery.php:59
-#: src/Widgets/Free/Gallery.php:82
-#: src/Widgets/Free/Icon.php:31
-#: src/Widgets/Free/Image.php:37
-#: src/Widgets/Free/Progress.php:48
-#: src/Widgets/Free/Rating.php:38
-#: src/Widgets/Free/Social_Icons.php:90
+#: src/Widgets/Free/Button.php:57 src/Widgets/Free/Gallery.php:59
+#: src/Widgets/Free/Gallery.php:82 src/Widgets/Free/Icon.php:31
+#: src/Widgets/Free/Image.php:37 src/Widgets/Free/Progress.php:48
+#: src/Widgets/Free/Rating.php:38 src/Widgets/Free/Social_Icons.php:90
 msgid "Large"
 msgstr ""
 
-#: src/Widgets/Free/Button.php:62
-#: src/Widgets/Free/Image.php:53
+#: src/Widgets/Free/Button.php:62 src/Widgets/Free/Image.php:53
 #: src/Widgets/Free/Social_Icons.php:105
 msgid "Open in a new tab"
 msgstr ""
@@ -1831,13 +1783,11 @@ msgstr ""
 msgid "Animated numbers"
 msgstr ""
 
-#: src/Widgets/Free/Counter.php:30
-#: src/Widgets/Free/Stats.php:16
+#: src/Widgets/Free/Counter.php:30 src/Widgets/Free/Stats.php:16
 msgid "Numbers"
 msgstr ""
 
-#: src/Widgets/Free/Counter.php:33
-#: src/Widgets/Free/Stats.php:30
+#: src/Widgets/Free/Counter.php:33 src/Widgets/Free/Stats.php:30
 msgid "Projects"
 msgstr ""
 
@@ -1845,8 +1795,7 @@ msgstr ""
 msgid "Happy clients"
 msgstr ""
 
-#: src/Widgets/Free/Counter.php:35
-#: src/Widgets/Free/Stats.php:32
+#: src/Widgets/Free/Counter.php:35 src/Widgets/Free/Stats.php:32
 msgid "Years"
 msgstr ""
 
@@ -1862,8 +1811,7 @@ msgstr ""
 msgid "After the number (e.g. + or %)"
 msgstr ""
 
-#: src/Widgets/Free/Counter.php:41
-#: src/Widgets/Free/Stats.php:36
+#: src/Widgets/Free/Counter.php:41 src/Widgets/Free/Stats.php:36
 msgid "Caption"
 msgstr ""
 
@@ -1895,8 +1843,7 @@ msgstr ""
 msgid "Short"
 msgstr ""
 
-#: src/Widgets/Free/Divider.php:57
-#: src/Widgets/Free/Icon.php:41
+#: src/Widgets/Free/Divider.php:57 src/Widgets/Free/Icon.php:41
 #: src/Widgets/Free/Progress.php:52
 msgid "Colour"
 msgstr ""
@@ -1905,14 +1852,10 @@ msgstr ""
 msgid "Muted"
 msgstr ""
 
-#: src/Widgets/Free/Divider.php:67
-#: src/Widgets/Free/Heading.php:45
-#: src/Widgets/Free/Icon.php:49
-#: src/Widgets/Free/Icon_Box.php:32
-#: src/Widgets/Free/Image.php:58
-#: src/Widgets/Free/Quote.php:29
-#: src/Widgets/Free/Rating.php:48
-#: src/Widgets/Free/Social_Icons.php:95
+#: src/Widgets/Free/Divider.php:67 src/Widgets/Free/Heading.php:45
+#: src/Widgets/Free/Icon.php:49 src/Widgets/Free/Icon_Box.php:32
+#: src/Widgets/Free/Image.php:58 src/Widgets/Free/Quote.php:29
+#: src/Widgets/Free/Rating.php:48 src/Widgets/Free/Social_Icons.php:95
 #: src/Widgets/Free/Text.php:32
 msgid "Alignment"
 msgstr ""
@@ -1933,8 +1876,7 @@ msgstr ""
 msgid "Columns on mobile"
 msgstr ""
 
-#: src/Widgets/Free/Gallery.php:64
-#: src/Widgets/Free/Slider.php:49
+#: src/Widgets/Free/Gallery.php:64 src/Widgets/Free/Slider.php:49
 #: src/Widgets/Free/Video.php:69
 msgid "Shape"
 msgstr ""
@@ -1947,8 +1889,7 @@ msgstr ""
 msgid "3:4 (portrait)"
 msgstr ""
 
-#: src/Widgets/Free/Gallery.php:80
-#: src/Widgets/Free/Image.php:35
+#: src/Widgets/Free/Gallery.php:80 src/Widgets/Free/Image.php:35
 msgid "Thumbnail"
 msgstr ""
 
@@ -1988,24 +1929,18 @@ msgstr ""
 msgid "Next image"
 msgstr ""
 
-#: src/Widgets/Free/Heading.php:15
-#: src/Widgets/Free/Icon_Box.php:27
-#: src/Widgets/Free/Notice.php:38
-#: src/Widgets/Free/Slider.php:40
+#: src/Widgets/Free/Heading.php:15 src/Widgets/Free/Icon_Box.php:27
+#: src/Widgets/Free/Notice.php:38 src/Widgets/Free/Slider.php:40
 msgid "Heading"
 msgstr ""
 
-#: src/Widgets/Free/Heading.php:26
-#: src/Widgets/Free/Icon_Box.php:28
-#: src/Widgets/Free/Icon_List.php:35
-#: src/Widgets/Free/Notice.php:39
-#: src/Widgets/Free/Slider.php:41
-#: src/Widgets/Free/Text.php:15
+#: src/Widgets/Free/Heading.php:26 src/Widgets/Free/Icon_Box.php:28
+#: src/Widgets/Free/Icon_List.php:35 src/Widgets/Free/Notice.php:39
+#: src/Widgets/Free/Slider.php:41 src/Widgets/Free/Text.php:15
 msgid "Text"
 msgstr ""
 
-#: src/Widgets/Free/Icon.php:17
-#: src/Widgets/Free/Icon.php:26
+#: src/Widgets/Free/Icon.php:17 src/Widgets/Free/Icon.php:26
 #: src/Widgets/Free/Icon_Box.php:26
 msgid "Icon"
 msgstr ""
@@ -2014,23 +1949,19 @@ msgstr ""
 msgid "Very large"
 msgstr ""
 
-#: src/Widgets/Free/Icon.php:37
-#: src/Widgets/Free/Social_Icons.php:68
+#: src/Widgets/Free/Icon.php:37 src/Widgets/Free/Social_Icons.php:68
 msgid "Icon only"
 msgstr ""
 
-#: src/Widgets/Free/Icon.php:37
-#: src/Widgets/Free/Social_Icons.php:69
+#: src/Widgets/Free/Icon.php:37 src/Widgets/Free/Social_Icons.php:69
 msgid "Circle"
 msgstr ""
 
-#: src/Widgets/Free/Icon.php:37
-#: src/Widgets/Free/Social_Icons.php:70
+#: src/Widgets/Free/Icon.php:37 src/Widgets/Free/Social_Icons.php:70
 msgid "Rounded square"
 msgstr ""
 
-#: src/Widgets/Free/Icon.php:45
-#: src/Widgets/Free/Icon_Box.php:29
+#: src/Widgets/Free/Icon.php:45 src/Widgets/Free/Icon_Box.php:29
 msgid "Link (optional)"
 msgstr ""
 
@@ -2074,8 +2005,7 @@ msgstr ""
 msgid "Icon (default for all items)"
 msgstr ""
 
-#: src/Widgets/Free/Image.php:16
-#: src/Widgets/Free/Image.php:27
+#: src/Widgets/Free/Image.php:16 src/Widgets/Free/Image.php:27
 #: src/Widgets/Free/Slider.php:39
 msgid "Image"
 msgstr ""
@@ -2116,8 +2046,7 @@ msgstr ""
 msgid "Zoom"
 msgstr ""
 
-#: src/Widgets/Free/Map.php:44
-#: src/Widgets/Free/Spacer.php:29
+#: src/Widgets/Free/Map.php:44 src/Widgets/Free/Spacer.php:29
 msgid "Height"
 msgstr ""
 
@@ -2132,7 +2061,9 @@ msgstr ""
 #. translators: %s: map service name
 #: src/Widgets/Free/Map.php:96
 #, php-format
-msgid "The map is loaded from %s only after you click. The service then receives your IP address."
+msgid ""
+"The map is loaded from %s only after you click. The service then receives "
+"your IP address."
 msgstr ""
 
 #: src/Widgets/Free/Map.php:97
@@ -2250,7 +2181,9 @@ msgid "Shortcode, e.g. [contact-form-7 id=\"123\"]"
 msgstr ""
 
 #: src/Widgets/Free/Shortcode.php:74
-msgid "No active shortcode found. Check the spelling and that the plugin that provides it is active."
+msgid ""
+"No active shortcode found. Check the spelling and that the plugin that "
+"provides it is active."
 msgstr ""
 
 #: src/Widgets/Free/Slider.php:22
@@ -2389,8 +2322,7 @@ msgstr ""
 msgid "Number"
 msgstr ""
 
-#: src/Widgets/Free/Tabs.php:19
-#: src/Widgets/Free/Tabs.php:30
+#: src/Widgets/Free/Tabs.php:19 src/Widgets/Free/Tabs.php:30
 msgid "Tabs"
 msgstr ""
 
@@ -2448,8 +2380,7 @@ msgstr ""
 msgid "Rated %d out of 5"
 msgstr ""
 
-#: src/Widgets/Free/Toc.php:21
-#: src/Widgets/Free/Toc.php:57
+#: src/Widgets/Free/Toc.php:21 src/Widgets/Free/Toc.php:57
 msgid "Table of contents"
 msgstr ""
 
@@ -2617,11 +2548,14 @@ msgid "Scripts and embedded frames run on the page, not in the editor."
 msgstr ""
 
 #: src/Widgets/Free/Html.php
-msgid "Your account can add only basic HTML. Scripts, styles and embedded frames are removed when you save."
+msgid ""
+"Your account can add only basic HTML. Scripts, styles and embedded frames "
+"are removed when you save."
 msgstr ""
 
 #: src/Widgets/Free/Html.php
-msgid "This code has parts that work only on the page. Use Preview to see them."
+msgid ""
+"This code has parts that work only on the page. Use Preview to see them."
 msgstr ""
 
 #: src/Widgets/Free/Button.php
@@ -2674,7 +2608,9 @@ msgid "Remove elements"
 msgstr ""
 
 #: src/Builder/Editor_Screen.php
-msgid "Everything you add now goes inside this item. Its title and order are set in the widget."
+msgid ""
+"Everything you add now goes inside this item. Its title and order are set in"
+" the widget."
 msgstr ""
 
 #: src/Builder/Editor_Screen.php
@@ -2838,11 +2774,15 @@ msgid "Even cards (titles and buttons line up)"
 msgstr ""
 
 #: src/Builder/Editor_Screen.php
-msgid "Every element inside becomes a hexagon. What does not fit in it is cut off, so keep the texts short or choose fewer columns."
+msgid ""
+"Every element inside becomes a hexagon. What does not fit in it is cut off, "
+"so keep the texts short or choose fewer columns."
 msgstr ""
 
 #: src/Builder/Editor_Screen.php
-msgid "Every container inside is a card. The first elements of all cards share one row, the second ones the next row and so on."
+msgid ""
+"Every container inside is a card. The first elements of all cards share one "
+"row, the second ones the next row and so on."
 msgstr ""
 
 #: src/Builder/Editor_Screen.php
@@ -3011,7 +2951,9 @@ msgid "Above the elements"
 msgstr ""
 
 #: src/Widgets/Free/Brace.php
-msgid "Put the brace in a row next to a container, or in a column under or above it. It takes the height or width of that container."
+msgid ""
+"Put the brace in a row next to a container, or in a column under or above "
+"it. It takes the height or width of that container."
 msgstr ""
 
 #: src/Widgets/Free/Brace.php
@@ -3356,7 +3298,8 @@ msgid "The text follows"
 msgstr ""
 
 #: src/Widgets/Free/Text_Wrap.php
-msgid "The edge of a cut-out picture (PNG or WebP with a transparent background)"
+msgid ""
+"The edge of a cut-out picture (PNG or WebP with a transparent background)"
 msgstr ""
 
 #: src/Widgets/Free/Text_Wrap.php
@@ -3388,7 +3331,8 @@ msgid "Space between the picture and the text"
 msgstr ""
 
 #: src/Widgets/Free/Text_Wrap.php
-msgid "Write a longer text here, so that it can flow along the edge of the picture."
+msgid ""
+"Write a longer text here, so that it can flow along the edge of the picture."
 msgstr ""
 
 #: src/Widgets/Free/Envelope.php
@@ -3412,7 +3356,9 @@ msgid "You are invited"
 msgstr ""
 
 #: src/Widgets/Free/Envelope.php
-msgid "Write here what is in the envelope: an invitation, a coupon or a thank-you note."
+msgid ""
+"Write here what is in the envelope: an invitation, a coupon or a thank-you "
+"note."
 msgstr ""
 
 #: src/Widgets/Free/Envelope.php
@@ -3476,7 +3422,12 @@ msgid "Full width of the board (px)"
 msgstr ""
 
 #: src/Builder/Editor_Screen.php
-msgid "At this width the elements have their own size. On a narrower or wider screen the whole board, with its texts, gets smaller or larger like a picture. For a phone you can set a smaller number and arrange the elements again. If the theme changes text sizes on phones, give the texts their own font size."
+msgid ""
+"At this width the elements have their own size. On a narrower or wider "
+"screen the whole board, with its texts, gets smaller or larger like a "
+"picture. For a phone you can set a smaller number and arrange the elements "
+"again. If the theme changes text sizes on phones, give the texts their own "
+"font size."
 msgstr ""
 
 #: src/Builder/Editor_Screen.php
@@ -3520,17 +3471,444 @@ msgid "Cork board (pinned notes)"
 msgstr ""
 
 #: src/Builder/Editor_Screen.php
-msgid "Drag the elements on the page to any place, also over each other. The one further down the list lies on top. Elements can have different places on a tablet and a phone."
+msgid ""
+"Drag the elements on the page to any place, also over each other. The one "
+"further down the list lies on top. Elements can have different places on a "
+"tablet and a phone."
 msgstr ""
 
 #: src/Builder/Editor_Screen.php
-msgid "Every element starts lower and further to the right than the one before. The number of columns decides how wide the steps are."
+msgid ""
+"Every element starts lower and further to the right than the one before. The"
+" number of columns decides how wide the steps are."
 msgstr ""
 
 #: src/Builder/Editor_Screen.php
-msgid "Headings and pictures at the beginning take the whole width. The texts after them flow from column to column."
+msgid ""
+"Headings and pictures at the beginning take the whole width. The texts after"
+" them flow from column to column."
 msgstr ""
 
 #: src/Builder/Editor_Screen.php
-msgid "Every element is a coloured note with a pin and a picture gets a white frame. The colours can be changed in the elements."
+msgid ""
+"Every element is a coloured note with a pin and a picture gets a white "
+"frame. The colours can be changed in the elements."
+msgstr ""
+
+msgid "Logo and colours"
+msgstr ""
+
+msgid "palette, brand"
+msgstr ""
+
+msgid "Fonts"
+msgstr ""
+
+msgid "typography, typeface"
+msgstr ""
+
+msgid "menu, navigation"
+msgstr ""
+
+msgid "Texts and contact"
+msgstr ""
+
+msgid "company, phone, e-mail, address, terms, privacy"
+msgstr ""
+
+msgid "width, breakpoints, CSS, theme"
+msgstr ""
+
+msgid "Templates"
+msgstr ""
+
+msgid "Licences"
+msgstr ""
+
+#. translators: %d: number of new items
+msgid "new"
+msgstr ""
+
+msgid "Build with HexaBuilder"
+msgstr ""
+
+msgid "Search, e.g. discounts"
+msgstr ""
+
+msgid "Nothing found. The module may be switched off."
+msgstr ""
+
+#. translators: %s: name of a widget or a module
+#, php-format
+msgid "What is this for: %s"
+msgstr ""
+
+msgid "What it is for"
+msgstr ""
+
+msgid "What can be set"
+msgstr ""
+
+msgid "Similar"
+msgstr ""
+
+msgid "See examples"
+msgstr ""
+
+#. translators: %s: name of a widget
+#, php-format
+msgid "Example: %s"
+msgstr ""
+
+msgid ""
+"This is how it looks right after you add it, in the colours of this site. "
+"Elements that need your photos or data are empty until you choose them."
+msgstr ""
+
+msgid "It has no settings."
+msgstr ""
+
+msgid "This widget is part of HexaBuilder PRO."
+msgstr ""
+
+msgid "All widgets"
+msgstr ""
+
+msgid ""
+"HexaApp plugins on this site. Pages that already use PRO features keep "
+"working without a licence."
+msgstr ""
+
+msgid "Modules"
+msgstr ""
+
+msgid ""
+"Use this logo and these colours in every module, also where a module has its"
+" own"
+msgstr ""
+
+msgid "Use these details in every module, also where a module has its own"
+msgstr ""
+
+msgid ""
+"Done once, when you save. A module can get its own values again in its "
+"settings."
+msgstr ""
+
+msgid "- none -"
+msgstr ""
+
+msgid "There are no published pages yet."
+msgstr ""
+
+msgid "Logo"
+msgstr ""
+
+msgid "Choose a picture"
+msgstr ""
+
+msgid "The logo of the whole site: header, login screen, documents."
+msgstr ""
+
+msgid ""
+"Used by every page built with HexaBuilder and by modules without colours of "
+"their own. The same colours can be changed in the editor, on the Style tab."
+msgstr ""
+
+msgid "Saved."
+msgstr ""
+
+msgid "On this site these things are set together with the skin."
+msgstr ""
+
+msgid "Open"
+msgstr ""
+
+msgid "Entered once here, used by forms, documents, messages and modules."
+msgstr ""
+
+msgid ""
+"Set once here, used by the pages, the login screen, documents and modules."
+msgstr ""
+
+msgid "The logo and colours set here are used by every page you build."
+msgstr ""
+
+msgid "All"
+msgstr ""
+
+msgid "Company name"
+msgstr ""
+
+msgid "Phone number"
+msgstr ""
+
+msgid "E-mail address"
+msgstr ""
+
+msgid "The one visitors see."
+msgstr ""
+
+msgid "Address"
+msgstr ""
+
+msgid "Tax number (VAT ID)"
+msgstr ""
+
+msgid "E-mail for notifications"
+msgstr ""
+
+msgid ""
+"Gets messages about bookings, payments, requests and the like. Empty: the "
+"administrator of the site."
+msgstr ""
+
+msgid "Terms and conditions"
+msgstr ""
+
+msgid ""
+"Modules that take payments, bookings or registrations ask people to accept "
+"this page."
+msgstr ""
+
+msgid "Privacy policy"
+msgstr ""
+
+msgid "The same page as in Settings > Privacy."
+msgstr ""
+
+msgid "The title of a page or a section, with a choice of level from H1."
+msgstr ""
+
+msgid "Ordinary text with formatting, lists and links."
+msgstr ""
+
+msgid "A button with a link, for example \"Order\" or \"Write to us\"."
+msgstr ""
+
+msgid "A single photo or graphic, with or without a link."
+msgstr ""
+
+msgid "One icon from the library, with or without a link."
+msgstr ""
+
+msgid "A list with an icon at every item, for example what an offer includes."
+msgstr ""
+
+msgid "A horizontal line that separates parts of a page."
+msgstr ""
+
+msgid "Empty space of a chosen height."
+msgstr ""
+
+msgid ""
+"An arrow or a line that joins two elements of the page, for example steps "
+"that follow each other."
+msgstr ""
+
+msgid ""
+"A brace that gathers several neighbouring elements and gives them one "
+"caption."
+msgstr ""
+
+msgid "Content of another plugin, inserted with its shortcode."
+msgstr ""
+
+msgid "A place for your own HTML code, for example from an outside service."
+msgstr ""
+
+msgid "A grid of photos that open larger after a click."
+msgstr ""
+
+msgid "Photos that scroll sideways, several at a time."
+msgstr ""
+
+msgid "A film from YouTube, Vimeo or a file, with a cover of your own."
+msgstr ""
+
+msgid "A map with an address marked on it."
+msgstr ""
+
+msgid ""
+"A photo with dimension lines drawn on it. Good for furniture, windows and "
+"plots of land."
+msgstr ""
+
+msgid "One photo divided into several equal or stepped parts."
+msgstr ""
+
+msgid "A photo that looks like a print stuck on with tape."
+msgstr ""
+
+msgid "Layers of a product that move apart to show what it is made of."
+msgstr ""
+
+msgid "A word in which every letter is cut out of a different photo."
+msgstr ""
+
+msgid ""
+"Text that flows around the shape in a picture, not around its rectangle."
+msgstr ""
+
+msgid "The most important numbers side by side, each with a caption."
+msgstr ""
+
+msgid "A highlighted piece of information, a warning or a confirmation."
+msgstr ""
+
+msgid "A quotation signed by its author."
+msgstr ""
+
+msgid "Stars with a score and a caption, for example 4.8 out of 5."
+msgstr ""
+
+msgid "A round stamp with text along the edge, for example \"5-year guarantee\"."
+msgstr ""
+
+msgid "Stages placed along a winding road."
+msgstr ""
+
+msgid "Scales between two traits, for example mild and hot."
+msgstr ""
+
+msgid ""
+"A leaflet that visitors unfold like a paper one. Its panels can hold any "
+"elements."
+msgstr ""
+
+msgid ""
+"An envelope that opens and shows cards. Good for invitations and wishes."
+msgstr ""
+
+msgid "Stages shown as a metro line, with interchanges and branches."
+msgstr ""
+
+msgid "Icons with links to your social media profiles."
+msgstr ""
+
+msgid "A list of the headings of the page, with links to them."
+msgstr ""
+
+msgid ""
+"A photo, a heading and text in one element. Good for services and past work."
+msgstr ""
+
+msgid ""
+"The path from the home page to the current one. It helps visitors and search"
+" engines."
+msgstr ""
+
+msgid "Large slides with a photo, text and a button."
+msgstr ""
+
+msgid ""
+"Questions and answers that unfold after a click. Good for an FAQ and longer "
+"descriptions."
+msgstr ""
+
+msgid "Several pieces of content in one place, switched with tabs."
+msgstr ""
+
+msgid "What a customer says, with a photo, a role and a rating."
+msgstr ""
+
+msgid "An icon, a heading and a short text. Good for advantages and services."
+msgstr ""
+
+msgid "Bars that show progress or a level, in per cent."
+msgstr ""
+
+msgid "Numbers that count up to a value when they appear on the screen."
+msgstr ""
+
+msgid "Two photos with a handle that uncovers the state before and after."
+msgstr ""
+
+msgid "Markers on a photo that show a description after a click."
+msgstr ""
+
+msgid "Logos of customers or partners in a grid or a strip."
+msgstr ""
+
+msgid "A card of a plan with a price, a list of features and a button."
+msgstr ""
+
+msgid "A switch of the prices in the plans, for example monthly and yearly."
+msgstr ""
+
+msgid "A person from the team: photo, job, description and links."
+msgstr ""
+
+msgid "Events along a line of time, for example the history of a company."
+msgstr ""
+
+msgid "A table with data that can be sorted."
+msgstr ""
+
+msgid "Plans or products compared feature by feature."
+msgstr ""
+
+msgid "Numbered steps, for example how an order goes."
+msgstr ""
+
+msgid ""
+"Counts down to a date or from the first visit, for example to the end of a "
+"promotion."
+msgstr ""
+
+msgid "Two buttons that show one of two elements."
+msgstr ""
+
+msgid "A longer text cut to a few lines, with a button that unfolds it."
+msgstr ""
+
+msgid "The newest posts as cards, with a filter of categories."
+msgstr ""
+
+msgid "A search box for the site."
+msgstr ""
+
+msgid "The place where a post template shows the content of the post."
+msgstr ""
+
+msgid ""
+"An element saved once and used on many pages. A change works everywhere."
+msgstr ""
+
+msgid ""
+"Choose \"Filtered gallery\" of HexaAddOns when the photos have categories to"
+" filter by."
+msgstr ""
+
+msgid ""
+"Choose \"Map with pins\" of HexaAddOns when there are several places to "
+"mark."
+msgstr ""
+
+msgid ""
+"Turn on the module \"Carousel\" of HexaAddOns to scroll any elements, not "
+"only photos."
+msgstr ""
+
+msgid ""
+"Choose \"Animated headline\" of HexaAddOns when words of the title should "
+"change."
+msgstr ""
+
+msgid ""
+"Choose \"Google reviews\" or \"Own reviews\" of HexaAddOns when reviews "
+"should add themselves."
+msgstr ""
+
+msgid ""
+"Choose \"Live search\" of HexaAddOns when results should appear while "
+"typing."
+msgstr ""
+
+msgid ""
+"Choose \"Table from a sheet\" of HexaAddOns when the data are in a CSV file "
+"or in Google Sheets."
+msgstr ""
+
+msgid "Choose \"Loop\" of HexaAddOns to design the card of a post yourself."
 msgstr ""

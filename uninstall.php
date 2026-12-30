@@ -80,6 +80,7 @@ function hexabuilder_uninstall_site() {
 
 	$options = array(
 		'hexa_settings',
+		'hexa_site',
 		'hexa_version',
 		'hexa_migrated_from_wppb',
 		'hexa_global_css_hash',

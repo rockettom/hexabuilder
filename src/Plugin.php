@@ -48,6 +48,7 @@ final class Plugin {
 		add_action( 'update_option_' . \HexaBuilder\Core\Settings::OPTION, array( \HexaBuilder\Admin\Settings_Screen::class, 'on_update' ), 10, 2 );
 		add_action( 'add_option_' . \HexaBuilder\Core\Settings::OPTION, array( \HexaBuilder\Admin\Settings_Screen::class, 'on_update' ), 10, 0 );
 
+		\HexaBuilder\Admin\App_Menu::init();
 		if ( is_admin() ) {
 			Menu::init();
 			\HexaBuilder\Admin\Upgrade::init();

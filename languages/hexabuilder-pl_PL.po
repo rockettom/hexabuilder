@@ -1,11 +1,12 @@
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: HexaBuilder\n"
 "Report-Msgid-Bugs-To: support@hexaapp.org\n"
+"Language: pl_PL\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Language: pl_PL\n"
 "Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
 #: src/Admin/Menu.php
@@ -25,10 +26,6 @@ msgid "You are not allowed to do this."
 msgstr "Nie masz uprawnień do wykonania tej czynności."
 
 #: src/Admin/Settings_Screen.php
-msgid "HexaBuilder - Settings"
-msgstr "HexaBuilder – Ustawienia"
-
-#: src/Admin/Settings_Screen.php
 msgid "Settings saved."
 msgstr "Ustawienia zostały zapisane."
 
@@ -39,10 +36,6 @@ msgstr "Włącz builder dla"
 #: src/Admin/Settings_Screen.php
 msgid "Theme integration"
 msgstr "Integracja z motywem"
-
-#: src/Admin/Settings_Screen.php
-msgid "Use the active theme: its fonts, colour palette (as theme-* tokens), content width and button style"
-msgstr "Używaj aktywnego motywu: jego czcionek, palety kolorów (jako tokeny theme-*), szerokości treści i stylu przycisków"
 
 #: src/Admin/Settings_Screen.php
 msgid "Active theme: %1$s (%2$s). Detected content width: %3$s."
@@ -57,16 +50,16 @@ msgid "classic theme"
 msgstr "motyw klasyczny"
 
 #: src/Admin/Settings_Screen.php
-msgid "This theme does not declare a colour palette, so only fonts, width and buttons are inherited."
-msgstr "Ten motyw nie deklaruje palety kolorów, więc dziedziczone są tylko czcionki, szerokość i przyciski."
+msgid ""
+"This theme does not declare a colour palette, so only fonts, width and "
+"buttons are inherited."
+msgstr ""
+"Ten motyw nie deklaruje palety kolorów, więc dziedziczone są tylko czcionki,"
+" szerokość i przyciski."
 
 #: src/Admin/Settings_Screen.php
 msgid "Container width"
 msgstr "Szerokość kontenera"
-
-#: src/Admin/Settings_Screen.php
-msgid "A length such as 1140px or 72rem, or the word theme to use the content width of the active theme."
-msgstr "Długość, np. 1140px lub 72rem, albo słowo theme, aby użyć szerokości treści aktywnego motywu."
 
 #: src/Admin/Settings_Screen.php
 msgid "Breakpoints (max-width, px)"
@@ -81,10 +74,6 @@ msgid "Mobile"
 msgstr "Telefon"
 
 #: src/Admin/Settings_Screen.php
-msgid "Design tokens"
-msgstr "Tokeny projektowe"
-
-#: src/Admin/Settings_Screen.php
 msgid "Uninstall"
 msgstr "Odinstalowanie"
 
@@ -93,8 +82,12 @@ msgid "Delete all plugin data when the plugin is uninstalled"
 msgstr "Usuń wszystkie dane wtyczki przy jej odinstalowaniu"
 
 #: src/Admin/Settings_Screen.php
-msgid "Removes settings, layout data and generated CSS files. Page content already saved in your posts is never deleted."
-msgstr "Usuwa ustawienia, dane układów i wygenerowane pliki CSS. Treść zapisana już we wpisach i stronach nigdy nie jest usuwana."
+msgid ""
+"Removes settings, layout data and generated CSS files. Page content already "
+"saved in your posts is never deleted."
+msgstr ""
+"Usuwa ustawienia, dane układów i wygenerowane pliki CSS. Treść zapisana już "
+"we wpisach i stronach nigdy nie jest usuwana."
 
 #: src/Admin/Settings_Screen.php
 msgid "Maintenance"
@@ -105,20 +98,15 @@ msgid "Rebuild CSS"
 msgstr "Przebuduj CSS"
 
 #: src/Admin/Settings_Screen.php
-msgid "Regenerates the stylesheet of every builder page and the design tokens file."
-msgstr "Generuje na nowo arkusz stylów każdej strony buildera oraz plik tokenów projektowych."
+msgid ""
+"Regenerates the stylesheet of every builder page and the design tokens file."
+msgstr ""
+"Generuje na nowo arkusz stylów każdej strony buildera oraz plik tokenów "
+"projektowych."
 
 #: src/Admin/Upgrade.php
 msgid "Upgrade to PRO"
 msgstr "Przejdź na PRO"
-
-#: src/Admin/Widgets_Screen.php
-msgid "Essentials"
-msgstr "Podstawowe"
-
-#: src/Admin/Widgets_Screen.php
-msgid "Everyday content blocks."
-msgstr "Codzienne bloki treści."
 
 #: src/Admin/Widgets_Screen.php
 msgid "Accordion / FAQ"
@@ -145,16 +133,8 @@ msgid "Posts grid"
 msgstr "Siatka wpisów"
 
 #: src/Admin/Widgets_Screen.php
-msgid "HexaBuilder Widgets"
-msgstr "Widgety HexaBuilder"
-
-#: src/Admin/Widgets_Screen.php
 msgid "Widgets saved."
 msgstr "Zapisano widgety."
-
-#: src/Admin/Widgets_Screen.php
-msgid "Turn off widgets you do not want in the editor. Disabled widgets are only hidden from the Add panel; existing content that uses them keeps working."
-msgstr "Wyłącz widgety, których nie chcesz w edytorze. Wyłączone widgety są tylko ukryte w panelu dodawania; istniejąca treść, która ich używa, nadal działa."
 
 #: src/Admin/Widgets_Screen.php
 msgid "Free widgets"
@@ -177,7 +157,9 @@ msgid "HexaBuilder PRO widgets"
 msgstr "Widgety HexaBuilder PRO"
 
 #: src/Admin/Widgets_Screen.php
-msgid "These widgets are part of HexaBuilder PRO and are not included in this free version."
+msgid ""
+"These widgets are part of HexaBuilder PRO and are not included in this free "
+"version."
 msgstr "Te widgety należą do HexaBuilder PRO i nie ma ich w wersji darmowej."
 
 #: src/Admin/Widgets_Screen.php
@@ -245,8 +227,12 @@ msgid "This page already has content."
 msgstr "Ta strona ma już treść."
 
 #: src/Builder/Editor_Screen.php
-msgid "Import it to convert the existing content into containers and widgets. You can review and undo before saving; a backup of the original is kept."
-msgstr "Zaimportuj ją, aby zamienić istniejącą treść na kontenery i widgety. Możesz ją przejrzeć i cofnąć przed zapisem; kopia oryginału zostaje zachowana."
+msgid ""
+"Import it to convert the existing content into containers and widgets. You "
+"can review and undo before saving; a backup of the original is kept."
+msgstr ""
+"Zaimportuj ją, aby zamienić istniejącą treść na kontenery i widgety. Możesz "
+"ją przejrzeć i cofnąć przed zapisem; kopia oryginału zostaje zachowana."
 
 #: src/Builder/Editor_Screen.php
 msgid "Import existing content"
@@ -301,8 +287,11 @@ msgid "Style"
 msgstr "Style"
 
 #: src/Builder/Editor_Screen.php
-msgid "Global design tokens: changes apply to every page built with HexaBuilder."
-msgstr "Globalne tokeny projektu: zmiany dotyczą każdej strony zbudowanej w HexaBuilderze."
+msgid ""
+"Global design tokens: changes apply to every page built with HexaBuilder."
+msgstr ""
+"Globalne tokeny projektu: zmiany dotyczą każdej strony zbudowanej w "
+"HexaBuilderze."
 
 #: src/Builder/Editor_Screen.php
 msgid "Colours"
@@ -345,8 +334,14 @@ msgid "Restore original content"
 msgstr "Przywróć oryginalną treść"
 
 #: src/Builder/Editor_Screen.php
-msgid "Restore the original content and switch the builder off for this page? Unsaved changes will be lost. Your builder layout is kept and returns when you save in the builder again."
-msgstr "Przywrócić oryginalną treść i wyłączyć builder dla tej strony? Niezapisane zmiany zostaną utracone. Twój układ z buildera zostaje zachowany i wraca po ponownym zapisie w builderze."
+msgid ""
+"Restore the original content and switch the builder off for this page? "
+"Unsaved changes will be lost. Your builder layout is kept and returns when "
+"you save in the builder again."
+msgstr ""
+"Przywrócić oryginalną treść i wyłączyć builder dla tej strony? Niezapisane "
+"zmiany zostaną utracone. Twój układ z buildera zostaje zachowany i wraca po "
+"ponownym zapisie w builderze."
 
 #: src/Builder/Editor_Screen.php
 msgid "Undo"
@@ -357,8 +352,12 @@ msgid "Change history"
 msgstr "Historia zmian"
 
 #: src/Builder/Editor_Screen.php
-msgid "Click a step to return to it. Later steps stay available until you make a new change."
-msgstr "Kliknij krok, aby do niego wrócić. Późniejsze kroki pozostają dostępne do czasu nowej zmiany."
+msgid ""
+"Click a step to return to it. Later steps stay available until you make a "
+"new change."
+msgstr ""
+"Kliknij krok, aby do niego wrócić. Późniejsze kroki pozostają dostępne do "
+"czasu nowej zmiany."
 
 #: src/Builder/Editor_Screen.php
 msgid "Opened"
@@ -489,12 +488,21 @@ msgid "Premium widget: requires an active licence"
 msgstr "Widget premium: wymaga aktywnej licencji"
 
 #: src/Builder/Editor_Screen.php
-msgid "Your licence has expired. Premium widgets stay editable for a few more days - please renew."
-msgstr "Twoja licencja wygasła. Widgety premium można jeszcze edytować przez kilka dni - odnów licencję."
+msgid ""
+"Your licence has expired. Premium widgets stay editable for a few more days "
+"- please renew."
+msgstr ""
+"Twoja licencja wygasła. Widgety premium można jeszcze edytować przez kilka "
+"dni - odnów licencję."
 
 #: src/Builder/Editor_Screen.php
-msgid "Your licence has expired. Premium widgets are read-only: you can keep or remove them, but not add or change them. Published pages are not affected."
-msgstr "Twoja licencja wygasła. Widgety premium są tylko do odczytu: możesz je zostawić lub usunąć, ale nie dodawać ani zmieniać. Opublikowane strony działają bez zmian."
+msgid ""
+"Your licence has expired. Premium widgets are read-only: you can keep or "
+"remove them, but not add or change them. Published pages are not affected."
+msgstr ""
+"Twoja licencja wygasła. Widgety premium są tylko do odczytu: możesz je "
+"zostawić lub usunąć, ale nie dodawać ani zmieniać. Opublikowane strony "
+"działają bez zmian."
 
 #: src/Builder/Editor_Screen.php
 msgid "Renew or manage licence"
@@ -502,7 +510,8 @@ msgstr "Odnów lub zarządzaj licencją"
 
 #: src/Builder/Editor_Screen.php
 msgid "This premium widget is read-only. You can move or delete it."
-msgstr "Ten widget premium jest tylko do odczytu. Możesz go przesunąć lub usunąć."
+msgstr ""
+"Ten widget premium jest tylko do odczytu. Możesz go przesunąć lub usunąć."
 
 #: src/Builder/Editor_Screen.php
 msgid "Container"
@@ -889,8 +898,12 @@ msgid "Invalid value. Use e.g. 16px, 2rem, 50% or token:gap-m."
 msgstr "Nieprawidłowa wartość. Użyj np. 16px, 2rem, 50% lub token:gap-m."
 
 #: src/Builder/Editor_Screen.php
-msgid "This page already has content. Saving will replace it (a backup copy is kept)."
-msgstr "Ta strona ma już treść. Zapis ją zastąpi (kopia zapasowa zostanie zachowana)."
+msgid ""
+"This page already has content. Saving will replace it (a backup copy is "
+"kept)."
+msgstr ""
+"Ta strona ma już treść. Zapis ją zastąpi (kopia zapasowa zostanie "
+"zachowana)."
 
 #: src/Builder/Editor_Screen.php
 msgid "You have unsaved changes. Leave anyway?"
@@ -1025,8 +1038,12 @@ msgid "Edit with HexaBuilder"
 msgstr "Edytuj w HexaBuilder"
 
 #: src/Builder/Gutenberg_Bridge.php
-msgid "This content is managed by HexaBuilder. Changes made to the content here are not kept - the page is always generated from its HexaBuilder layout."
-msgstr "Ta treść jest zarządzana przez HexaBuilder. Zmiany treści wprowadzone tutaj nie zostaną zachowane - strona jest zawsze generowana z układu HexaBuilder."
+msgid ""
+"This content is managed by HexaBuilder. Changes made to the content here are"
+" not kept - the page is always generated from its HexaBuilder layout."
+msgstr ""
+"Ta treść jest zarządzana przez HexaBuilder. Zmiany treści wprowadzone tutaj "
+"nie zostaną zachowane - strona jest zawsze generowana z układu HexaBuilder."
 
 #: src/Builder/Storage.php
 msgid "The selected post does not exist."
@@ -1037,32 +1054,66 @@ msgid "Invalid JSON."
 msgstr "Nieprawidłowy JSON."
 
 #: src/Core/Privacy.php
-msgid "The free version of HexaBuilder does not send any data to external servers and does not set cookies."
-msgstr "Darmowa wersja HexaBuilder nie wysyła żadnych danych na zewnętrzne serwery i nie ustawia plików cookie."
+msgid ""
+"The free version of HexaBuilder does not send any data to external servers "
+"and does not set cookies."
+msgstr ""
+"Darmowa wersja HexaBuilder nie wysyła żadnych danych na zewnętrzne serwery i"
+" nie ustawia plików cookie."
 
 #: src/Core/Privacy.php
-msgid "If a page uses the Video widget with a YouTube or Vimeo video, or the Map widget, the player or map is loaded from that service only after the visitor clicks it. From then on the service (Google for YouTube and Google Maps, Vimeo, or the OpenStreetMap Foundation) receives the visitor's IP address and browser data and may set its own cookies, under its own privacy policy."
-msgstr "Jeśli strona używa widżetu Wideo z filmem z YouTube lub Vimeo albo widżetu Mapa, odtwarzacz lub mapa ładuje się z danego serwisu dopiero po kliknięciu przez odwiedzającego. Od tej chwili serwis (Google w przypadku YouTube i Google Maps, Vimeo lub OpenStreetMap Foundation) otrzymuje adres IP i dane przeglądarki odwiedzającego i może ustawiać własne ciasteczka zgodnie ze swoją polityką prywatności."
+msgid ""
+"If a page uses the Video widget with a YouTube or Vimeo video, or the Map "
+"widget, the player or map is loaded from that service only after the visitor"
+" clicks it. From then on the service (Google for YouTube and Google Maps, "
+"Vimeo, or the OpenStreetMap Foundation) receives the visitor's IP address "
+"and browser data and may set its own cookies, under its own privacy policy."
+msgstr ""
+"Jeśli strona używa widżetu Wideo z filmem z YouTube lub Vimeo albo widżetu "
+"Mapa, odtwarzacz lub mapa ładuje się z danego serwisu dopiero po kliknięciu "
+"przez odwiedzającego. Od tej chwili serwis (Google w przypadku YouTube i "
+"Google Maps, Vimeo lub OpenStreetMap Foundation) otrzymuje adres IP i dane "
+"przeglądarki odwiedzającego i może ustawiać własne ciasteczka zgodnie ze "
+"swoją polityką prywatności."
 
 #: src/Core/Privacy.php
-msgid "If you activate a paid licence, the licensing service receives, only after your explicit consent: your site address, the licence key, and the versions of WordPress, PHP and the plugin. Usage statistics are never collected unless you opt in separately. You can deactivate the licence at any time."
-msgstr "Jeśli aktywujesz płatną licencję, usługa licencyjna otrzymuje – wyłącznie po Twojej wyraźnej zgodzie – adres witryny, klucz licencyjny oraz wersje WordPressa, PHP i wtyczki. Statystyki użycia nie są zbierane, dopóki osobno się na to nie zgodzisz. Licencję możesz dezaktywować w dowolnym momencie."
+msgid ""
+"If you activate a paid licence, the licensing service receives, only after "
+"your explicit consent: your site address, the licence key, and the versions "
+"of WordPress, PHP and the plugin. Usage statistics are never collected "
+"unless you opt in separately. You can deactivate the licence at any time."
+msgstr ""
+"Jeśli aktywujesz płatną licencję, usługa licencyjna otrzymuje – wyłącznie po"
+" Twojej wyraźnej zgodzie – adres witryny, klucz licencyjny oraz wersje "
+"WordPressa, PHP i wtyczki. Statystyki użycia nie są zbierane, dopóki osobno "
+"się na to nie zgodzisz. Licencję możesz dezaktywować w dowolnym momencie."
 
 #: src/Core/Settings.php
 msgid "None of the chosen content types exists; the default was restored."
-msgstr "Żaden z wybranych typów treści nie istnieje; przywrócono ustawienie domyślne."
+msgstr ""
+"Żaden z wybranych typów treści nie istnieje; przywrócono ustawienie "
+"domyślne."
 
 #: src/Core/Settings.php
-msgid "A breakpoint of %1$d px is outside 320-2560 px and was changed to %2$d px."
-msgstr "Punkt przełamania %1$d px jest poza zakresem 320-2560 px i został zmieniony na %2$d px."
+msgid ""
+"A breakpoint of %1$d px is outside 320-2560 px and was changed to %2$d px."
+msgstr ""
+"Punkt przełamania %1$d px jest poza zakresem 320-2560 px i został zmieniony "
+"na %2$d px."
 
 #: src/Core/Settings.php
-msgid "The phone breakpoint must be smaller than the tablet one; the default breakpoints were restored."
-msgstr "Punkt przełamania dla telefonu musi być mniejszy niż dla tabletu; przywrócono domyślne punkty przełamania."
+msgid ""
+"The phone breakpoint must be smaller than the tablet one; the default "
+"breakpoints were restored."
+msgstr ""
+"Punkt przełamania dla telefonu musi być mniejszy niż dla tabletu; "
+"przywrócono domyślne punkty przełamania."
 
 #: src/Core/Settings.php
 msgid "The content width is not a valid CSS length; the default was restored."
-msgstr "Szerokość treści nie jest poprawną długością CSS; przywrócono ustawienie domyślne."
+msgstr ""
+"Szerokość treści nie jest poprawną długością CSS; przywrócono ustawienie "
+"domyślne."
 
 #: src/Core/Settings.php
 msgid "The value of \"%s\" is not valid; the default was restored."
@@ -1129,16 +1180,24 @@ msgid "HexaBuilder can write its CSS files"
 msgstr "HexaBuilder może zapisywać pliki CSS"
 
 #: src/Core/Site_Health.php
-msgid "The uploads directory is writable, so styles are served as cached files."
-msgstr "Katalog uploads jest zapisywalny, więc style są serwowane jako pliki w pamięci podręcznej."
+msgid ""
+"The uploads directory is writable, so styles are served as cached files."
+msgstr ""
+"Katalog uploads jest zapisywalny, więc style są serwowane jako pliki w "
+"pamięci podręcznej."
 
 #: src/Core/Site_Health.php
 msgid "HexaBuilder cannot write its CSS files"
 msgstr "HexaBuilder nie może zapisywać plików CSS"
 
 #: src/Core/Site_Health.php
-msgid "The uploads directory is not writable. HexaBuilder falls back to inline styles, which works but is slower. Check the permissions of wp-content/uploads."
-msgstr "Katalog uploads nie jest zapisywalny. HexaBuilder użyje stylów inline, co działa, ale jest wolniejsze. Sprawdź uprawnienia wp-content/uploads."
+msgid ""
+"The uploads directory is not writable. HexaBuilder falls back to inline "
+"styles, which works but is slower. Check the permissions of wp-"
+"content/uploads."
+msgstr ""
+"Katalog uploads nie jest zapisywalny. HexaBuilder użyje stylów inline, co "
+"działa, ale jest wolniejsze. Sprawdź uprawnienia wp-content/uploads."
 
 #: src/Rest/Rest.php
 msgid "Another user is editing this item."
@@ -1481,8 +1540,12 @@ msgid "Enter an address (Google Maps) or coordinates (OpenStreetMap)."
 msgstr "Podaj adres (Google Maps) lub współrzędne (OpenStreetMap)."
 
 #: src/Widgets/Free/Map.php
-msgid "The map is loaded from %s only after you click. The service then receives your IP address."
-msgstr "Mapa ładuje się z serwisu %s dopiero po kliknięciu. Serwis otrzymuje wtedy Twój adres IP."
+msgid ""
+"The map is loaded from %s only after you click. The service then receives "
+"your IP address."
+msgstr ""
+"Mapa ładuje się z serwisu %s dopiero po kliknięciu. Serwis otrzymuje wtedy "
+"Twój adres IP."
 
 #: src/Widgets/Free/Map.php
 msgid "Show map"
@@ -1553,8 +1616,12 @@ msgid "Shortcode, e.g. [contact-form-7 id=\"123\"]"
 msgstr "Shortcode, np. [contact-form-7 id=\"123\"]"
 
 #: src/Widgets/Free/Shortcode.php
-msgid "No active shortcode found. Check the spelling and that the plugin that provides it is active."
-msgstr "Nie znaleziono aktywnego shortcode. Sprawdź pisownię i czy wtyczka, która go dostarcza, jest włączona."
+msgid ""
+"No active shortcode found. Check the spelling and that the plugin that "
+"provides it is active."
+msgstr ""
+"Nie znaleziono aktywnego shortcode. Sprawdź pisownię i czy wtyczka, która go"
+" dostarcza, jest włączona."
 
 #: src/Widgets/Free/Social_Icons.php
 msgid "Social icons"
@@ -1762,7 +1829,8 @@ msgstr "Tylko jeden element otwarty naraz"
 
 #: src/Widgets/Free/Accordion.php
 msgid "Add FAQ structured data (JSON-LD). Use on one accordion per page."
-msgstr "Dodaj dane strukturalne FAQ (JSON-LD). Używaj w jednym akordeonie na stronę."
+msgstr ""
+"Dodaj dane strukturalne FAQ (JSON-LD). Używaj w jednym akordeonie na stronę."
 
 #: src/Widgets/Free/Tabs.php
 msgid "Tab one"
@@ -2029,8 +2097,14 @@ msgid "Unavailable widget"
 msgstr "Niedostępny widget"
 
 #: src/Builder/Editor_Screen.php
-msgid "The plugin or module of this widget is switched off. The widget stays in the layout and works again after you switch it back on. You can move, rename or delete it."
-msgstr "Wtyczka lub moduł tego widgetu jest wyłączony. Widget zostaje w układzie i zadziała po ponownym włączeniu. Możesz go przesunąć, zmienić mu nazwę lub usunąć."
+msgid ""
+"The plugin or module of this widget is switched off. The widget stays in the"
+" layout and works again after you switch it back on. You can move, rename or"
+" delete it."
+msgstr ""
+"Wtyczka lub moduł tego widgetu jest wyłączony. Widget zostaje w układzie i "
+"zadziała po ponownym włączeniu. Możesz go przesunąć, zmienić mu nazwę lub "
+"usunąć."
 
 #: src/Widgets/Widget_Groups.php
 msgid "Basics"
@@ -2069,16 +2143,16 @@ msgid "Turn the group off"
 msgstr "Wyłącz grupę"
 
 #: src/Admin/Widgets_Screen.php
-msgid "A widget that is switched off only disappears from the \"Add\" panel. Pages that use it keep working."
-msgstr "Wyłączony widget znika tylko z panelu „Dodaj”. Strony, które go używają, działają dalej."
+msgid ""
+"A widget that is switched off only disappears from the \"Add\" panel. Pages "
+"that use it keep working."
+msgstr ""
+"Wyłączony widget znika tylko z panelu „Dodaj”. Strony, które go używają, "
+"działają dalej."
 
 #: src/Admin/Widgets_Screen.php
 msgid "Plugin"
 msgstr "Wtyczka"
-
-#: src/Admin/Settings_Screen.php
-msgid "Used by every page built with HexaBuilder. The same colours can be changed in the editor, on the Style tab."
-msgstr "Używane na każdej stronie zbudowanej w HexaBuilderze. Te same kolory zmienisz też w edytorze, w zakładce „Style”."
 
 #: src/Admin/Settings_Screen.php
 msgid "Lengths such as 16px or 1rem."
@@ -2233,8 +2307,12 @@ msgid "Large shadow"
 msgstr "Duży cień"
 
 #: hexabuilder.php
-msgid "HexaBuilder Free and HexaBuilder PRO cannot run together. The Free version is switched off while PRO is active - reload this page."
-msgstr "HexaBuilder Free i HexaBuilder PRO nie mogą działać razem. Wersja Free jest wyłączona, dopóki aktywne jest PRO - odśwież tę stronę."
+msgid ""
+"HexaBuilder Free and HexaBuilder PRO cannot run together. The Free version "
+"is switched off while PRO is active - reload this page."
+msgstr ""
+"HexaBuilder Free i HexaBuilder PRO nie mogą działać razem. Wersja Free jest "
+"wyłączona, dopóki aktywne jest PRO - odśwież tę stronę."
 
 #. Plugin URI of the plugin
 #: hexabuilder.php
@@ -2243,8 +2321,12 @@ msgstr "https://hexaapp.org/hexabuilder/"
 
 #. Description of the plugin
 #: hexabuilder.php
-msgid "A fast, container-based page builder for WordPress. Clean HTML, static CSS files, no lock-in of your content."
-msgstr "Szybki kreator stron do WordPressa oparty na kontenerach. Czysty HTML, statyczne pliki CSS, a Twoje treści zostają u Ciebie."
+msgid ""
+"A fast, container-based page builder for WordPress. Clean HTML, static CSS "
+"files, no lock-in of your content."
+msgstr ""
+"Szybki kreator stron do WordPressa oparty na kontenerach. Czysty HTML, "
+"statyczne pliki CSS, a Twoje treści zostają u Ciebie."
 
 #. Author of the plugin
 #: hexabuilder.php
@@ -2256,15 +2338,17 @@ msgstr "HexaApp"
 msgid "https://hexaapp.org"
 msgstr "https://hexaapp.org"
 
-#: src/Admin/Menu.php:44
-#: src/Admin/Menu.php:45
-#: src/Admin/Start_Screen.php:143
+#: src/Admin/Menu.php:44 src/Admin/Menu.php:45 src/Admin/Start_Screen.php:143
 msgid "Start"
 msgstr "Start"
 
 #: src/Admin/Settings_Screen.php:123
-msgid "Use the active theme: its fonts, colour palette, content width and button style"
-msgstr "Używaj aktywnego motywu: jego czcionek, kolorów, szerokości treści i wyglądu przycisków"
+msgid ""
+"Use the active theme: its fonts, colour palette, content width and button "
+"style"
+msgstr ""
+"Używaj aktywnego motywu: jego czcionek, kolorów, szerokości treści i wyglądu"
+" przycisków"
 
 #. translators: %s: width, e.g. 1140px
 #: src/Admin/Settings_Screen.php:154
@@ -2277,8 +2361,7 @@ msgid "Same as the theme"
 msgstr "Taka jak w motywie"
 
 #. translators: %s: width, e.g. 1140px
-#: src/Admin/Settings_Screen.php:155
-#: src/Admin/Settings_Screen.php:157
+#: src/Admin/Settings_Screen.php:155 src/Admin/Settings_Screen.php:157
 msgid "Own width"
 msgstr "Własna szerokość"
 
@@ -2326,14 +2409,6 @@ msgstr "Dodaj stronę"
 msgid "Set your colours"
 msgstr "Ustaw kolory"
 
-#: src/Admin/Start_Screen.php:112
-msgid "The colours and spacing set here are used by every page you build."
-msgstr "Kolorów i odstępów ustawionych tutaj używa każda strona, którą zbudujesz."
-
-#: src/Admin/Start_Screen.php:114
-msgid "Open settings"
-msgstr "Otwórz ustawienia"
-
 #: src/Admin/Start_Screen.php:119
 msgid "Check the page on a computer and a phone, then publish it."
 msgstr "Sprawdź stronę na komputerze i telefonie, a potem ją opublikuj."
@@ -2353,10 +2428,6 @@ msgstr "Trzy kroki do gotowej strony. Możesz tu wrócić w każdej chwili."
 #: src/Admin/Start_Screen.php:154
 msgid "done"
 msgstr "gotowe"
-
-#: src/Admin/Start_Screen.php:164
-msgid "Your plugins"
-msgstr "Twoje wtyczki"
 
 #: src/Admin/Start_Screen.php:174
 msgid "Activate"
@@ -2401,8 +2472,12 @@ msgid "The editor needs a wider screen"
 msgstr "Edytor potrzebuje szerszego ekranu"
 
 #: src/Builder/Editor_Screen.php:284
-msgid "On a phone the panels cover the page. Open the editor on a computer or a tablet held sideways."
-msgstr "Na telefonie panele zasłaniają stronę. Otwórz edytor na komputerze albo na tablecie trzymanym poziomo."
+msgid ""
+"On a phone the panels cover the page. Open the editor on a computer or a "
+"tablet held sideways."
+msgstr ""
+"Na telefonie panele zasłaniają stronę. Otwórz edytor na komputerze albo na "
+"tablecie trzymanym poziomo."
 
 #: src/Builder/Editor_Screen.php:285
 msgid "Open anyway"
@@ -2458,12 +2533,19 @@ msgid "Scripts and embedded frames run on the page, not in the editor."
 msgstr "Skrypty i osadzone ramki działają na stronie, a nie w edytorze."
 
 #: src/Widgets/Free/Html.php
-msgid "Your account can add only basic HTML. Scripts, styles and embedded frames are removed when you save."
-msgstr "Twoje konto może dodawać tylko prosty HTML. Skrypty, style i osadzone ramki są usuwane przy zapisie."
+msgid ""
+"Your account can add only basic HTML. Scripts, styles and embedded frames "
+"are removed when you save."
+msgstr ""
+"Twoje konto może dodawać tylko prosty HTML. Skrypty, style i osadzone ramki "
+"są usuwane przy zapisie."
 
 #: src/Widgets/Free/Html.php
-msgid "This code has parts that work only on the page. Use Preview to see them."
-msgstr "Ten kod ma części, które działają tylko na stronie. Zobaczysz je w podglądzie."
+msgid ""
+"This code has parts that work only on the page. Use Preview to see them."
+msgstr ""
+"Ten kod ma części, które działają tylko na stronie. Zobaczysz je w "
+"podglądzie."
 
 #: src/Widgets/Free/Button.php
 msgid "Icon position"
@@ -2515,8 +2597,12 @@ msgid "Remove elements"
 msgstr "Usuń elementy"
 
 #: src/Builder/Editor_Screen.php
-msgid "Everything you add now goes inside this item. Its title and order are set in the widget."
-msgstr "Wszystko, co teraz dodasz, trafi do tej pozycji. Jej tytuł i kolejność ustawisz w widgecie."
+msgid ""
+"Everything you add now goes inside this item. Its title and order are set in"
+" the widget."
+msgstr ""
+"Wszystko, co teraz dodasz, trafi do tej pozycji. Jej tytuł i kolejność "
+"ustawisz w widgecie."
 
 #: src/Builder/Editor_Screen.php
 msgid "Elements cannot be added here: the nesting would be too deep."
@@ -2679,12 +2765,20 @@ msgid "Even cards (titles and buttons line up)"
 msgstr "Równe karty (tytuły i przyciski w jednej linii)"
 
 #: src/Builder/Editor_Screen.php
-msgid "Every element inside becomes a hexagon. What does not fit in it is cut off, so keep the texts short or choose fewer columns."
-msgstr "Każdy element w środku staje się sześciokątem. To, co się w nim nie zmieści, zostanie przycięte, więc pisz krótko albo wybierz mniej kolumn."
+msgid ""
+"Every element inside becomes a hexagon. What does not fit in it is cut off, "
+"so keep the texts short or choose fewer columns."
+msgstr ""
+"Każdy element w środku staje się sześciokątem. To, co się w nim nie zmieści,"
+" zostanie przycięte, więc pisz krótko albo wybierz mniej kolumn."
 
 #: src/Builder/Editor_Screen.php
-msgid "Every container inside is a card. The first elements of all cards share one row, the second ones the next row and so on."
-msgstr "Każdy kontener w środku to karta. Pierwsze elementy wszystkich kart stoją w jednym rzędzie, drugie w następnym i tak dalej."
+msgid ""
+"Every container inside is a card. The first elements of all cards share one "
+"row, the second ones the next row and so on."
+msgstr ""
+"Każdy kontener w środku to karta. Pierwsze elementy wszystkich kart stoją w "
+"jednym rzędzie, drugie w następnym i tak dalej."
 
 #: src/Builder/Editor_Screen.php
 msgid "Choose an element"
@@ -2852,8 +2946,12 @@ msgid "Above the elements"
 msgstr "Nad elementami"
 
 #: src/Widgets/Free/Brace.php
-msgid "Put the brace in a row next to a container, or in a column under or above it. It takes the height or width of that container."
-msgstr "Wstaw klamrę do wiersza obok kontenera albo do kolumny pod nim lub nad nim. Dopasuje się do jego wysokości lub szerokości."
+msgid ""
+"Put the brace in a row next to a container, or in a column under or above "
+"it. It takes the height or width of that container."
+msgstr ""
+"Wstaw klamrę do wiersza obok kontenera albo do kolumny pod nim lub nad nim. "
+"Dopasuje się do jego wysokości lub szerokości."
 
 #: src/Widgets/Free/Brace.php
 msgid "Curly brace"
@@ -3197,7 +3295,8 @@ msgid "The text follows"
 msgstr "Tekst opływa"
 
 #: src/Widgets/Free/Text_Wrap.php
-msgid "The edge of a cut-out picture (PNG or WebP with a transparent background)"
+msgid ""
+"The edge of a cut-out picture (PNG or WebP with a transparent background)"
 msgstr "Krawędź wyciętego zdjęcia (PNG lub WebP z przezroczystym tłem)"
 
 #: src/Widgets/Free/Text_Wrap.php
@@ -3229,7 +3328,8 @@ msgid "Space between the picture and the text"
 msgstr "Odstęp między zdjęciem a tekstem"
 
 #: src/Widgets/Free/Text_Wrap.php
-msgid "Write a longer text here, so that it can flow along the edge of the picture."
+msgid ""
+"Write a longer text here, so that it can flow along the edge of the picture."
 msgstr "Wpisz tu dłuższy tekst, żeby mógł płynąć wzdłuż krawędzi zdjęcia."
 
 #: src/Widgets/Free/Envelope.php
@@ -3253,7 +3353,9 @@ msgid "You are invited"
 msgstr "Zapraszamy"
 
 #: src/Widgets/Free/Envelope.php
-msgid "Write here what is in the envelope: an invitation, a coupon or a thank-you note."
+msgid ""
+"Write here what is in the envelope: an invitation, a coupon or a thank-you "
+"note."
 msgstr "Napisz tu, co jest w kopercie: zaproszenie, kupon albo podziękowanie."
 
 #: src/Widgets/Free/Envelope.php
@@ -3317,8 +3419,18 @@ msgid "Full width of the board (px)"
 msgstr "Pełna szerokość planszy (px)"
 
 #: src/Builder/Editor_Screen.php
-msgid "At this width the elements have their own size. On a narrower or wider screen the whole board, with its texts, gets smaller or larger like a picture. For a phone you can set a smaller number and arrange the elements again. If the theme changes text sizes on phones, give the texts their own font size."
-msgstr "Przy tej szerokości elementy mają swój zwykły rozmiar. Na węższym lub szerszym ekranie cała plansza, razem z tekstami, zmniejsza się albo powiększa jak obrazek. Dla telefonu możesz wpisać mniejszą liczbę i ułożyć elementy na nowo. Jeśli motyw zmienia wielkość tekstów na telefonie, ustaw tekstom własny rozmiar czcionki."
+msgid ""
+"At this width the elements have their own size. On a narrower or wider "
+"screen the whole board, with its texts, gets smaller or larger like a "
+"picture. For a phone you can set a smaller number and arrange the elements "
+"again. If the theme changes text sizes on phones, give the texts their own "
+"font size."
+msgstr ""
+"Przy tej szerokości elementy mają swój zwykły rozmiar. Na węższym lub "
+"szerszym ekranie cała plansza, razem z tekstami, zmniejsza się albo "
+"powiększa jak obrazek. Dla telefonu możesz wpisać mniejszą liczbę i ułożyć "
+"elementy na nowo. Jeśli motyw zmienia wielkość tekstów na telefonie, ustaw "
+"tekstom własny rozmiar czcionki."
 
 #: src/Builder/Editor_Screen.php
 msgid "Place on the board"
@@ -3361,17 +3473,502 @@ msgid "Cork board (pinned notes)"
 msgstr "Tablica korkowa (przypięte karteczki)"
 
 #: src/Builder/Editor_Screen.php
-msgid "Drag the elements on the page to any place, also over each other. The one further down the list lies on top. Elements can have different places on a tablet and a phone."
-msgstr "Przeciągaj elementy na stronie w dowolne miejsce, także na siebie. Na wierzchu leży ten, który jest niżej na liście. Na tablecie i telefonie elementy mogą mieć inne miejsca."
+msgid ""
+"Drag the elements on the page to any place, also over each other. The one "
+"further down the list lies on top. Elements can have different places on a "
+"tablet and a phone."
+msgstr ""
+"Przeciągaj elementy na stronie w dowolne miejsce, także na siebie. Na "
+"wierzchu leży ten, który jest niżej na liście. Na tablecie i telefonie "
+"elementy mogą mieć inne miejsca."
 
 #: src/Builder/Editor_Screen.php
-msgid "Every element starts lower and further to the right than the one before. The number of columns decides how wide the steps are."
-msgstr "Każdy element zaczyna się niżej i dalej w prawo niż poprzedni. Liczba kolumn decyduje o szerokości stopni."
+msgid ""
+"Every element starts lower and further to the right than the one before. The"
+" number of columns decides how wide the steps are."
+msgstr ""
+"Każdy element zaczyna się niżej i dalej w prawo niż poprzedni. Liczba kolumn"
+" decyduje o szerokości stopni."
 
 #: src/Builder/Editor_Screen.php
-msgid "Headings and pictures at the beginning take the whole width. The texts after them flow from column to column."
-msgstr "Nagłówki i zdjęcia na początku zajmują całą szerokość. Teksty po nich płyną ze szpalty do szpalty."
+msgid ""
+"Headings and pictures at the beginning take the whole width. The texts after"
+" them flow from column to column."
+msgstr ""
+"Nagłówki i zdjęcia na początku zajmują całą szerokość. Teksty po nich płyną "
+"ze szpalty do szpalty."
 
 #: src/Builder/Editor_Screen.php
-msgid "Every element is a coloured note with a pin and a picture gets a white frame. The colours can be changed in the elements."
-msgstr "Każdy element to kolorowa karteczka z pinezką, a zdjęcie dostaje białą ramkę. Kolory zmienisz w elementach."
+msgid ""
+"Every element is a coloured note with a pin and a picture gets a white "
+"frame. The colours can be changed in the elements."
+msgstr ""
+"Każdy element to kolorowa karteczka z pinezką, a zdjęcie dostaje białą "
+"ramkę. Kolory zmienisz w elementach."
+
+msgid "Logo and colours"
+msgstr "Logo i kolory"
+
+msgid "palette, brand"
+msgstr "paleta, marka"
+
+msgid "Fonts"
+msgstr "Czcionki"
+
+msgid "typography, typeface"
+msgstr "typografia, krój pisma"
+
+msgid "menu, navigation"
+msgstr "menu, nawigacja"
+
+msgid "Texts and contact"
+msgstr "Teksty i kontakt"
+
+msgid "company, phone, e-mail, address, terms, privacy"
+msgstr "firma, telefon, e-mail, adres, regulamin, prywatność"
+
+msgid "width, breakpoints, CSS, theme"
+msgstr "szerokość, punkty łamania, CSS, motyw"
+
+msgid "Templates"
+msgstr "Szablony"
+
+msgid "Licences"
+msgstr "Licencje"
+
+#. translators: %d: number of new items
+msgid "new"
+msgstr "nowe"
+
+msgid "Build with HexaBuilder"
+msgstr "Buduj z HexaBuilderem"
+
+msgid "Search, e.g. discounts"
+msgstr "Szukaj, np. rabaty"
+
+msgid "Nothing found. The module may be switched off."
+msgstr "Nic nie znaleziono. Moduł może być wyłączony."
+
+#. translators: %s: name of a widget or a module
+#, php-format
+msgid "What is this for: %s"
+msgstr "Do czego to służy: %s"
+
+msgid "What it is for"
+msgstr "Do czego służy"
+
+msgid "What can be set"
+msgstr "Co można ustawić"
+
+msgid "Similar"
+msgstr "Podobne"
+
+msgid "See examples"
+msgstr "Zobacz przykłady"
+
+#. translators: %s: name of a widget
+#, php-format
+msgid "Example: %s"
+msgstr "Przykład: %s"
+
+msgid ""
+"This is how it looks right after you add it, in the colours of this site. "
+"Elements that need your photos or data are empty until you choose them."
+msgstr ""
+"Tak wygląda zaraz po dodaniu, w kolorach tej strony. Elementy, które "
+"potrzebują Twoich zdjęć lub danych, są puste, dopóki ich nie wybierzesz."
+
+msgid "It has no settings."
+msgstr "Nie ma ustawień."
+
+msgid "This widget is part of HexaBuilder PRO."
+msgstr "Ten widget jest częścią HexaBuilder PRO."
+
+msgid "All widgets"
+msgstr "Wszystkie widgety"
+
+msgid ""
+"HexaApp plugins on this site. Pages that already use PRO features keep "
+"working without a licence."
+msgstr ""
+"Wtyczki HexaApp na tej stronie. Strony, które już używają funkcji PRO, "
+"działają także bez licencji."
+
+msgid "Modules"
+msgstr "Moduły"
+
+msgid ""
+"Use this logo and these colours in every module, also where a module has its"
+" own"
+msgstr ""
+"Użyj tego logo i tych kolorów w każdym module, także tam, gdzie moduł ma "
+"własne"
+
+msgid "Use these details in every module, also where a module has its own"
+msgstr "Użyj tych danych w każdym module, także tam, gdzie moduł ma własne"
+
+msgid ""
+"Done once, when you save. A module can get its own values again in its "
+"settings."
+msgstr ""
+"Wykonywane raz, przy zapisie. W ustawieniach modułu można znów podać inne "
+"wartości."
+
+msgid "- none -"
+msgstr "- brak -"
+
+msgid "There are no published pages yet."
+msgstr "Nie ma jeszcze opublikowanych stron."
+
+msgid "Logo"
+msgstr "Logo"
+
+msgid "Choose a picture"
+msgstr "Wybierz obraz"
+
+msgid "The logo of the whole site: header, login screen, documents."
+msgstr "Logo całej strony: nagłówek, ekran logowania, dokumenty."
+
+msgid ""
+"Used by every page built with HexaBuilder and by modules without colours of "
+"their own. The same colours can be changed in the editor, on the Style tab."
+msgstr ""
+"Używają ich wszystkie strony zbudowane w HexaBuilderze i moduły bez własnych"
+" kolorów. Te same kolory zmienisz w edytorze, na karcie Styl."
+
+msgid "Saved."
+msgstr "Zapisano."
+
+msgid "On this site these things are set together with the skin."
+msgstr "Na tej stronie ustawia się to razem ze skórką."
+
+msgid "Open"
+msgstr "Otwórz"
+
+msgid "Entered once here, used by forms, documents, messages and modules."
+msgstr ""
+"Wpisujesz je raz tutaj, a korzystają z nich formularze, dokumenty, "
+"wiadomości i moduły."
+
+msgid ""
+"Set once here, used by the pages, the login screen, documents and modules."
+msgstr ""
+"Ustawiasz je raz tutaj, a korzystają z nich strony, ekran logowania, "
+"dokumenty i moduły."
+
+msgid "The logo and colours set here are used by every page you build."
+msgstr ""
+"Z logo i kolorów ustawionych tutaj korzysta każda strona, którą budujesz."
+
+msgid "All"
+msgstr "Wszystkie"
+
+msgid "Company name"
+msgstr "Nazwa firmy"
+
+msgid "Phone number"
+msgstr "Numer telefonu"
+
+msgid "E-mail address"
+msgstr "Adres e-mail"
+
+msgid "The one visitors see."
+msgstr "Ten, który widzą odwiedzający."
+
+msgid "Address"
+msgstr "Adres"
+
+msgid "Tax number (VAT ID)"
+msgstr "NIP"
+
+msgid "E-mail for notifications"
+msgstr "E-mail do powiadomień"
+
+msgid ""
+"Gets messages about bookings, payments, requests and the like. Empty: the "
+"administrator of the site."
+msgstr ""
+"Dostaje wiadomości o rezerwacjach, płatnościach, zapytaniach i podobnych. "
+"Puste: administrator strony."
+
+msgid "Terms and conditions"
+msgstr "Regulamin"
+
+msgid ""
+"Modules that take payments, bookings or registrations ask people to accept "
+"this page."
+msgstr ""
+"Moduły, które przyjmują płatności, rezerwacje lub zapisy, proszą o "
+"akceptację tej strony."
+
+msgid "Privacy policy"
+msgstr "Polityka prywatności"
+
+msgid "The same page as in Settings > Privacy."
+msgstr "Ta sama strona co w Ustawienia > Prywatność."
+
+msgid "The title of a page or a section, with a choice of level from H1."
+msgstr "Tytuł sekcji lub strony, z wyborem poziomu od H1."
+
+msgid "Ordinary text with formatting, lists and links."
+msgstr "Zwykły tekst z formatowaniem, listami i linkami."
+
+msgid "A button with a link, for example \"Order\" or \"Write to us\"."
+msgstr "Przycisk z odnośnikiem, na przykład „Zamów” albo „Napisz do nas”."
+
+msgid "A single photo or graphic, with or without a link."
+msgstr "Pojedyncze zdjęcie lub grafika, z linkiem lub bez."
+
+msgid "One icon from the library, with or without a link."
+msgstr "Jedna ikona z biblioteki, z linkiem lub bez."
+
+msgid "A list with an icon at every item, for example what an offer includes."
+msgstr "Lista punktów z ikoną przy każdym, na przykład co zawiera oferta."
+
+msgid "A horizontal line that separates parts of a page."
+msgstr "Pozioma linia oddzielająca części strony."
+
+msgid "Empty space of a chosen height."
+msgstr "Pusta przestrzeń o wybranej wysokości."
+
+msgid ""
+"An arrow or a line that joins two elements of the page, for example steps "
+"that follow each other."
+msgstr ""
+"Strzałka lub linia łącząca dwa elementy strony, na przykład kolejne kroki."
+
+msgid ""
+"A brace that gathers several neighbouring elements and gives them one "
+"caption."
+msgstr ""
+"Klamra, która zbiera kilka sąsiednich elementów i daje im jeden podpis."
+
+msgid "Content of another plugin, inserted with its shortcode."
+msgstr "Treść z innej wtyczki wstawiona jej shortcodem."
+
+msgid "A place for your own HTML code, for example from an outside service."
+msgstr "Miejsce na własny kod HTML, na przykład z zewnętrznej usługi."
+
+msgid "A grid of photos that open larger after a click."
+msgstr "Siatka zdjęć z powiększeniem po kliknięciu."
+
+msgid "Photos that scroll sideways, several at a time."
+msgstr "Zdjęcia przewijane w bok, po kilka naraz."
+
+msgid "A film from YouTube, Vimeo or a file, with a cover of your own."
+msgstr "Film z YouTube, Vimeo lub pliku, z własną okładką."
+
+msgid "A map with an address marked on it."
+msgstr "Mapa z zaznaczonym adresem."
+
+msgid ""
+"A photo with dimension lines drawn on it. Good for furniture, windows and "
+"plots of land."
+msgstr ""
+"Zdjęcie z naniesionymi liniami wymiarowymi. Dobre dla mebli, okien i "
+"działek."
+
+msgid "One photo divided into several equal or stepped parts."
+msgstr "Jedno zdjęcie podzielone na kilka równych lub schodkowych części."
+
+msgid "A photo that looks like a print stuck on with tape."
+msgstr "Zdjęcie wyglądające jak odbitka przyklejona taśmą."
+
+msgid "Layers of a product that move apart to show what it is made of."
+msgstr ""
+"Warstwy produktu, które rozsuwają się, żeby pokazać, z czego się składa."
+
+msgid "A word in which every letter is cut out of a different photo."
+msgstr "Napis, w którym każda litera jest wycięta z innego zdjęcia."
+
+msgid ""
+"Text that flows around the shape in a picture, not around its rectangle."
+msgstr "Tekst, który opływa kształt zdjęcia, a nie jego prostokąt."
+
+msgid "The most important numbers side by side, each with a caption."
+msgstr "Najważniejsze liczby obok siebie, każda z podpisem."
+
+msgid "A highlighted piece of information, a warning or a confirmation."
+msgstr "Wyróżniona informacja, ostrzeżenie lub potwierdzenie."
+
+msgid "A quotation signed by its author."
+msgstr "Cytat z podpisem autora."
+
+msgid "Stars with a score and a caption, for example 4.8 out of 5."
+msgstr "Gwiazdki z oceną i podpisem, na przykład 4,8 z 5."
+
+msgid "A round stamp with text along the edge, for example \"5-year guarantee\"."
+msgstr "Okrągła pieczątka z tekstem po łuku, na przykład „Gwarancja 5 lat”."
+
+msgid "Stages placed along a winding road."
+msgstr "Etapy ułożone wzdłuż krętej drogi."
+
+msgid "Scales between two traits, for example mild and hot."
+msgstr "Suwaki między dwiema cechami, na przykład łagodna i ostra."
+
+msgid ""
+"A leaflet that visitors unfold like a paper one. Its panels can hold any "
+"elements."
+msgstr ""
+"Ulotka, którą odwiedzający rozkłada jak papierową. W skrzydełkach umieścisz "
+"dowolne elementy."
+
+msgid ""
+"An envelope that opens and shows cards. Good for invitations and wishes."
+msgstr ""
+"Koperta, która otwiera się i pokazuje kartki. Dobra na zaproszenia i "
+"życzenia."
+
+msgid "Stages shown as a metro line, with interchanges and branches."
+msgstr "Etapy pokazane jak linia metra, z przesiadkami i odgałęzieniami."
+
+msgid "Icons with links to your social media profiles."
+msgstr "Ikony z linkami do profili w mediach społecznościowych."
+
+msgid "A list of the headings of the page, with links to them."
+msgstr "Spis nagłówków strony z odnośnikami do nich."
+
+msgid ""
+"A photo, a heading and text in one element. Good for services and past work."
+msgstr ""
+"Zdjęcie, nagłówek i tekst w jednym elemencie. Dobre do usług i realizacji."
+
+msgid ""
+"The path from the home page to the current one. It helps visitors and search"
+" engines."
+msgstr ""
+"Ścieżka od strony głównej do bieżącej. Pomaga odwiedzającym i wyszukiwarkom."
+
+msgid "Large slides with a photo, text and a button."
+msgstr "Duże slajdy ze zdjęciem, tekstem i przyciskiem."
+
+msgid ""
+"Questions and answers that unfold after a click. Good for an FAQ and longer "
+"descriptions."
+msgstr ""
+"Lista pytań i odpowiedzi, które rozwijają się po kliknięciu. Dobra na FAQ i "
+"dłuższe opisy."
+
+msgid "Several pieces of content in one place, switched with tabs."
+msgstr "Kilka treści w jednym miejscu, przełączanych zakładkami."
+
+msgid "What a customer says, with a photo, a role and a rating."
+msgstr "Opinia klienta ze zdjęciem, rolą i oceną."
+
+msgid "An icon, a heading and a short text. Good for advantages and services."
+msgstr "Ikona, nagłówek i krótki tekst. Dobra do pokazania zalet i usług."
+
+msgid "Bars that show progress or a level, in per cent."
+msgstr "Paski pokazujące stopień wykonania lub poziom, w procentach."
+
+msgid "Numbers that count up to a value when they appear on the screen."
+msgstr ""
+"Liczby, które odliczają się do podanej wartości, gdy pojawią się na ekranie."
+
+msgid "Two photos with a handle that uncovers the state before and after."
+msgstr "Dwa zdjęcia z suwakiem, który odsłania stan przed i po."
+
+msgid "Markers on a photo that show a description after a click."
+msgstr "Znaczniki na zdjęciu, które po kliknięciu pokazują opis."
+
+msgid "Logos of customers or partners in a grid or a strip."
+msgstr "Logotypy klientów lub partnerów w siatce albo w pasku."
+
+msgid "A card of a plan with a price, a list of features and a button."
+msgstr "Karta planu z ceną, listą cech i przyciskiem."
+
+msgid "A switch of the prices in the plans, for example monthly and yearly."
+msgstr "Przełącznik cen w planach, na przykład miesięcznie i rocznie."
+
+msgid "A person from the team: photo, job, description and links."
+msgstr "Osoba z zespołu: zdjęcie, stanowisko, opis i linki."
+
+msgid "Events along a line of time, for example the history of a company."
+msgstr "Wydarzenia ułożone na osi czasu, na przykład historia firmy."
+
+msgid "A table with data that can be sorted."
+msgstr "Tabela z danymi, z opcją sortowania."
+
+msgid "Plans or products compared feature by feature."
+msgstr "Plany lub produkty porównane cecha po cesze."
+
+msgid "Numbered steps, for example how an order goes."
+msgstr "Ponumerowane kroki, na przykład jak przebiega zamówienie."
+
+msgid ""
+"Counts down to a date or from the first visit, for example to the end of a "
+"promotion."
+msgstr ""
+"Odliczanie do daty albo od pierwszej wizyty, na przykład do końca promocji."
+
+msgid "Two buttons that show one of two elements."
+msgstr "Dwa przyciski pokazujące na zmianę dwa elementy."
+
+msgid "A longer text cut to a few lines, with a button that unfolds it."
+msgstr "Dłuższy tekst skrócony do kilku wierszy, z przyciskiem rozwijania."
+
+msgid "The newest posts as cards, with a filter of categories."
+msgstr "Najnowsze wpisy jako karty, z filtrem kategorii."
+
+msgid "A search box for the site."
+msgstr "Pole wyszukiwania na stronie."
+
+msgid "The place where a post template shows the content of the post."
+msgstr "Miejsce, w którym szablon wpisu pokazuje treść danego wpisu."
+
+msgid ""
+"An element saved once and used on many pages. A change works everywhere."
+msgstr ""
+"Element zapisany raz i używany na wielu stronach. Zmiana działa wszędzie."
+
+msgid ""
+"Choose \"Filtered gallery\" of HexaAddOns when the photos have categories to"
+" filter by."
+msgstr ""
+"Wybierz „Galeria z filtrami” z HexaAddOns, gdy zdjęcia mają kategorie do "
+"filtrowania."
+
+msgid ""
+"Choose \"Map with pins\" of HexaAddOns when there are several places to "
+"mark."
+msgstr ""
+"Wybierz „Mapa z pinezkami” z HexaAddOns, gdy chcesz zaznaczyć kilka miejsc."
+
+msgid ""
+"Turn on the module \"Carousel\" of HexaAddOns to scroll any elements, not "
+"only photos."
+msgstr ""
+"Włącz moduł „Karuzela” w HexaAddOns, żeby przewijać dowolne elementy, nie "
+"tylko zdjęcia."
+
+msgid ""
+"Choose \"Animated headline\" of HexaAddOns when words of the title should "
+"change."
+msgstr ""
+"Wybierz „Animowany nagłówek” z HexaAddOns, gdy słowa w tytule mają się "
+"zmieniać."
+
+msgid ""
+"Choose \"Google reviews\" or \"Own reviews\" of HexaAddOns when reviews "
+"should add themselves."
+msgstr ""
+"Wybierz „Opinie Google” lub „Własne opinie” z HexaAddOns, gdy opinie mają "
+"dodawać się same."
+
+msgid ""
+"Choose \"Live search\" of HexaAddOns when results should appear while "
+"typing."
+msgstr ""
+"Wybierz „Szybka wyszukiwarka” z HexaAddOns, gdy wyniki mają pojawiać się "
+"podczas pisania."
+
+msgid ""
+"Choose \"Table from a sheet\" of HexaAddOns when the data are in a CSV file "
+"or in Google Sheets."
+msgstr ""
+"Wybierz „Tabela z arkusza” z HexaAddOns, gdy dane są w pliku CSV lub w "
+"Arkuszach Google."
+
+msgid "Choose \"Loop\" of HexaAddOns to design the card of a post yourself."
+msgstr ""
+"Wybierz „Loop” z HexaAddOns, żeby samodzielnie zaprojektować kartę wpisu."

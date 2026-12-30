@@ -57,5 +57,7 @@ run "e2e blocks 1.16"                 node e2e-blocks2.mjs # uses the pages made
 prep
 run "blocks 1.17"                     php widgets_1170_test.php
 run "e2e blocks 1.17"                 node e2e-blocks3.mjs # uses the pages made by the line above
+run "site data and HexaApp menu"     php menu_1180_test.php
+run "e2e HexaApp menu"                node e2e-menu.mjs
 echo "----"; echo "$((total - fails)) of $total groups passed"
 exit $((fails > 0))
