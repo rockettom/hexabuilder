@@ -1,0 +1,77 @@
+/* HexaApp: the icon in the top bar with its menu, group names in the menu on the left and the description drawer. */
+#wpadminbar #wp-admin-bar-hexa-app>.ab-item{display:flex;align-items:center;height:32px;padding:0 10px}
+#wpadminbar #wp-admin-bar-hexa-app>.ab-item svg{display:block}
+#wpadminbar #wp-admin-bar-hexa-app>.ab-item[aria-expanded]::after{content:"";width:5px;height:5px;margin:-3px 2px 0 9px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+#wpadminbar #wp-admin-bar-hexa-app>.ab-item[aria-expanded=true]{background:#3c434a;color:#fff}
+.hexa-app,.hexa-app *,.hexa-help,.hexa-help *{box-sizing:border-box}
+.hexa-app[hidden],.hexa-app [hidden]{display:none!important}
+.hexa-app{position:fixed;top:32px;left:160px;z-index:99998;width:min(1240px,calc(100% - 172px));max-height:calc(100vh - 44px);overflow-y:auto;overscroll-behavior:contain;background:#fff;color:#1d2327;border-top:3px solid #f58220;border-radius:0 0 10px 10px;box-shadow:0 16px 40px rgba(0,0,0,.3);font:13.5px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen-Sans,Ubuntu,Cantarell,"Helvetica Neue",sans-serif;text-align:left}
+body:not(.wp-admin) .hexa-app{left:12px;width:min(1240px,calc(100% - 24px))}
+.folded .hexa-app{left:36px;width:min(1240px,calc(100% - 48px))}
+.hexa-app__top{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:16px 20px 4px}
+.hexa-app__top label{margin:0;font-size:16px;font-weight:600}
+.hexa-app #hexa-app-q{flex:0 1 280px;width:auto;min-width:0;min-height:36px;margin:0;padding:4px 10px;border:1px solid #8c8f94;border-radius:4px;background:#fff;color:#1d2327;font:inherit}
+.hexa-app .hexa-app__here{margin-left:auto;padding:8px 14px;border-radius:4px;background:#2563eb;color:#fff;font-weight:600;text-decoration:none}
+.hexa-app .hexa-app__here:hover{background:#1d4ed8;color:#fff}
+.hexa-app__cols{display:flex;flex-wrap:wrap;gap:14px 6px;padding:12px 12px 14px}
+.hexa-app__stack{flex:1 1 150px;min-width:0}
+.hexa-app__stack:empty{display:none}
+.hexa-app__stack--wide{flex:6 1 640px}
+.hexa-app__col{margin:0 0 14px;padding:0}
+.hexa-app h2{margin:0 0 4px;padding:0 8px;color:#9a4500;font:600 14px/1.4 inherit;font-family:inherit;font-size:14px;font-weight:600;letter-spacing:0;text-transform:none}
+.hexa-app h3{margin:0;padding:4px 8px 2px;color:#50575e;font-family:inherit;font-size:12px;font-weight:600;line-height:1.4;letter-spacing:0;text-transform:none}
+.hexa-app ul{margin:0;padding:0;list-style:none}
+.hexa-app li{margin:0;padding:0}
+.hexa-app li::before,.hexa-app li::marker{content:none}
+.hexa-app__cols a{display:flex;align-items:center;gap:8px;min-height:32px;padding:4px 8px;border-radius:4px;color:#1d2327;font-size:13.5px;line-height:1.3;text-decoration:none}
+.hexa-app__stack--wide a{min-height:28px;padding:3px 8px;font-size:13px}
+.hexa-app__cols a:hover{background:#fff1e4;color:#8a3d00}
+.hexa-app a:focus-visible,.hexa-app input:focus-visible{outline:2px solid #c25700;outline-offset:1px;box-shadow:none}
+.hexa-app__cols a[aria-current]{font-weight:600}
+.hexa-app__cols svg{flex:none;width:15px;height:15px;color:#c25700}
+.hexa-app__cols b{margin-left:auto;padding:0 6px;border-radius:9px;background:#b32d2e;color:#fff;font-size:11px;font-weight:600;line-height:18px}
+.hexa-app__stack--wide .hexa-app__parts{columns:4 165px;column-gap:6px}
+.hexa-app__stack--wide .hexa-app__parts>div{margin-bottom:10px}
+.hexa-app__stack--wide li,.hexa-app h3{break-inside:avoid;break-after:auto}
+.hexa-app h3{break-after:avoid}
+.hexa-app__none{margin:0;padding:0 20px 20px}
+.hexa-app ul.hexa-app__foot{display:flex;flex-wrap:wrap;gap:4px 8px;padding:8px 12px;border-top:1px solid #dcdcde;background:#f6f7f7;border-radius:0 0 10px 10px}
+.hexa-app__foot a{display:block;padding:6px 8px;border-radius:4px;color:#50575e;text-decoration:none}
+.hexa-app__foot a strong{color:#1d2327;font-weight:600}
+.hexa-app__foot a:hover,.hexa-app__foot a:hover strong{background:#fff1e4;color:#8a3d00}
+#adminmenu li.hexa-menu-head{margin-top:6px}
+#adminmenu .wp-submenu li.hexa-menu-head>a,#adminmenu .wp-submenu li.hexa-menu-head>span{display:block;padding:6px 12px 2px;color:#ffa35c;font-size:12px;font-weight:600;line-height:1.4;cursor:default;pointer-events:none}
+#adminmenu .wp-submenu li.hexa-menu-head~li:not(.hexa-menu-head)>a{padding-left:20px}
+.hexa-help{position:fixed;inset:0 0 0 auto;width:min(440px,100%);max-width:none;height:100%;max-height:none;margin:0;padding:22px;overflow-y:auto;border:0;background:#fff;color:#1d2327;box-shadow:-10px 0 30px rgba(0,0,0,.25);font-size:13.5px;line-height:1.5}
+.hexa-help::backdrop{background:rgba(0,0,0,.35)}
+.hexa-help__close{position:absolute;top:14px;right:14px;width:36px;height:36px;border:0;border-radius:4px;background:none;font-size:22px;line-height:1;cursor:pointer}
+.hexa-help__close:hover{background:#f0f0f1}
+.hexa-help__close:focus-visible,.hexa-q:focus-visible{outline:2px solid #c25700;outline-offset:1px;box-shadow:none}
+.hexa-help__head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-right:40px}
+.hexa-help__head h2{margin:0;font-size:19px;line-height:1.3}
+.hexa-help__head svg{flex:none;width:28px;height:28px;color:#2563eb}
+.hexa-help h3,.hexa-doc h3{margin:18px 0 4px;font-size:14.5px}
+.hexa-help p,.hexa-doc p{margin:0 0 8px;font-size:13.5px}
+.hexa-help ul,.hexa-doc ul{margin:0;padding-left:18px;list-style:disc}
+.hexa-help li,.hexa-doc li{margin:0;padding:2px 0}
+.hexa-help .hexa-doc__more{display:block}
+.hexa-doc__more{display:none}
+.hexa-help .hexa-doc__page{display:none}
+.hexa-tier{display:inline-block;padding:2px 8px;border-radius:4px;background:#e3f4ea;color:#0b5c2e;font-size:11.5px;font-weight:600;line-height:1.5}
+.hexa-tier--pro{background:#1d2327;color:#fff}
+.hexa-q{display:inline-grid;place-items:center;flex:none;width:26px;height:26px;border:1px solid #8c8f94;border-radius:50%;background:#fff;color:#50575e;font-size:13px;font-weight:700;line-height:1;text-decoration:none}
+.hexa-q:hover{border-color:#c25700;background:#fff1e4;color:#8a3d00}
+.hexa-doc{display:flex;flex-wrap:wrap;align-items:flex-start;gap:18px;max-width:1100px;margin-top:16px}
+.hexa-doc__text{flex:1 1 320px;padding:18px 20px;border:1px solid #dcdcde;border-radius:8px;background:#fff}
+.hexa-doc__page{flex:1.4 1 420px;min-width:0}
+.hexa-doc__page iframe{display:block;width:100%;height:420px;border:1px solid #dcdcde;border-radius:8px;background:#fff}
+.hexa-doc__similar{margin-top:16px;padding:10px 14px;border-radius:6px;background:#fff1e4}
+@media (max-width:960px){.auto-fold .hexa-app{left:36px;width:calc(100% - 48px)}}
+@media (max-width:782px){
+#wpadminbar li#wp-admin-bar-hexa-app{display:block}
+#wpadminbar #wp-admin-bar-hexa-app>.ab-item{height:46px;padding:0 12px}
+#wpadminbar #wp-admin-bar-hexa-app>.ab-item svg{width:26px;height:28px}
+.hexa-app,.folded .hexa-app,.auto-fold .hexa-app,body:not(.wp-admin) .hexa-app{top:46px;left:0;width:100%;max-height:calc(100vh - 46px);border-radius:0}
+.hexa-app__cols a,.hexa-app__stack--wide a{min-height:40px}
+.hexa-app #hexa-app-q{flex:1 1 180px;font-size:16px}
+}

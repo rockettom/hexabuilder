@@ -175,8 +175,10 @@ final class Settings {
 			$notes[] = __( 'The content width is not a valid CSS length; the default was restored.', 'hexabuilder' );
 		}
 
+		// Colours are on "Logo and colours", spacing on "Settings": a form sends only its own, the rest stays.
+		$kept = is_array( $input['tokens'] ?? null ) ? (array) self::stored()['tokens'] : array();
 		foreach ( $defaults['tokens'] as $name => $default ) {
-			$value                  = isset( $input['tokens'][ $name ] ) ? trim( (string) $input['tokens'][ $name ] ) : $default;
+			$value                  = trim( (string) ( $input['tokens'][ $name ] ?? $kept[ $name ] ?? $default ) );
 			$ok                     = str_starts_with( $name, 'color-' ) ? Css_Compiler::is_color( $value ) : Css_Compiler::is_length( $value );
 			$out['tokens'][ $name ] = $ok ? $value : $default;
 			if ( ! $ok ) {

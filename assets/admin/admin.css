@@ -12,7 +12,7 @@
 .hxb-adm__bar input[type=search]{width:280px;max-width:100%;min-height:36px}
 .hxb-adm__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin:0;padding:0;list-style:none}
 .hxb-adm__card{display:flex;align-items:center;gap:12px;margin:0;padding:11px 14px;border:1px solid #dcdcde;border-radius:8px;background:#fff}
-label.hxb-adm__card:hover{border-color:#8c8f94}
+div.hxb-adm__card:hover{border-color:#8c8f94}
 .hxb-adm__card svg{flex:none;color:#2563eb}
 .hxb-adm__card.is-off svg{color:#8c8f94}
 .hxb-adm__name{flex:1;min-width:0;font-weight:500}
@@ -32,6 +32,8 @@ label.hxb-adm__card:hover{border-color:#8c8f94}
 .hxb-adm__token span{display:flex;gap:6px}
 .hxb-adm__token input[type=color]{width:38px;height:32px;padding:2px;border:1px solid #8c8f94;border-radius:4px;background:#fff;cursor:pointer}
 .hxb-adm__token input[type=text]{flex:1;min-width:0;max-width:170px}
+.hxb-adm__image{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.hxb-adm__image img{max-width:220px;max-height:90px;padding:8px;border:1px solid #dcdcde;border-radius:6px;background:repeating-conic-gradient(#f0f0f1 0 25%,#fff 0 50%) 0/16px 16px}
 .hxb-start__steps{display:grid;gap:10px;max-width:860px;margin:20px 0 28px;padding:0;list-style:none}
 .hxb-start__step,.hxb-start__products li{display:flex;align-items:center;gap:16px;margin:0;padding:16px 18px;border:1px solid #dcdcde;border-radius:8px;background:#fff}
 .hxb-start__step div,.hxb-start__products div{flex:1;min-width:0}

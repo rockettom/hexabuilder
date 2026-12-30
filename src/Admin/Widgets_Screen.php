@@ -75,43 +75,59 @@ final class Widgets_Screen {
 		exit;
 	}
 
+	/** Page with the description of a widget. */
+	public static function help_url( string $id ): string {
+		return add_query_arg( array( 'page' => 'hexa-widgets', 'help' => rawurlencode( $id ) ), admin_url( 'admin.php' ) );
+	}
+
 	/** One group of widgets with its switches. @param \HexaBuilder\Widgets\Widget_Base[] $widgets Widgets. */
-	private static function render_group( string $source, string $label, array $widgets ): void {
+	private static function render_group( string $source, string $label, array $widgets, bool $pro ): void {
 		$disabled = (array) ( Settings::stored()['disabled_widgets'] ?? array() );
 		?>
-		<section class="hxb-adm__group" data-source="<?php echo esc_attr( $source ); ?>">
+		<section class="hxb-adm__group" data-source="<?php echo esc_attr( $source ); ?>" data-tier="<?php echo $pro ? 'pro' : 'free'; ?>">
 			<h2 class="hxb-adm__h">
-				<?php echo esc_html( $label ); ?> <small><?php echo count( $widgets ); ?></small>
+				<?php echo Help_Page::tier( $pro ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup. ?> <?php echo esc_html( $label ); ?> <small><?php echo count( $widgets ); ?></small>
 				<button type="button" class="button-link hxb-adm__toggle" data-on="<?php esc_attr_e( 'Turn the group on', 'hexabuilder' ); ?>" data-off="<?php esc_attr_e( 'Turn the group off', 'hexabuilder' ); ?>" hidden></button>
 			</h2>
 			<div class="hxb-adm__grid">
 				<?php foreach ( $widgets as $widget ) : ?>
 					<?php $on = ! in_array( $widget->id(), $disabled, true ); ?>
-					<label class="hxb-adm__card<?php echo $on ? '' : ' is-off'; ?>" data-search="<?php echo esc_attr( $widget->title() . ' ' . $widget->id() . ' ' . $label ); ?>">
+					<div class="hxb-adm__card<?php echo $on ? '' : ' is-off'; ?>" data-search="<?php echo esc_attr( $widget->title() . ' ' . $widget->id() . ' ' . $label ); ?>">
 						<?php echo Widget_Icons::svg( Widget_Icons::of( $widget ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- bundled SVG; shapes from add-ons pass wp_kses() in Widget_Icons::of(). ?>
-						<span class="hxb-adm__name"><?php echo esc_html( $widget->title() ); ?><?php echo Widget_Groups::is_pro( $widget ) ? '<span class="hxb-adm__pro">PRO</span>' : ''; ?></span>
-						<input type="checkbox" class="hxb-adm__switch" name="hexa_enabled[]" value="<?php echo esc_attr( $widget->id() ); ?>" <?php checked( $on ); ?>>
-					</label>
+						<label class="hxb-adm__name" for="<?php echo esc_attr( 'w-' . $widget->id() ); ?>"><?php echo esc_html( $widget->title() ); ?></label>
+						<?php echo Help_Page::button( self::help_url( $widget->id() ), $widget->title() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?>
+						<input type="checkbox" class="hxb-adm__switch" id="<?php echo esc_attr( 'w-' . $widget->id() ); ?>" name="hexa_enabled[]" value="<?php echo esc_attr( $widget->id() ); ?>" <?php checked( $on ); ?>>
+					</div>
 				<?php endforeach; ?>
 			</div>
 		</section>
 		<?php
 	}
 
-	/** @return array<string,array<string,\HexaBuilder\Widgets\Widget_Base[]>> Plugin => group => widgets, in display order. */
+	/** @return array<string,array<string,\HexaBuilder\Widgets\Widget_Base[]>> Plugin => tier and group ("free basic") => widgets, in display order. */
 	private static function sorted(): array {
 		$out = array();
 		foreach ( array_keys( Widget_Groups::sources() ) as $source ) {
-			$out[ $source ] = array_fill_keys( array_keys( Widget_Groups::labels() ), array() );
+			$out[ $source ] = array();
+			foreach ( array( 'free', 'pro' ) as $tier ) {
+				foreach ( array_keys( Widget_Groups::labels() ) as $group ) {
+					$out[ $source ][ $tier . ' ' . $group ] = array();
+				}
+			}
 		}
 		foreach ( Registry::all() as $widget ) {
-			$out[ Widget_Groups::source( $widget ) ][ Widget_Groups::of( $widget ) ][] = $widget;
+			$out[ Widget_Groups::source( $widget ) ][ ( Widget_Groups::is_pro( $widget ) ? 'pro ' : 'free ' ) . Widget_Groups::of( $widget ) ][] = $widget;
 		}
 		return array_filter( array_map( 'array_filter', $out ) );
 	}
 
 	public static function render(): void {
 		if ( ! current_user_can( Menu::CAP ) ) {
+			return;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which description to show.
+		$help = isset( $_GET['help'] ) ? Settings::clean_widget_id( rawurldecode( sanitize_text_field( wp_unslash( $_GET['help'] ) ) ) ) : '';
+		if ( '' !== $help && Help_Page::widget( $help ) ) {
 			return;
 		}
 		$sorted  = self::sorted();
@@ -135,6 +151,11 @@ final class Widgets_Screen {
 						<?php endforeach; ?>
 					</div>
 				<?php endif; ?>
+				<div class="hxb-adm__tabs hxb-adm__tiers" role="group" aria-label="<?php esc_attr_e( 'Version', 'hexabuilder' ); ?>">
+					<button type="button" data-tier="" aria-pressed="true"><?php esc_html_e( 'All', 'hexabuilder' ); ?></button>
+					<button type="button" data-tier="free" aria-pressed="false">Free</button>
+					<button type="button" data-tier="pro" aria-pressed="false">PRO</button>
+				</div>
 				<input type="search" placeholder="<?php esc_attr_e( 'Search widgets', 'hexabuilder' ); ?>" aria-label="<?php esc_attr_e( 'Search widgets', 'hexabuilder' ); ?>">
 			</div>
 
@@ -145,7 +166,8 @@ final class Widgets_Screen {
 				<?php
 				foreach ( $sorted as $source => $list ) {
 					foreach ( $list as $group => $widgets ) {
-						self::render_group( $source, $groups[ $group ], $widgets );
+						list( $tier, $name ) = explode( ' ', $group );
+						self::render_group( $source, $groups[ $name ], $widgets, 'pro' === $tier );
 					}
 				}
 				?>
@@ -164,6 +186,7 @@ final class Widgets_Screen {
 						<li class="hxb-adm__card is-off">
 							<?php echo Widget_Icons::svg( Widget_Icons::by_id( $id ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- bundled SVG. ?>
 							<span class="hxb-adm__name"><?php echo esc_html( $name ); ?></span>
+							<?php echo Help_Page::button( self::help_url( $id ), $name ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?>
 							<span class="hxb-adm__pro">PRO</span>
 						</li>
 					<?php endforeach; ?>

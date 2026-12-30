@@ -11,11 +11,13 @@
 	var form = document.querySelector( '.hxb-adm__widgets' );
 	if ( form ) {
 		var bar = document.querySelector( '.hxb-adm__bar' );
-		var tabs = all( '.hxb-adm__tabs button', bar );
+		var tabs = all( 'button[data-source]', bar );
+		var tiers = all( 'button[data-tier]', bar );
 		var search = bar.querySelector( 'input[type=search]' );
 		var none = document.querySelector( '.hxb-adm__none' );
 		var groups = all( '.hxb-adm__group', form );
 		var current = '';
+		var tier = '';
 
 		var boxes = function ( group ) {
 			return all( '.hxb-adm__card:not([hidden]) .hxb-adm__switch', group );
@@ -31,7 +33,7 @@
 			var shown = 0;
 			groups.forEach( function ( g ) {
 				// A search looks through all plugins, the tabs show one of them.
-				var here = words.length || ! current || g.dataset.source === current;
+				var here = ( words.length || ! current || g.dataset.source === current ) && ( ! tier || g.dataset.tier === tier );
 				var n = 0;
 				all( '.hxb-adm__card', g ).forEach( function ( c ) {
 					var text = plain( c.dataset.search );
@@ -58,6 +60,13 @@
 				search.value = '';
 				window.history.replaceState( null, '', '#' + t.dataset.source );
 				open( t.dataset.source );
+			} );
+		} );
+		tiers.forEach( function ( t ) {
+			t.addEventListener( 'click', function () {
+				tier = t.dataset.tier;
+				tiers.forEach( function ( o ) { o.setAttribute( 'aria-pressed', String( o === t ) ); } );
+				refresh();
 			} );
 		} );
 		search.addEventListener( 'input', refresh );
@@ -90,6 +99,31 @@
 			form.querySelector( 'input[name=hexa_tab]' ).value = current;
 		} );
 	}
+
+	// Pictures from the media library.
+	all( '.hxb-adm__image' ).forEach( function ( box ) {
+		var field = box.querySelector( 'input[type=hidden]' );
+		var img = box.querySelector( 'img' );
+		var remove = box.querySelector( '[data-remove]' );
+		var set = function ( id, src ) {
+			field.value = id;
+			img.hidden = remove.hidden = ! id;
+			if ( id ) img.src = src;
+		};
+		box.querySelector( '[data-choose]' ).addEventListener( 'click', function () {
+			if ( ! window.wp || ! wp.media ) return;
+			var frame = wp.media( { title: box.dataset.title, multiple: false, library: { type: 'image' } } );
+			frame.on( 'select', function () {
+				var file = frame.state().get( 'selection' ).first().toJSON();
+				set( file.id, ( file.sizes && file.sizes.medium ? file.sizes.medium : file ).url );
+			} );
+			frame.open();
+		} );
+		remove.addEventListener( 'click', function () {
+			set( '', '' );
+			box.querySelector( '[data-choose]' ).focus();
+		} );
+	} );
 
 	// The length field shows only with "Own width".
 	all( 'select[data-own]' ).forEach( function ( sel ) {

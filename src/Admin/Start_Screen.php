@@ -7,7 +7,7 @@ use HexaBuilder\Builder\Gutenberg_Bridge;
 use HexaBuilder\Builder\Storage;
 
 /**
- * HexaBuilder > Start: three steps to a ready page and the state of every HexaApp plugin on this site.
+ * HexaBuilder > Start: three steps to a ready page. The list of HexaApp plugins for the Licences screen is here too.
  *
  * HexaThemes and HexaAddOns add themselves with the filters "hexa_start_steps" and "hexa_products".
  * One notice replaces the separate "activate your licence" notices of the PRO plugins.
@@ -66,7 +66,7 @@ final class Start_Screen {
 	}
 
 	/** @return array<string,string> */
-	private static function licence_labels(): array {
+	public static function licence_labels(): array {
 		return array(
 			''        => __( 'Free version', 'hexabuilder' ),
 			'active'  => __( 'Licence active', 'hexabuilder' ),
@@ -109,10 +109,10 @@ final class Start_Screen {
 			),
 			array(
 				'title'  => __( 'Set your colours', 'hexabuilder' ),
-				'text'   => __( 'The colours and spacing set here are used by every page you build.', 'hexabuilder' ),
+				'text'   => __( 'The logo and colours set here are used by every page you build.', 'hexabuilder' ),
 				'done'   => array() !== (array) get_option( \HexaBuilder\Core\Settings::OPTION, array() ),
-				'button' => __( 'Open settings', 'hexabuilder' ),
-				'url'    => admin_url( 'admin.php?page=hexa-settings' ),
+				'button' => __( 'Logo and colours', 'hexabuilder' ),
+				'url'    => Site_Screen::url( 'brand' ),
 			),
 			array(
 				'title'  => __( 'Publish', 'hexabuilder' ),
@@ -136,8 +136,7 @@ final class Start_Screen {
 		if ( ! current_user_can( Menu::CAP ) ) {
 			return;
 		}
-		$labels = self::licence_labels();
-		$next   = false;
+		$next = false;
 		?>
 		<div class="wrap hxb-adm hxb-start">
 			<h1><?php esc_html_e( 'Start', 'hexabuilder' ); ?></h1>
@@ -160,22 +159,6 @@ final class Start_Screen {
 					</li>
 				<?php endforeach; ?>
 			</ol>
-
-			<h2 class="hxb-adm__h"><?php esc_html_e( 'Your plugins', 'hexabuilder' ); ?></h2>
-			<ul class="hxb-start__products">
-				<?php foreach ( self::products() as $p ) : ?>
-					<li>
-						<div>
-							<strong><?php echo esc_html( $p['name'] ); ?></strong> <small><?php echo esc_html( $p['version'] ); ?></small>
-							<p><?php echo esc_html( $p['note'] ); ?></p>
-						</div>
-						<span class="hxb-start__licence" data-state="<?php echo esc_attr( $p['licence'] ); ?>"><?php echo esc_html( $labels[ $p['licence'] ] ?? $p['licence'] ); ?></span>
-						<?php if ( '' !== $p['url'] && '' !== $p['licence'] ) : ?>
-							<a class="button" href="<?php echo esc_url( $p['url'] ); ?>" aria-label="<?php echo esc_attr( ( 'none' === $p['licence'] ? __( 'Activate', 'hexabuilder' ) : __( 'Manage licence', 'hexabuilder' ) ) . ': ' . $p['name'] ); ?>"><?php echo esc_html( 'none' === $p['licence'] ? __( 'Activate', 'hexabuilder' ) : __( 'Manage licence', 'hexabuilder' ) ); ?></a>
-						<?php endif; ?>
-					</li>
-				<?php endforeach; ?>
-			</ul>
 		</div>
 		<?php
 	}
@@ -191,6 +174,6 @@ final class Start_Screen {
 			return;
 		}
 		/* translators: %s: list of plugins */
-		echo '<div class="notice notice-info"><p>' . esc_html( sprintf( __( 'Activate the licence to use everything in: %s.', 'hexabuilder' ), implode( ', ', $names ) ) ) . ' <a href="' . esc_url( self::url() ) . '">' . esc_html__( 'Go to licences', 'hexabuilder' ) . '</a></p></div>';
+		echo '<div class="notice notice-info"><p>' . esc_html( sprintf( __( 'Activate the licence to use everything in: %s.', 'hexabuilder' ), implode( ', ', $names ) ) ) . ' <a href="' . esc_url( Licences_Screen::url() ) . '">' . esc_html__( 'Go to licences', 'hexabuilder' ) . '</a></p></div>';
 	}
 }

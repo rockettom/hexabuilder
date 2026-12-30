@@ -4,7 +4,7 @@ Tags: page builder, layout, containers, flexbox, grid
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.17.0
+Stable tag: 1.18.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -38,7 +38,7 @@ HexaBuilder builds pages from nested flexbox / CSS Grid containers and widgets.
 == Installation ==
 
 1. Upload the plugin and activate it.
-2. Go to HexaBuilder > Settings and choose the content types.
+2. Go to HexaApp > Settings (HexaBuilder) and choose the content types.
 3. Edit a page and click "Edit with HexaBuilder".
 
 == Frequently Asked Questions ==
@@ -90,6 +90,15 @@ No other external services are used.
 3. The Widgets screen: search, groups and switches for every widget.
 
 == Changelog ==
+= 1.18.0 =
+* One menu for all HexaApp plugins: a single HexaApp item on the left (licences, start, widgets, settings, skins, modules) instead of three.
+* New orange HexaApp icon in the top bar, also on the site itself: a big menu with every screen, a search and the number of new orders, bookings and messages.
+* New screens Logo and colours, Fonts, Header, Footer and Texts and contact. The logo, colours, company name, phone, e-mail, address, tax number, address for notifications, terms and privacy policy are entered once and used by the skin and the modules of HexaAddOns.
+* All licences on one screen.
+* Widgets: a "?" next to every widget says what it is for, what can be set and what is similar, and shows it on an example page. Free and PRO widgets are listed separately, with a filter.
+* Fix: an editor could not open lists such as quizzes, loop cards or post templates, although they had the right to edit them.
+* For developers: filters hexa_app_menu, hexa_app_menu_foot, hexa_app_menu_current, hexa_site_data, hexa_site_url and hexa_widget_help, action hexa_site_everywhere.
+
 = 1.17.0 =
 * New container layout: Free board. Drag the elements with the mouse to any place, also over each other, change their width with a handle and rotate them. The whole board, with its texts, scales like a picture; a tablet and a phone can have their own arrangement.
 * New container layout: Stairs. Every element starts lower and further to the right than the one before.
