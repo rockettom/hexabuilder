@@ -125,6 +125,45 @@ final class Editor_Screen {
 	}
 
 	/**
+	 * Fields of a widget with the default values of another copy of them (the same fields in another language).
+	 *
+	 * @param array<string,mixed> $fields Fields to keep, with their labels.
+	 * @param array<string,mixed> $source The same fields with the default values to take.
+	 * @return array<string,mixed>
+	 */
+	private static function with_defaults( array $fields, array $source ): array {
+		foreach ( $fields as $key => $field ) {
+			$other = $source[ $key ] ?? null;
+			if ( ! is_array( $field ) || ! is_array( $other ) ) {
+				continue;
+			}
+			if ( array_key_exists( 'default', $other ) ) {
+				$fields[ $key ]['default'] = $other['default'];
+			}
+			if ( is_array( $field['item_fields'] ?? null ) && is_array( $other['item_fields'] ?? null ) ) {
+				$fields[ $key ]['item_fields'] = self::with_defaults( $field['item_fields'], $other['item_fields'] );
+			}
+		}
+		return $fields;
+	}
+
+	/** Texts of new widgets and ready-made sections. They stay in the page. @return array<string,string> */
+	private static function sample_strings(): array {
+		return array(
+			'heading'    => __( 'Your heading', 'hexabuilder' ),
+			'text'       => __( 'Edit this text in the Properties panel.', 'hexabuilder' ),
+			'button'     => __( 'Button', 'hexabuilder' ),
+			/* translators: %d: item number */
+			'item_n'     => __( 'Item %d', 'hexabuilder' ),
+			'hero_title' => __( 'A clear headline for your page', 'hexabuilder' ),
+			'hero_text'  => __( 'One or two sentences that explain what you offer and why it matters.', 'hexabuilder' ),
+			'cta_title'  => __( 'Ready to start?', 'hexabuilder' ),
+			'cta_text'   => __( 'Tell visitors what to do next.', 'hexabuilder' ),
+			'get_in_touch' => __( 'Get in touch', 'hexabuilder' ),
+		);
+	}
+
+	/**
 	 * Configuration handed to the React editor.
 	 *
 	 * @param \WP_Post $post Post.
@@ -138,7 +177,15 @@ final class Editor_Screen {
 		$widgets = array();
 		$css     = array();
 		$scripts = array();
-		foreach ( Registry::all() as $widget ) {
+		// Texts that go into the page are in the language of the page, labels of the editor in the language of the user.
+		list( $page_fields, $page_strings ) = Storage::in_content_locale(
+			$post->ID,
+			static fn(): array => array(
+				array_map( static fn( $widget ): array => $widget->fields(), Registry::all() ),
+				self::sample_strings(),
+			)
+		);
+		foreach ( Registry::all() as $key => $widget ) {
 			$widgets[] = array(
 				'locked'  => ! Feature_Gate::can_edit_pack( $widget->pack() ),
 				'id'      => $widget->id(),
@@ -148,7 +195,7 @@ final class Editor_Screen {
 				'icon'    => Widget_Icons::of( $widget ),
 				'dynamic' => $widget->is_dynamic(),
 				'preview' => $widget->preview_mode(),
-				'fields'  => $widget->fields(),
+				'fields'  => self::with_defaults( $widget->fields(), $page_fields[ $key ] ?? array() ),
 			);
 			$assets = $widget->assets();
 			$url    = ! empty( $assets['css'] ) && str_ends_with( (string) $assets['css'], '.css' ) ? $widget->asset_url( (string) $assets['css'] ) : '';
@@ -204,6 +251,7 @@ final class Editor_Screen {
 			'historyUrl'     => self::history_url( $post ),
 			'viewUrl'        => (string) ( 'publish' === $post->post_status ? get_permalink( $post ) : get_preview_post_link( $post ) ),
 			'i18n'           => self::strings(),
+			'samples'        => $page_strings,
 		);
 		/**
 		 * Filter the editor configuration (extensions add their own keys).
@@ -343,11 +391,6 @@ final class Editor_Screen {
 			'preset_cards'    => __( 'Even cards', 'hexabuilder' ),
 			'preset_hero'     => __( 'Hero section', 'hexabuilder' ),
 			'preset_cta'      => __( 'Call to action', 'hexabuilder' ),
-			'sample_hero_title' => __( 'A clear headline for your page', 'hexabuilder' ),
-			'sample_hero_text'  => __( 'One or two sentences that explain what you offer and why it matters.', 'hexabuilder' ),
-			'sample_cta_title'  => __( 'Ready to start?', 'hexabuilder' ),
-			'sample_cta_text'   => __( 'Tell visitors what to do next.', 'hexabuilder' ),
-			'sample_button'     => __( 'Get in touch', 'hexabuilder' ),
 			'delete'          => __( 'Delete', 'hexabuilder' ),
 			'duplicate'       => __( 'Duplicate', 'hexabuilder' ),
 			'move_up'         => __( 'Move up', 'hexabuilder' ),

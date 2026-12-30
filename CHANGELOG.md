@@ -2,6 +2,11 @@
 
 The latest releases are listed in readme.txt. Full history:
 
+## 1.18.1
+* Fix: default texts of new widgets and ready-made sections (and the preview in the editor) are now in the language of the page, not in the language of the person who works in the admin. A Polish administrator of an English site gets English texts. Labels of the editor stay in the language of the user.
+* Texts already saved in your pages do not change.
+* For developers: Storage::in_content_locale() runs a callback in the language of a page.
+
 ## 1.18.0
 * One menu for all HexaApp plugins: a single HexaApp item on the left (licences, start, widgets, settings, skins, modules) instead of three.
 * New orange HexaApp icon in the top bar, also on the site itself: a big menu with every screen, a search and the number of new orders, bookings and messages.

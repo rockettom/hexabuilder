@@ -96,6 +96,7 @@ final class Help_Page {
 		if ( ! $widget || ! current_user_can( Menu::CAP ) ) {
 			wp_die( esc_html__( 'You are not allowed to do this.', 'hexabuilder' ), '', array( 'response' => 403 ) );
 		}
+		switch_to_locale( get_locale() ); // The example shows what the visitors get, so it is in the language of the site.
 		$warnings = array();
 		$tree     = Tree::sanitize(
 			array(

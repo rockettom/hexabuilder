@@ -187,9 +187,19 @@ final class Rest {
 		return new WP_REST_Response( array( 'css' => str_ireplace( '</style', '', $css ) ) );
 	}
 
+	/** Preview of one widget, in the language of the page: what the visitor will see. */
 	public static function render( WP_REST_Request $request ) {
-		$params = $request->get_json_params();
-		$widget = is_array( $params ) ? Registry::get( (string) ( $params['widget'] ?? '' ) ) : null;
+		$params  = $request->get_json_params();
+		$post_id = is_array( $params ) ? absint( $params['post_id'] ?? 0 ) : 0;
+		return Storage::in_content_locale(
+			$post_id && current_user_can( 'edit_post', $post_id ) ? $post_id : 0,
+			static fn() => self::render_widget( is_array( $params ) ? $params : array() )
+		);
+	}
+
+	/** @param array<string,mixed> $params Request. @return WP_REST_Response|WP_Error */
+	private static function render_widget( array $params ) {
+		$widget = Registry::get( (string) ( $params['widget'] ?? '' ) );
 		if ( null === $widget ) {
 			return new WP_Error( 'hexa_bad_widget', __( 'Unknown widget.', 'hexabuilder' ), array( 'status' => 400 ) );
 		}
